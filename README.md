@@ -92,7 +92,7 @@ made with ❤️ by [OctoLab](https://www.octolab.org/)
 [icon_research]:   https://img.shields.io/badge/research-in%20progress-yellow.svg
 [icon_twitter]:    https://img.shields.io/twitter/url/http/shields.io.svg?style=social
 
-[page_promo]:      https://hugs.octolab.net/
+[page_promo]:      https://hugs.octolab.org/
 
 [project_v1]:      https://github.com/octolab/hugs/projects/1
 [project_v1_dl]:   https://github.com/octolab/hugs/milestone/1
@@ -107,4 +107,4 @@ made with ❤️ by [OctoLab](https://www.octolab.org/)
 [project_v6]:      https://github.com/octolab/hugs/projects/6
 [project_v6_dl]:   https://github.com/octolab/hugs/milestone/6
 
-[twitter_publish]: https://twitter.com/intent/tweet?text=Platform%20for%20Static%20Sites&url=https://hugs.octolab.net/&via=octolab_inc&hashtags=platform,static-sites
+[twitter_publish]: https://twitter.com/intent/tweet?text=Platform%20for%20Static%20Sites&url=https://hugs.octolab.org/&via=octolab_inc&hashtags=platform,static-sites
