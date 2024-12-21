@@ -1,0 +1,95 @@
+/* The catalog skeleton: what every catalog of the line lays out the same way. */
+
+.hero { padding-block: clamp(56px, 8vw, 104px) clamp(40px, 5vw, 64px); }
+.hero-in { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.hero-copy { display: grid; gap: 22px; justify-items: start; }
+.hero-copy .display { font-size: clamp(2.5rem, 5.6vw, 4.5rem); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 960px) { .hero-in { grid-template-columns: minmax(0, 1fr); } }
+
+/* the instrument: the one thing a catalog does that no other does */
+.instrument { display: grid; gap: 12px; min-width: 0; }
+.instrument-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; overflow-x: auto; scrollbar-width: none; }
+.instrument .term-body { min-height: 196px; }
+.hero .stats { text-wrap: balance; }
+.instrument-picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.instrument .term-body { overflow-x: auto; scrollbar-width: none; }
+.instrument .term-body .ln { white-space: pre-wrap; padding-left: 2ch; text-indent: -2ch; animation: rise .3s var(--ease) both; animation-delay: calc(var(--n, 0) * 45ms); }
+.instrument .term-body .gap { height: 0.9em; }
+.instrument .meta { color: oklch(84% 0.1 85); }
+.instrument .tagline { color: oklch(86% 0.09 var(--hue)); }
+.readers-grid { display: grid; gap: 4px; }
+
+/* fresh */
+.fresh .card { display: grid; gap: 8px; align-content: start; padding: 18px; }
+.fresh b { font-size: 1.02rem; letter-spacing: -0.01em; }
+
+/* the shelf */
+.shelf-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-block: 14px 22px; }
+.search input { font: inherit; font-size: 0.9rem; color: var(--text); background: var(--bg-raised); border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; width: min(280px, 70vw); outline-offset: 2px; }
+.search input::placeholder { color: var(--text-3); }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--bg-raised); }
+.filter-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.filter-group > span { margin-right: 4px; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.6875rem; }
+.filter-end { margin-left: auto; display: inline-flex; gap: 10px; align-items: center; }
+.shelf-group { margin-top: 44px; }
+.shelf-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 20px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+@media (max-width: 760px) { .filters { position: static; } }
+
+/* the other doors */
+.other { display: grid; gap: 10px; align-content: start; --accent: oklch(82% 0.16 var(--hue)); --accent-soft: oklch(82% 0.16 var(--hue) / 0.12); }
+:root[data-theme="light"] .other { --accent: oklch(47% 0.16 var(--hue)); --accent-soft: oklch(55% 0.16 var(--hue) / 0.1); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .other { --accent: oklch(47% 0.16 var(--hue)); --accent-soft: oklch(55% 0.16 var(--hue) / 0.1); } }
+.other code { color: var(--text-2); font-size: 0.6875rem; }
+.know h3 { font-size: 1rem; letter-spacing: -0.01em; margin-bottom: 6px; }
+.know > div { padding-top: 16px; border-top: 1px solid var(--line); }
+.know code { color: var(--text); }
+
+/* a product */
+.product-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: center; margin-block: 22px 36px; }
+.rec-icon.big { width: 84px; height: 84px; border-radius: 22px; font-size: 3rem; }
+.product-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: start; }
+.product-main { display: grid; gap: 22px; min-width: 0; }
+.product-main > .subtitle { margin-top: 14px; }
+.product-side { display: grid; gap: 14px; position: sticky; top: 84px; }
+.product-side .btn { justify-content: center; }
+.ways { display: grid; gap: 10px; }
+.way { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; }
+.acts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.act { display: grid; gap: 2px; padding: 14px; }
+.trust { padding: 18px; }
+.trust h2 { letter-spacing: 0.1em; margin-bottom: 12px; }
+.trust dl { display: grid; gap: 10px; }
+.trust dt { font: 0.6875rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); }
+.trust dd { font-size: 0.875rem; color: var(--text-2); overflow-wrap: anywhere; }
+.versions { border-top: 1px solid var(--line); }
+.versions li { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto auto; gap: 14px; align-items: baseline; padding: 11px 2px; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+.versions a { color: var(--text-3); } .versions a:hover { color: var(--accent); }
+@media (max-width: 900px) { .product-grid { grid-template-columns: minmax(0, 1fr); } .product-side { position: static; } .way { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+/* on a narrow screen a version takes two lines and keeps every fact: where it went and when */
+@media (max-width: 560px) { .versions li { grid-template-columns: 76px minmax(0, 1fr); row-gap: 4px; } .versions li > :nth-child(n+3) { grid-column: 2; justify-self: start; } .versions li > span:empty { display: none; } .product-head { grid-template-columns: minmax(0, 1fr); } }
+/* the last releases: a row to swipe on a narrow screen, so the catalog itself is one screen closer */
+@media (max-width: 700px) { .fresh { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none; } .fresh::-webkit-scrollbar { display: none; } .fresh .card { flex: 0 0 min(78%, 300px); scroll-snap-align: start; } .js .fresh .reveal:not(.in) { opacity: 1; transform: none; } }
+
+/* a shelf with one product shows it wide */
+.rec.wide { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
+.rec.wide > .rec-head, .rec.wide > .rec-about, .rec.wide > .chips, .rec.wide > .rec-desc { grid-column: 1; }
+.rec.wide > .news, .rec.wide > .facts, .rec.wide > .cmd, .rec.wide > .doors { grid-column: 2; }
+.rec.wide > .rec-head { grid-row: 1; } .rec.wide > .rec-about { grid-row: 2; } .rec.wide > .rec-desc { grid-row: 3; } .rec.wide > .chips { grid-row: 4; align-self: end; }
+.rec.wide > .news { grid-row: 1; align-self: center; } .rec.wide > .cmd { grid-row: 2; } .rec.wide > .facts { grid-row: 3; } .rec.wide > .doors { grid-row: 4; align-self: end; }
+@media (max-width: 760px) { .rec.wide { grid-template-columns: minmax(0, 1fr); } .rec.wide > * { grid-column: 1 !important; grid-row: auto !important; } }
+
+/* a quiet product: a row, not a card */
+.rows { margin-top: 16px; border: 1px solid var(--line); border-radius: var(--r-3); overflow: hidden; background: color-mix(in oklch, var(--bg-raised) 55%, transparent); }
+.rec-row { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1.1fr) auto minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 16px; transition: background .2s; }
+.rec-row + .rec-row { border-top: 1px solid var(--line); }
+.rec-row:hover { background: var(--accent-soft); }
+.rec-row .rec-name { font-size: 0.98rem; }
+.rec-row .cmd, .rec-row .copy { position: relative; z-index: 1; }
+.rec-row .cmd { padding-block: 6px; font-size: 0.75rem; }
+.rec-icon.sm { width: 36px; height: 36px; border-radius: 10px; font-size: 1.2rem; }
+.rec-row-what p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 900px) { .rec-row { grid-template-columns: 36px minmax(0, 1fr); } .rec-row .chips { display: none; } .rec-row .cmd { grid-column: 1 / -1; } }
+
+/* the modes of an instrument work only once its script has drawn the first answer */
+.js .instrument:not([data-ready]) .instrument-top, .js .instrument:not([data-ready]) .instrument-picks { visibility: hidden; }

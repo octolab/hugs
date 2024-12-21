@@ -1,0 +1,113 @@
+/* Hugs kit, the changelog: an editorial column. The date stands in the margin, the maker's line is the
+   headline, and the picture of a release is its cover. */
+
+.cl-hero { position: relative; padding-top: clamp(44px, 8vw, 104px); }
+.cl-hero-in { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.cl-hero .eyebrow a, .cl-entry .eyebrow a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.cl-nums { display: flex; gap: clamp(22px, 4vw, 44px); margin: 30px 0 0; }
+.cl-nums dt { font: 640 clamp(1.75rem, 3vw, 2.25rem)/1 var(--font); letter-spacing: -0.03em; }
+.cl-nums dd { margin: 8px 0 0; color: var(--text-3); font-size: 0.8125rem; }
+
+/* the tool: what was published since the version you know */
+.cl-since { display: grid; gap: 14px; padding: 22px; }
+.cl-since-pick { display: flex; gap: 8px; margin: 0; }
+.cl-since-pick label { flex: 1; min-width: 0; }
+.cl-since select { width: 100%; appearance: none; font: 500 0.875rem/1.2 var(--font); color: var(--text); background: var(--bg-sunken); border: 1px solid var(--line-strong); border-radius: var(--r-1); padding: 10px 30px 10px 12px; background-image: linear-gradient(45deg, transparent 50%, var(--text-3) 50%), linear-gradient(135deg, var(--text-3) 50%, transparent 50%); background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+.cl-since select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cl-since-says { margin: 0; color: var(--text-2); display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cl-since-says b { font: 640 2.5rem/1 var(--font); letter-spacing: -0.03em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.cl-since-list { list-style: none; margin: 0; padding: 0; max-height: 264px; overflow: auto; scrollbar-width: thin; }
+.cl-since-list a { display: grid; grid-template-columns: 4.6em minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 9px 4px; border-top: 1px solid var(--line); font-size: 0.875rem; }
+.cl-since-list a:hover span:nth-child(2) { color: var(--accent); }
+.cl-since-list a > span:first-child { color: var(--accent); }
+
+/* the latest three, by their covers */
+.cl-latest { padding-top: 0; }
+.cl-card { display: grid; gap: 12px; padding: 12px 12px 18px; align-content: start; }
+.cl-card .subtitle { padding-inline: 6px; text-wrap: balance; }
+.cl-card-meta { display: flex; align-items: center; gap: 8px; padding-inline: 6px; flex-wrap: wrap; font-size: 0.875rem; }
+.cl-card-meta time { margin-left: auto; }
+.cl-cover { display: block; width: 100%; height: auto; aspect-ratio: 720 / 378; border-radius: var(--r-2); border: 1px solid var(--line); object-fit: cover; background: var(--bg-sunken); }
+.cl-cover.made { display: grid; place-items: center; align-content: center; gap: 4px; background: radial-gradient(120% 90% at 20% 0%, var(--accent-soft), transparent 60%), var(--bg-sunken); }
+.cl-cover-emoji { font-size: clamp(2.25rem, 5vw, 3.75rem); line-height: 1; }
+.cl-cover-name { font-weight: 640; letter-spacing: -0.02em; }
+.cl-cover-tag { font-size: 0.8125rem; color: var(--accent); }
+
+/* the log: a month in the margin, a line per announcement */
+.cl-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 10px; }
+.cl-filter .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.cl-month { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 24px; padding-block: 16px; border-top: 1px solid var(--line); }
+.cl-month[hidden], .cl-row[hidden] { display: none; }
+.cl-month h3 { position: sticky; top: calc(var(--bar-h, 64px) + 16px); align-self: start; margin: 0; padding-top: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.cl-list { list-style: none; margin: 0; padding: 0; }
+.cl-row a { display: grid; grid-template-columns: 4.2em 1.5em minmax(0, max-content) auto minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 10px; border-radius: var(--r-1); transition: background .2s; }
+.cl-row a:hover { background: var(--accent-soft); }
+.cl-row time { color: var(--text-3); font-size: 0.8125rem; }
+.cl-row b { white-space: nowrap; }
+.cl-slogan { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-projects { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 0; padding: 0; }
+
+/* the editions: one record, a window of each place that shows it */
+.cl-wins { list-style: none; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: clamp(18px, 5vw, 72px); align-items: center; margin: 30px 0 16px; padding: 0; }
+.cl-wins::before { content: ""; position: absolute; left: 14%; right: 14%; top: 50%; height: 1px; background: linear-gradient(90deg, transparent, var(--accent) 22%, var(--accent) 78%, transparent); opacity: .55; }
+.cl-win { position: relative; display: grid; gap: 10px; justify-items: start; }
+.cl-win > a, .cl-win > span:first-child { display: grid; width: 100%; border: 1px solid var(--line-strong); border-radius: var(--r-3); overflow: hidden; background: var(--bg-raised); box-shadow: var(--shadow); transition: transform .3s var(--ease), border-color .3s; }
+.cl-win > a:hover { transform: translateY(-3px); border-color: var(--accent); }
+.cl-win-bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 0.6875rem; color: var(--text-3); min-width: 0; }
+.cl-win-bar i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
+.cl-win-bar .mono { margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-win-body { display: grid; gap: 6px; padding: 18px 16px 20px; }
+.cl-win-body b { font-size: 1.125rem; letter-spacing: -0.02em; }
+.cl-win-line { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 0.875rem; }
+.cl-win.host .cl-win-body { font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; background: #f6f1e7; color: #1d1b16; }
+.cl-win.host .cl-win-body .muted { color: #6b6558; }
+.cl-win.host .cl-win-line { border-color: #1d1b1622; }
+.cl-record { position: relative; z-index: 1; display: grid; justify-items: center; gap: 6px; padding: 18px 22px; border: 1px dashed var(--accent); border-radius: var(--r-3); background: var(--bg); text-align: center; }
+.cl-record code { font: 600 1rem/1 var(--mono); color: var(--accent); }
+.cl-record::before, .cl-record::after { content: ""; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); opacity: 0; }
+.cl-record::before { right: 100%; animation: cl-left 2.6s var(--ease) infinite; }
+.cl-record::after { left: 100%; animation: cl-right 2.6s var(--ease) infinite; }
+@keyframes cl-left { 0% { opacity: 0; transform: none; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(calc(-1 * clamp(18px, 5vw, 72px))); } }
+@keyframes cl-right { 0% { opacity: 0; transform: none; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(clamp(18px, 5vw, 72px)); } }
+.cl-note { max-width: 62ch; }
+
+/* one announcement */
+.cl-entry { position: relative; }
+.cl-entry-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
+.cl-entry-copy { display: grid; gap: 18px; justify-items: start; }
+.cl-entry-copy .title { text-wrap: balance; }
+.cl-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0; }
+.cl-said { margin: 0; padding: 2px 0 2px 18px; border-left: 2px solid var(--accent); display: grid; gap: 8px; color: var(--text-2); max-width: 58ch; }
+.cl-said p { margin: 0; }
+.cl-entry-cover .cl-cover { box-shadow: var(--shadow); }
+.cl-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin: clamp(36px, 6vw, 64px) 0 0; border-top: 1px solid var(--line); }
+.cl-facts > div { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.cl-facts dt { font: 500 0.6875rem/1 var(--mono); color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; }
+.cl-facts dd { margin: 8px 0 0; overflow-wrap: anywhere; font-size: 0.9375rem; }
+.cl-facts a { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.cl-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 28px; }
+.cl-pager a { display: grid; gap: 6px; padding: 16px 18px; }
+.cl-pager a:last-child { text-align: right; }
+
+/* the story of one project */
+.cl-story { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line-strong); }
+.cl-story a { position: relative; display: grid; grid-template-columns: 8em auto minmax(0, 1fr); gap: 14px; align-items: baseline; padding: 14px 0 14px 24px; }
+.cl-story a::before { content: ""; position: absolute; left: -5px; top: 1.35em; width: 9px; height: 9px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); transition: background .2s; }
+.cl-story a:hover::before, .cl-story li:target a::before { background: var(--accent); }
+.cl-story a:hover b { color: var(--accent); }
+.cl-story b { font-weight: 560; }
+
+@media (max-width: 860px) {
+  .cl-hero-in, .cl-entry-in { grid-template-columns: minmax(0, 1fr); }
+  .cl-entry-cover { order: -1; }
+  .cl-month { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .cl-month h3 { position: static; }
+  .cl-row a { grid-template-columns: 4.2em 1.5em minmax(0, 1fr) auto; }
+  .cl-slogan { grid-column: 3 / -1; white-space: normal; }
+  .cl-wins { grid-template-columns: minmax(0, 1fr); }
+  .cl-wins::before { left: 50%; right: auto; top: 10%; bottom: 10%; width: 1px; height: auto; background: linear-gradient(transparent, var(--accent) 22%, var(--accent) 78%, transparent); }
+  .cl-record::before, .cl-record::after { display: none; }
+  .cl-story a { grid-template-columns: auto minmax(0, 1fr); }
+  .cl-story time { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .cl-record::before, .cl-record::after { animation: none; } }

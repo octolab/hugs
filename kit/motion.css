@@ -1,0 +1,127 @@
+/* Hugs kit, motion: how a page moves. Everything here is an addition to a page that already reads
+   without it: a block shows its final picture when scripts do not run or the reader asked for less motion. */
+
+/* a page hands over to the next one: the bar stays, the content crosses */
+@view-transition { navigation: auto; }
+.bar { view-transition-name: bar; }
+.foot { view-transition-name: foot; }
+::view-transition-group(bar), ::view-transition-group(foot) { animation-duration: .01s; }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) { animation: vt-out .18s var(--ease) both; }
+  ::view-transition-new(root) { animation: vt-in .34s var(--ease) both; }
+}
+@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* how far the page is read: a hairline under the bar, drawn by the scroll itself */
+.bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--spectrum, var(--accent)); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bar::after { animation: read linear both; animation-timeline: scroll(root block); }
+    /* a picture drifts a little slower than the page */
+    .drift { animation: drift linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+    .drift.far { animation-name: drift-far; }
+    /* a picture arrives from depth as it enters the screen */
+    .arrive { animation: arrive linear both; animation-timeline: view(); animation-range: entry 0% cover 38%; }
+  }
+}
+@keyframes read { to { transform: scaleX(1); } }
+@keyframes drift { from { translate: 0 28px; } to { translate: 0 -28px; } }
+@keyframes drift-far { from { translate: 0 64px; } to { translate: 0 -64px; } }
+@keyframes arrive { from { opacity: .2; scale: .94; filter: blur(6px); } to { opacity: 1; scale: 1; filter: none; } }
+
+/* a heading comes in by words; the words are there from the start */
+.js .words [data-word] { display: inline-block; opacity: 0; translate: 0 .5em; filter: blur(6px); transition: opacity .7s var(--ease), translate .7s var(--ease), filter .7s var(--ease); transition-delay: calc(var(--w, 0) * 55ms + var(--after, 0ms)); }
+.js .words.in [data-word] { opacity: 1; translate: none; filter: none; }
+
+/* a card leans to the pointer; the light on it follows */
+.tilt { transform: perspective(900px) rotateX(calc(var(--ry, 0) * -5deg)) rotateY(calc(var(--rx, 0) * 6deg)) translateZ(0); transition: transform .5s var(--ease); transform-style: preserve-3d; will-change: transform; }
+.tilt.live { transition-duration: .08s; }
+.tilt > .pop { transform: translateZ(28px); }
+
+/* a row that keeps moving: releases, names, marks. It stops under the pointer and for a reader of the keyboard. */
+.ticker { position: relative; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.ticker-track { display: flex; gap: var(--gap, 12px); width: max-content; margin: 0; padding: 0; list-style: none; }
+.js .ticker.run .ticker-track { animation: ticker var(--lap, 48s) linear infinite var(--dir, normal); }
+.js .ticker.run:hover .ticker-track, .js .ticker.run:focus-within .ticker-track { animation-play-state: paused; }
+.ticker.back { --dir: reverse; }
+@keyframes ticker { to { transform: translateX(calc(-50% - var(--gap, 12px) / 2)); } }
+html:not(.js) .ticker, .ticker:not(.run) { overflow-x: auto; mask-image: none; scrollbar-width: thin; }
+
+/* a story told by scrolling: the picture stays, the lines pass, and each line changes the picture.
+   Without scripts, and when less motion is asked for, the scene does not run: the picture shows its last state
+   and the lines are a plain list. */
+.scenes { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(24px, 5vw, 72px); align-items: start; }
+.scenes-stage { position: sticky; top: calc(var(--bar-h, 64px) + 6vh); min-height: min(70vh, 620px); display: grid; place-items: center; }
+.scenes-steps { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.scenes-steps > li { min-height: 62vh; display: grid; align-content: center; gap: 10px; transition: opacity .5s var(--ease), translate .5s var(--ease); }
+.scenes-steps > li:last-child { min-height: 70vh; }
+.js .scenes.live .scenes-steps > li:not(.on) { opacity: .28; translate: 0 6px; }
+.scenes-steps .n { font: 600 0.75rem/1 var(--mono); color: var(--accent); letter-spacing: .08em; }
+.scenes-steps b { font-size: clamp(1.375rem, 2.4vw, 1.875rem); line-height: 1.15; letter-spacing: -0.02em; font-weight: 640; text-wrap: balance; }
+.scenes-steps p { color: var(--text-2); max-width: 34ch; }
+/* narrow: the bar is not held at the top, so the hairline is, and a scene has nothing above it to clear */
+@media (max-width: 900px) {
+  .bar::after { position: fixed; top: 0; bottom: auto; z-index: 60; }
+  .scenes-stage { top: 6vh; }
+}
+@media (max-width: 860px) {
+  .scenes { grid-template-columns: minmax(0, 1fr); }
+  .scenes-stage { top: 0; z-index: 1; min-height: 0; height: 44vh; background: linear-gradient(var(--bg) 82%, transparent); }
+  /* on a narrow screen the scene stays inside its stage: the words of a step pass under the stage, not under the scene */
+  .scenes-stage > .sc { inset: -4% -10% 4% -10%; }
+  /* under the picture a line is read in the room below it: it sits at the end of its own room,
+     and the script lights it while it is there */
+  .scenes-steps > li, .scenes-steps > li:last-child { min-height: 32vh; align-content: end; }
+  .scenes-steps > li:first-child { min-height: 24vh; }
+}
+/* the stage of a scene that does not run keeps the box of its still picture, and a scene drawn with light stays inside that box */
+.scenes:not(.live) .scenes-stage { position: relative; top: auto; min-height: 0; height: auto; background: none; }
+.scenes:not(.live) .scenes-stage > .sc { inset: -6% -4%; }
+.scenes:not(.live) .scenes-steps > li { min-height: 0; padding-block: 14px; }
+
+/* a number counts up to the value the page already holds */
+[data-count] { font-variant-numeric: tabular-nums; }
+
+/* a canvas of the kit sits over its still picture and takes over when it has drawn */
+.gl { position: relative; aspect-ratio: 1; width: 100%; }
+.gl > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gl > canvas { opacity: 0; transition: opacity .6s var(--ease); }
+.gl > canvas.on { opacity: 1; }
+.gl > canvas.on + .gl-still, .gl:has(canvas.on) > .gl-still { opacity: 0; }
+.gl-still { transition: opacity .6s var(--ease); }
+:root { --gl-dark: 1; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --gl-dark: 0; } }
+:root[data-theme="light"] { --gl-dark: 0; }
+
+/* a scene drawn with light sits over its still picture and takes over when it has drawn; its labels are words of the page */
+.sc { position: absolute; inset: -14% -10% -14% -22%; pointer-events: none; opacity: 0; transition: opacity .7s var(--ease); }
+.sc.on { opacity: 1; }
+/* what reaches the edge of the canvas fades there, it is never cut */
+.sc > canvas { position: absolute; inset: 0; width: 100%; height: 100%; mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
+.sc-labels { position: absolute; inset: 0; }
+.sc-labels > span { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; padding: 4px 7px; border-radius: 7px; font: 500 0.75rem/1 var(--mono); color: var(--text-2); letter-spacing: .01em; background: color-mix(in oklch, var(--bg) 58%, transparent); backdrop-filter: blur(8px); transition: opacity .35s var(--ease); will-change: transform; }
+.sc-labels > .hued { color: oklch(84% 0.14 var(--hue)); }
+:root[data-theme="light"] .sc-labels > .hued { color: oklch(44% 0.16 var(--hue)); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .sc-labels > .hued { color: oklch(44% 0.16 var(--hue)); } }
+.sc-labels > .flag { padding: 5px 9px; border-radius: 7px; background: var(--text); color: var(--bg); font-weight: 650; text-shadow: none; box-shadow: 0 6px 18px rgb(0 0 0 / .35); }
+@media (max-width: 860px) { .sc-labels > span { font-size: .625rem; padding: 3px 5px; } }
+:is(.scenes-stage, .sc-host):has(> .sc.on) > :is(svg, img) { opacity: 0; }
+:is(.scenes-stage, .sc-host) > :is(svg, img) { transition: opacity .5s var(--ease); }
+
+/* a picture that floats: art of the catalogs and of the pages about the future */
+.float { animation: float 9s ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -1.7s); }
+@keyframes float { from { translate: 0 -8px; rotate: -1.2deg; } to { translate: 0 8px; rotate: 1.2deg; } }
+
+/* a line that draws itself when it is seen */
+.js .draw path, .js .draw line, .js .draw circle.ring { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s var(--ease); transition-delay: calc(var(--d, 0) * 120ms); }
+.js .draw.in path, .js .draw.in line, .js .draw.in circle.ring { stroke-dashoffset: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .words [data-word] { opacity: 1; translate: none; filter: none; }
+  .js .ticker.run .ticker-track, .float { animation: none; }
+  .ticker { overflow-x: auto; mask-image: none; }
+  .tilt { transform: none; }
+  .js .draw path, .js .draw line, .js .draw circle.ring { stroke-dashoffset: 0; }
+}
+@media print { .js .words [data-word] { opacity: 1; translate: none; filter: none; } .scenes-stage { position: static; } .js .scenes.live .scenes-steps > li:not(.on) { opacity: 1; } }
