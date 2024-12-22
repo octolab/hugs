@@ -4,7 +4,7 @@
   "catalogs": {
     "install": {
       "repository": "octolab/install",
-      "commit": null,
+      "commit": "28b29153e35e77b3989d26246e66aa3ed1ca0d99",
       "records": 4
     },
     "brew": {
@@ -24,7 +24,7 @@
     },
     "changelog": {
       "repository": "octolab/changelog",
-      "commit": null,
+      "commit": "7ab3606b15d5461f24a1e823ee7f7ba2064c038b",
       "records": 88
     }
   }
