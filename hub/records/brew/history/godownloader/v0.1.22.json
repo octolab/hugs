@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository_id": 415391941,
+  "tag": "v0.1.22",
+  "sha": "8c73a6506d71f43daf27bac5fe6b4885d36302b6",
+  "published_at": "2023-12-27T13:10:28Z",
+  "slogan": null,
+  "links": {
+    "release": "https://github.com/kamilsk/godownloader/releases/tag/v0.1.22"
+  },
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "package": "formula"
+}

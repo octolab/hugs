@@ -1,0 +1,60 @@
+{
+  "schema": 2,
+  "profile": "published",
+  "repository_id": 1455367945,
+  "repository": "octomation/vanity-action",
+  "tag": "v0.2.1",
+  "sha": "26b8f11dc85ccbfdfa877083c0faa06130c33f08",
+  "published_at": "2026-12-08T10:42:44Z",
+  "slogan": "One vocabulary for every hub action",
+  "links": {
+    "release": "https://github.com/octomation/vanity-action/releases/tag/v0.2.1"
+  },
+  "publisher": "octomation/skills-action@v0.3.3",
+  "project": {
+    "name": "vanity-action",
+    "title": "Vanity action",
+    "about": "Publishes the Go module of a release.",
+    "description": "A GitHub Action that publishes a Go module's release to a catalog of import paths, such as octolab/vanity behind go.octolab.org. CI runs check to show what the module's card will say; a stable release tag runs publish, which writes the module's entry, card and version file into the catalog in one GitHub-signed commit.",
+    "emoji": "🤴",
+    "url": "https://vanity-action.octolab.org/",
+    "kind": "action",
+    "theme": "platform",
+    "family": "octolab",
+    "status": "active",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "thumb": "thumb.png",
+  "skills": [
+    {
+      "name": "vanity-action",
+      "summary": "Connects a Go module to go.octolab.org: AGENTS.md blocks, the hub workflows and a check of the card.",
+      "platforms": [
+        "macos",
+        "linux",
+        "windows"
+      ]
+    }
+  ],
+  "tool_version_range": ">=0.2.1 <0.3.0",
+  "platforms": [
+    "macos",
+    "linux",
+    "windows"
+  ],
+  "surface": {
+    "embedded": false,
+    "binary": null,
+    "mcp": false
+  },
+  "guide": null,
+  "neighbors": {
+    "changelog": {
+      "url": "https://vanity-action.octolab.org/changelog/v0.2.1/",
+      "slogan": "One vocabulary for every hub action"
+    }
+  }
+}

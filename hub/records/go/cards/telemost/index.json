@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 1220236176,
+  "repository": "octopot/telemost",
+  "tag": null,
+  "sha": null,
+  "published_at": null,
+  "slogan": null,
+  "links": {
+    "release": null
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "project": {
+    "name": "telemost",
+    "title": null,
+    "about": "Telegram bridge for AI and automation.",
+    "description": "Template for a typical service written on Go.",
+    "emoji": "\ud83c\udf09",
+    "url": null,
+    "kind": "service",
+    "theme": "agents",
+    "family": "octolab",
+    "status": "legacy",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "thumb": null,
+  "module": "go.octolab.org/ecosystem/telemost",
+  "main_packages": [
+    "go.octolab.org/ecosystem/telemost/cmd/client",
+    "go.octolab.org/ecosystem/telemost/cmd/server"
+  ]
+}

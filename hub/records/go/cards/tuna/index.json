@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 1059208070,
+  "repository": "octomation/tuna",
+  "tag": null,
+  "sha": null,
+  "published_at": null,
+  "slogan": null,
+  "links": {
+    "release": null
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "project": {
+    "name": "tuna",
+    "title": "Tuna",
+    "about": "Dead simple prompt tuner.",
+    "description": "Tuna automates prompt engineering workflows. Write your prompts, define test queries, and instantly see how different models respond \u2014 all from the command line.",
+    "emoji": "\ud83d\udc1f",
+    "url": null,
+    "kind": "cli",
+    "theme": "agents",
+    "family": "octolab",
+    "status": "experimental",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "thumb": null,
+  "module": "go.octolab.org/toolset/tuna",
+  "main_packages": [
+    "go.octolab.org/toolset/tuna"
+  ]
+}

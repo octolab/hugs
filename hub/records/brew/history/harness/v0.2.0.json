@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository_id": 1475521890,
+  "tag": "v0.2.0",
+  "sha": "d7370d0b649f4680f6513cea155d922a9498fd43",
+  "published_at": "2026-11-29T12:17:14Z",
+  "slogan": "A clear finish",
+  "links": {
+    "release": "https://github.com/lifeosm/harness/releases/tag/v0.2.0"
+  },
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "package": "formula"
+}

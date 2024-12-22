@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.2.1",
+  "project": {
+    "name": "maintainer",
+    "emoji": "👨‍🔧",
+    "about": "Contribution assistant for open-source projects.",
+    "url": "https://maintainer.octolab.org/",
+    "kind": "cli"
+  },
+  "repository": "octomation/maintainer",
+  "repository_id": 325270885,
+  "sha": "7b96d38097bfdbb3c7eca4446207a0cc8949735e",
+  "published_at": "2026-10-20T13:14:54Z",
+  "slogan": "Safe moves, clear status",
+  "description": "fetch keeps to the owners and profiles you select and never writes outside the workspace, status sums up your checkouts in one header line and names the Git step that failed, and an agent skill in the binary teaches Claude Code or Codex to plan before --apply.",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.2.1",
+    "notes": "https://maintainer.octolab.org/changelog/v0.2.1/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

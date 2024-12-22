@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "name": "pulse",
+  "module": "go.octolab.org/toolset/pulse",
+  "repository": "https://github.com/octomation/pulse",
+  "branch": "main",
+  "visibility": "public",
+  "scope": "all",
+  "packages": [
+    "",
+    "/cmd/pulse",
+    "/cmd/pulsectl",
+    "/internal/command",
+    "/internal/config",
+    "/internal/details",
+    "/internal/hide",
+    "/internal/source",
+    "/internal/source/github",
+    "/internal/source/internal/fixture",
+    "/internal/source/internal/page",
+    "/internal/source/trendshift",
+    "/internal/store",
+    "/internal/trend",
+    "/internal/vault",
+    "/internal/watch",
+    "/internal/watch/watchtest",
+    "/internal/web"
+  ],
+  "topics": [
+    "activities",
+    "cli",
+    "github",
+    "go",
+    "news",
+    "octolab",
+    "tool",
+    "toolset"
+  ],
+  "version": "v0.2.1",
+  "commit": "bc2aa33fec6ebbfa8dcaca34fce748ecd49b4180"
+}

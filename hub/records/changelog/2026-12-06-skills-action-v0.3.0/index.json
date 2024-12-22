@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "project": {
+    "name": "skills-action",
+    "emoji": "\ud83d\udcda",
+    "about": "Publishes the agent skills of a release.",
+    "kind": "action",
+    "url": "https://skills-action.octolab.org/"
+  },
+  "repository": "octomation/skills-action",
+  "repository_id": 1424309016,
+  "tag": "v0.3.0",
+  "sha": "ce0be4b71e7e7310c13be86822010c35d8d0816f",
+  "published_at": "2026-12-06T17:10:06Z",
+  "slogan": "One layout for every hub",
+  "description": null,
+  "links": {
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.3.0",
+    "notes": "https://skills-action.octolab.org/changelog/v0.3.0/"
+  },
+  "thumb": "thumb.png",
+  "publisher": "octomation/changelog-action@v0.1.2"
+}

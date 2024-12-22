@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository_id": 325270885,
+  "tag": "v0.0.1",
+  "sha": "f43bde482a6f0ce2b10705d04eebd8997d338202",
+  "published_at": "2021-01-02T15:35:06Z",
+  "slogan": null,
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.0.1"
+  },
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "package": "formula"
+}

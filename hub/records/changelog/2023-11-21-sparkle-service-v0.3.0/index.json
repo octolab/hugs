@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.3.0",
+  "project": {
+    "name": "sparkle-service",
+    "emoji": "✨",
+    "about": "Sparkle service.",
+    "url": "https://withsparkle.github.io/service/",
+    "kind": "service"
+  },
+  "repository": "withsparkle/service",
+  "repository_id": 702211960,
+  "sha": "fa8d3a484d66e11491f839c5b8ecccf21b7c0ec7",
+  "published_at": "2023-11-21T06:35:22Z",
+  "slogan": "Plan weeks, months, quarters and years",
+  "description": "sparkle stream plans make creates and links periodic notes for the next week, month, quarter or year, using the Periodic Notes plugin.",
+  "links": {
+    "release": "https://github.com/withsparkle/service/releases/tag/v0.3.0",
+    "notes": null
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

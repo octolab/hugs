@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "repository_id": 325270885,
+  "tag": "v0.6.2",
+  "sha": "8b73de35768ff20dada7cd4930983e92c0513ba4",
+  "published_at": "2026-11-27T18:25:27Z",
+  "listed_at": "2026-11-27T18:25:52Z",
+  "slogan": "Room to breathe",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.2"
+  },
+  "profile": "derived",
+  "publisher": "octomation/skills-action@v0.3.0",
+  "skills": [
+    "maintainer",
+    "review"
+  ],
+  "tool_version_range": ">=0.6.2 <0.7.0"
+}

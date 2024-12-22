@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "profile": "published",
+  "repository_id": 1479084211,
+  "repository": "octomation/brew-action",
+  "tag": "v0.2.2",
+  "sha": "fd0f66f4aa3cefdc9d848dc5bf0db2be336e9abe",
+  "published_at": "2026-12-08T09:33:54Z",
+  "slogan": "One vocabulary for every hub action",
+  "links": {
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.2.2"
+  },
+  "publisher": "octomation/skills-action@v0.3.3",
+  "project": {
+    "name": "brew-action",
+    "title": "Brew action",
+    "about": "Publishes the Homebrew Formula of a release.",
+    "description": "A GitHub Action that publishes the Homebrew Formula or Cask of a GoReleaser release to a tap, such as octolab/homebrew-tap behind brew.octolab.org, together with the package's record and the file of its version.",
+    "emoji": "🍻",
+    "url": "https://brew-action.octolab.org/",
+    "kind": "action",
+    "theme": "platform",
+    "family": "octolab",
+    "status": "active",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "thumb": "thumb.png",
+  "skills": [
+    {
+      "name": "brew-action",
+      "summary": "Connects a project to the OctoLab Homebrew tap: AGENTS.md blocks, cd.hub.yml, the release and CI jobs, a check of the card; revokes a package.",
+      "platforms": [
+        "macos",
+        "linux"
+      ]
+    }
+  ],
+  "tool_version_range": ">=0.2.2 <0.3.0",
+  "platforms": [
+    "macos",
+    "linux"
+  ],
+  "surface": {
+    "embedded": false,
+    "binary": null,
+    "mcp": false
+  },
+  "guide": null,
+  "neighbors": {
+    "changelog": {
+      "url": "https://brew-action.octolab.org/changelog/v0.2.2/",
+      "slogan": "One vocabulary for every hub action"
+    }
+  }
+}

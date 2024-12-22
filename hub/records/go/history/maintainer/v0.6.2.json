@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 325270885,
+  "tag": "v0.6.2",
+  "sha": "8b73de35768ff20dada7cd4930983e92c0513ba4",
+  "published_at": "2026-11-27T18:25:27Z",
+  "listed_at": "2026-11-27T18:26:04Z",
+  "slogan": "Room to breathe",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.2"
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "module": "go.octolab.org/toolset/maintainer",
+  "main_packages": [
+    "go.octolab.org/toolset/maintainer"
+  ]
+}

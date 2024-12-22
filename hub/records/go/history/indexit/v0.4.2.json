@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 1230552290,
+  "tag": "v0.4.2",
+  "sha": "9630246284a552c964867982f4cc302594bd71aa",
+  "published_at": "2026-11-22T18:42:30Z",
+  "listed_at": "2026-11-22T18:43:07Z",
+  "slogan": "A steadier line to Telegram",
+  "links": {
+    "release": "https://github.com/octopot/indexit/releases/tag/v0.4.2"
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "module": "go.octolab.org/toolset/indexit",
+  "main_packages": [
+    "go.octolab.org/toolset/indexit"
+  ]
+}

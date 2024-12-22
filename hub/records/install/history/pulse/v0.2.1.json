@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "repository_id": 653571204,
+  "tag": "v0.2.1",
+  "sha": "bc2aa33fec6ebbfa8dcaca34fce748ecd49b4180",
+  "published_at": "2026-11-23T19:49:00Z",
+  "listed_at": "2026-12-09T06:40:42Z",
+  "slogan": "Change your mind",
+  "links": {
+    "release": "https://github.com/octomation/pulse/releases/tag/v0.2.1"
+  },
+  "profile": "published",
+  "publisher": "octomation/install-action@v0.3.2",
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64",
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "layout": "e0ed4930c11d5d0af96acb49b1592f3f9274527d3e8d128bb6139e695f4b893a",
+  "installer": "catalog/pulse/install.sh"
+}

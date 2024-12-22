@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 653571204,
+  "tag": "v0.1.0",
+  "sha": "a4f02aa9c4ec2be0ccfb3819dd3bbdbfbd9e841d",
+  "published_at": "2026-11-20T08:15:32Z",
+  "listed_at": "2026-11-20T08:16:00Z",
+  "slogan": "Only what is new",
+  "links": {
+    "release": "https://github.com/octomation/pulse/releases/tag/v0.1.0"
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "module": "go.octolab.org/toolset/pulse",
+  "main_packages": [
+    "go.octolab.org/toolset/pulse/cmd/pulse",
+    "go.octolab.org/toolset/pulse/cmd/pulsectl"
+  ]
+}

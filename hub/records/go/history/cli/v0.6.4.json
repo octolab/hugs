@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 202513229,
+  "tag": "v0.6.4",
+  "sha": "2cabe6149ca8f0df27f8fdcea321b5b878ccb903",
+  "published_at": null,
+  "listed_at": "2026-11-17T15:05:43Z",
+  "slogan": null,
+  "links": {
+    "release": null
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "module": "go.octolab.org/toolkit/cli",
+  "main_packages": []
+}

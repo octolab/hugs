@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "project": {
+    "name": "changelog-action",
+    "emoji": "\ud83d\udce3",
+    "about": "Publishes the announcement of a release.",
+    "kind": "action",
+    "url": "https://changelog-action.octolab.org/"
+  },
+  "repository": "octomation/changelog-action",
+  "repository_id": 1480960522,
+  "tag": "v0.2.1",
+  "sha": "8fe00c7879e1349929441f8e6fbe4f65b1590d7c",
+  "published_at": "2026-12-08T09:08:50Z",
+  "slogan": "Pinned by commit, like the hub actions",
+  "description": "changelog-action connect pins the step by the commit of its own release and writes the current skeleton of cd.hub.yml; check and link set the decision output; the repository's own workflows pin every action by commit.",
+  "links": {
+    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.2.1",
+    "notes": "https://changelog-action.octolab.org/changelog/v0.2.1/"
+  },
+  "thumb": "thumb.png",
+  "publisher": "octomation/changelog-action@v0.2.1"
+}

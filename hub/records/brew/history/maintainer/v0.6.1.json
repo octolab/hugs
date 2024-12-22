@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository_id": 325270885,
+  "tag": "v0.6.1",
+  "sha": "acd39335fdb77d82c4f33dac6fac945d98dfd9fe",
+  "published_at": "2026-11-26T19:54:30Z",
+  "slogan": "Within reach",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.1"
+  },
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "package": "formula"
+}

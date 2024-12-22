@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository_id": 325270885,
+  "tag": "v0.1.0",
+  "sha": "ac08a33612ec41f43f645d3f94637294a4dafa17",
+  "published_at": "2026-09-25T15:49:15Z",
+  "slogan": "Find your rhythm",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.1.0"
+  },
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "package": "formula"
+}

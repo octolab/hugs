@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "repository_id": 1479084211,
+  "tag": "v0.2.0",
+  "sha": "815740a18ec91201879657af7d1a808f9bc19720",
+  "published_at": "2026-12-07T08:40:52Z",
+  "listed_at": "2026-12-07T08:41:40Z",
+  "slogan": "One variable, one schema, the tap you name",
+  "links": {
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.2.0"
+  },
+  "notes": {
+    "url": "https://brew-action.octolab.org/changelog/v0.2.0/",
+    "slogan": "One variable, one schema, the tap you name"
+  },
+  "profile": "published",
+  "publisher": "octomation/skills-action@v0.3.1",
+  "skills": [
+    "brew-action"
+  ],
+  "tool_version_range": ">=0.2.0 <0.3.0"
+}

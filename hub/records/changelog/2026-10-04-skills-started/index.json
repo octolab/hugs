@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "type": "milestone",
+  "milestone": "started",
+  "project": {
+    "name": "skills",
+    "emoji": "📚",
+    "about": "Skills to use OctoLab products.",
+    "url": "https://skills.octolab.org/",
+    "kind": "catalog"
+  },
+  "repository": "octolab/skills",
+  "repository_id": 1404353342,
+  "published_at": "2026-10-04T12:10:22Z",
+  "slogan": "Agent skills catalog for OctoLab tools",
+  "description": "A catalog of agent skills that teach Claude Code, Codex and other agents to use OctoLab command-line tools. Each skill ships with its tool and the tool's release workflow copies it here; register the catalog once, then install a skill with the agent's plugin command or npx skills. The first skill published was indexit's, with indexit v0.2.0.",
+  "links": {
+    "page": "https://skills.octolab.org/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

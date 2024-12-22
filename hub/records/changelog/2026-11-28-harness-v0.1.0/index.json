@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.1.0",
+  "project": {
+    "name": "harness",
+    "emoji": "🪢",
+    "about": "Dead simple harness for Claude Code and Codex.",
+    "url": "https://harness.octolab.org/",
+    "kind": "cli"
+  },
+  "repository": "lifeosm/harness",
+  "repository_id": 1475521890,
+  "sha": "ed22b9a879a3797a09b622bab2d3b271e4b3a6aa",
+  "published_at": "2026-11-28T18:07:35Z",
+  "slogan": "Every session gets your verdict",
+  "description": "Start Claude Code or Codex through harness with; when the agent exits, you mark the session success, failure or wip, and it becomes a note in your Logbook. Marked sessions get a short summary written in the background, and your own edits are never overwritten.",
+  "links": {
+    "release": "https://github.com/lifeosm/harness/releases/tag/v0.1.0",
+    "notes": "https://harness.octolab.org/changelog/v0.1.0/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

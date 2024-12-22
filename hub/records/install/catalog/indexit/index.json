@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "profile": "published",
+  "repository_id": 1230552290,
+  "repository": "octopot/indexit",
+  "tag": "v0.4.2",
+  "sha": "9630246284a552c964867982f4cc302594bd71aa",
+  "published_at": "2026-11-22T18:42:30Z",
+  "slogan": "A steadier line to Telegram",
+  "links": {
+    "release": "https://github.com/octopot/indexit/releases/tag/v0.4.2"
+  },
+  "publisher": "octomation/install-action@v0.3.2",
+  "project": {
+    "name": "indexit",
+    "title": "indexit",
+    "about": "It's all indexed.",
+    "description": "Export conversations as JSONL, fetch individual messages by link, and save photos and files from chats or forum topics. Describe channels and their discussion groups, too. One Go CLI, using your Telegram account, with an offline skill for coding agents.",
+    "emoji": "\ud83d\uddc3\ufe0f",
+    "url": "https://indexit.octolab.org/",
+    "kind": "service",
+    "theme": "knowledge",
+    "family": "octolab",
+    "status": "active",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "icon": "icon.svg",
+  "since": "v0.1.0",
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64",
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "binaries": [
+    "indexit"
+  ],
+  "checksum": "sha256",
+  "layout": "3677a9683a27497b92b368cfc133333e8e94944a90d4aaf802e3b4d31d9854d1",
+  "script": "install.sh",
+  "version_command": null,
+  "notice": null
+}

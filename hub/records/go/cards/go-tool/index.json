@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 229588315,
+  "repository": "octomation/go-tool",
+  "tag": null,
+  "sha": null,
+  "published_at": null,
+  "slogan": null,
+  "links": {
+    "release": null
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "project": {
+    "name": "go-tool",
+    "title": null,
+    "about": "Template for a typical CLI-tool written on Go.",
+    "description": "Template for a typical CLI-tool written on Go.",
+    "emoji": "\ud83d\udcd0",
+    "url": "https://go-tool.octolab.org/",
+    "kind": "template",
+    "theme": "go-toolkit",
+    "family": "octolab",
+    "status": "active",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "thumb": null,
+  "module": "go.octolab.org/template/tool",
+  "main_packages": [
+    "go.octolab.org/template/tool"
+  ]
+}

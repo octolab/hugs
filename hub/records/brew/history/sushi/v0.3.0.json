@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository_id": 1462596894,
+  "tag": "v0.3.0",
+  "sha": "73d270ed3f016046e6f6f25e47792b45f30fec24",
+  "published_at": "2026-11-24T11:40:37Z",
+  "slogan": "Your model, your settings",
+  "links": {
+    "release": "https://github.com/octopot/sushi/releases/tag/v0.3.0"
+  },
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "package": "cask"
+}

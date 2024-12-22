@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "project": {
+    "name": "install-action",
+    "emoji": "\ud83d\udce6",
+    "about": "Publishes the curl installer of a release.",
+    "kind": "action",
+    "url": "https://install-action.octolab.org/"
+  },
+  "repository": "octomation/install-action",
+  "repository_id": 1474013747,
+  "tag": "v0.3.0",
+  "sha": "e18d3907f4dbc26d86905f86e896117fb5338ef7",
+  "published_at": "2026-12-04T19:05:11Z",
+  "slogan": "One gate, one schema, the catalog's directory",
+  "description": "One organization variable admits a tool to the catalog, and the action owns one directory there, with the installer and its record, checked by the command a catalog runs before it deploys. The installer is made from the GoReleaser configuration, names no address, and says since which release it installs. A project's job passes catalog-repository and keeps no card file.",
+  "links": {
+    "release": "https://github.com/octomation/install-action/releases/tag/v0.3.0",
+    "notes": "https://install-action.octolab.org/changelog/v0.3.0/"
+  },
+  "thumb": "thumb.png",
+  "publisher": "octomation/changelog-action@v0.1.2"
+}

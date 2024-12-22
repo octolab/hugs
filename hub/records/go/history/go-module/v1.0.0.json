@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 190747443,
+  "tag": "v1.0.0",
+  "sha": "cbfd1cf2c40972ed4f07c5b0b4944f2815e65092",
+  "published_at": "2023-04-24T18:07:07Z",
+  "listed_at": "2026-11-17T14:09:47Z",
+  "slogan": null,
+  "links": {
+    "release": "https://github.com/octomation/go-module/releases/tag/v1.0.0"
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "module": "go.octolab.org/template/module",
+  "main_packages": []
+}

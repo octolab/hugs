@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "project": {
+    "name": "skills-action",
+    "emoji": "\ud83d\udcda",
+    "about": "Publishes the agent skills of a release.",
+    "kind": "action",
+    "url": "https://skills-action.octolab.org/"
+  },
+  "repository": "octomation/skills-action",
+  "repository_id": 1424309016,
+  "tag": "v0.3.1",
+  "sha": "09b1285e27b2aac3d6eaf9b47014b037e4521929",
+  "published_at": "2026-12-06T18:17:37Z",
+  "slogan": "The skill pins the action by its commit",
+  "description": null,
+  "links": {
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.3.1",
+    "notes": "https://skills-action.octolab.org/changelog/v0.3.1/"
+  },
+  "thumb": "thumb.png",
+  "publisher": "octomation/changelog-action@v0.2.0"
+}

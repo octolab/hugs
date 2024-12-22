@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "profile": "published",
+  "repository_id": 1474013747,
+  "repository": "octomation/install-action",
+  "tag": "v0.3.2",
+  "sha": "60257c148fa86fb0be2ad2834b2d7a6ec925cef3",
+  "published_at": "2026-12-08T10:16:30Z",
+  "slogan": "One shape in every hub action",
+  "links": {
+    "release": "https://github.com/octomation/install-action/releases/tag/v0.3.2"
+  },
+  "publisher": "octomation/skills-action@v0.3.3",
+  "project": {
+    "name": "install-action",
+    "title": "Install action",
+    "about": "Publishes the curl installer of a release.",
+    "description": "A GitHub Action that publishes the installer of a GoReleaser project to an install catalog such as octolab/install, behind install.octolab.org. After a stable release it makes one POSIX shell script from the project's GoReleaser configuration, checks it against the release's assets and checksums, and writes it with its record in one signed commit.",
+    "emoji": "📦",
+    "url": "https://install-action.octolab.org/",
+    "kind": "action",
+    "theme": "platform",
+    "family": "octolab",
+    "status": "active",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "thumb": "thumb.png",
+  "skills": [
+    {
+      "name": "install-action",
+      "summary": "Connect a GoReleaser project to the install hub and keep its AGENTS.md blocks.",
+      "platforms": [
+        "macos",
+        "linux"
+      ]
+    }
+  ],
+  "tool_version_range": ">=0.3.2 <0.4.0",
+  "platforms": [
+    "macos",
+    "linux"
+  ],
+  "surface": {
+    "embedded": false,
+    "binary": null,
+    "mcp": false
+  },
+  "guide": null,
+  "neighbors": {
+    "changelog": {
+      "url": "https://install-action.octolab.org/changelog/v0.3.2/",
+      "slogan": "One shape in every hub action"
+    }
+  }
+}

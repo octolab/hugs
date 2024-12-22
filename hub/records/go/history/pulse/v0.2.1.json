@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 653571204,
+  "tag": "v0.2.1",
+  "sha": "bc2aa33fec6ebbfa8dcaca34fce748ecd49b4180",
+  "published_at": "2026-11-23T19:49:00Z",
+  "listed_at": "2026-11-23T19:49:38Z",
+  "slogan": "Change your mind",
+  "links": {
+    "release": "https://github.com/octomation/pulse/releases/tag/v0.2.1"
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "module": "go.octolab.org/toolset/pulse",
+  "main_packages": [
+    "go.octolab.org/toolset/pulse/cmd/pulse",
+    "go.octolab.org/toolset/pulse/cmd/pulsectl"
+  ]
+}

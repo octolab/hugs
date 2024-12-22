@@ -1,0 +1,53 @@
+{
+  "schema": 2,
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "repository_id": 702211960,
+  "repository": "withsparkle/service",
+  "tag": "v0.3.1",
+  "sha": "c7b307a9152b848c1e740ecc08bd393ee6821294",
+  "published_at": "2023-11-25T19:22:28Z",
+  "slogan": null,
+  "links": {
+    "release": "https://github.com/withsparkle/service/releases/tag/v0.3.1"
+  },
+  "project": {
+    "name": "sparkle",
+    "title": "Sparkle",
+    "about": "Sparkle service.",
+    "description": "The personal development framework and Personal Knowledge Management platform.",
+    "emoji": "\u2728",
+    "url": "https://withsparkle.github.io/service/",
+    "kind": "service",
+    "theme": "knowledge",
+    "family": "sparkle",
+    "status": "active",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "AGPL-3.0"
+  },
+  "thumb": null,
+  "icon": null,
+  "neighbors": {
+    "vanity": {
+      "url": "https://go.octolab.org/ecosystem/sparkle/",
+      "install": [
+        {
+          "id": "go-install",
+          "command": "go install go.octolab.org/ecosystem/sparkle@latest"
+        },
+        {
+          "id": "go-install",
+          "command": "go install go.octolab.org/ecosystem/sparkle/cmd/client@latest"
+        },
+        {
+          "id": "go-install",
+          "command": "go install go.octolab.org/ecosystem/sparkle/cmd/server@latest"
+        }
+      ]
+    }
+  },
+  "package": "formula",
+  "service": null
+}

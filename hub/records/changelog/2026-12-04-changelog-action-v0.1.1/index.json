@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "project": {
+    "name": "changelog-action",
+    "emoji": "\ud83d\udce3",
+    "about": "Publishes the announcement of a release.",
+    "kind": "action",
+    "url": "https://changelog-action.octolab.org/"
+  },
+  "repository": "octomation/changelog-action",
+  "repository_id": 1480960522,
+  "tag": "v0.1.1",
+  "sha": "7dadebd96b24b8d24c1e51d3f4e954271689ef5e",
+  "published_at": "2026-12-04T12:58:34Z",
+  "slogan": "Admitting a project keeps the registry",
+  "description": "The command that a refusal prints to admit a project now keeps the repositories PUB_CHANGELOG is shared with, and never overwrites a registry that already exists.",
+  "links": {
+    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.1.1",
+    "notes": "https://changelog-action.octolab.org/changelog/v0.1.1/"
+  },
+  "thumb": "thumb.png",
+  "publisher": "octomation/changelog-action@v0.1.1"
+}

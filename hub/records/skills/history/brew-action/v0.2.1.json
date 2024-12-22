@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "repository_id": 1479084211,
+  "tag": "v0.2.1",
+  "sha": "3da959d57546cb9ba00bffbd9ef7e0abb8f3f9a5",
+  "published_at": "2026-12-07T09:57:38Z",
+  "listed_at": "2026-12-07T09:58:30Z",
+  "slogan": "An empty tag is the latest stable release",
+  "links": {
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.2.1"
+  },
+  "notes": {
+    "url": "https://brew-action.octolab.org/changelog/v0.2.1/",
+    "slogan": "An empty tag is the latest stable release"
+  },
+  "profile": "published",
+  "publisher": "octomation/skills-action@v0.3.2",
+  "skills": [
+    "brew-action"
+  ],
+  "tool_version_range": ">=0.2.1 <0.3.0"
+}

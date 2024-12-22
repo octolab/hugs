@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 702211960,
+  "repository": "withsparkle/service",
+  "tag": null,
+  "sha": null,
+  "published_at": null,
+  "slogan": null,
+  "links": {
+    "release": null
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "project": {
+    "name": "sparkle",
+    "title": "Sparkle",
+    "about": "Sparkle service.",
+    "description": "The personal development framework and Personal Knowledge Management platform.",
+    "emoji": "\u2728",
+    "url": "https://withsparkle.github.io/service/",
+    "kind": "service",
+    "theme": "knowledge",
+    "family": "sparkle",
+    "status": "active",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "AGPL-3.0"
+  },
+  "thumb": null,
+  "module": "go.octolab.org/ecosystem/sparkle",
+  "main_packages": [
+    "go.octolab.org/ecosystem/sparkle",
+    "go.octolab.org/ecosystem/sparkle/cmd/client",
+    "go.octolab.org/ecosystem/sparkle/cmd/server"
+  ],
+  "neighbors": {
+    "brew": {
+      "url": "https://brew.octolab.org/sparkle/",
+      "install": [
+        {
+          "id": "brew",
+          "command": "brew install octolab/tap/sparkle"
+        }
+      ],
+      "service": false
+    }
+  }
+}

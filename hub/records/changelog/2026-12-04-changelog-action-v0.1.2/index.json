@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "project": {
+    "name": "changelog-action",
+    "emoji": "\ud83d\udce3",
+    "about": "Publishes the announcement of a release.",
+    "kind": "action",
+    "url": "https://changelog-action.octolab.org/"
+  },
+  "repository": "octomation/changelog-action",
+  "repository_id": 1480960522,
+  "tag": "v0.1.2",
+  "sha": "55e012d70b1c8d088c921a470dceb123a5375aaf",
+  "published_at": "2026-12-04T16:13:40Z",
+  "slogan": "The check ships with the contract",
+  "description": "A changelog repository runs the action's own check of its records, the schema requires every key it describes, a name belongs to one repository for good, and a project checks its note before the release exists.",
+  "links": {
+    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.1.2",
+    "notes": "https://changelog-action.octolab.org/changelog/v0.1.2/"
+  },
+  "thumb": "thumb.png",
+  "publisher": "octomation/changelog-action@v0.1.2"
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "repository_id": 1230552290,
+  "tag": "v0.3.0",
+  "sha": "26046c18679f541de2ba42553edcaaa1675fd8f5",
+  "published_at": "2026-10-20T12:02:21Z",
+  "listed_at": "2026-10-20T12:02:40Z",
+  "slogan": "Photos that stay",
+  "links": {
+    "release": "https://github.com/octopot/indexit/releases/tag/v0.3.0"
+  },
+  "profile": "derived",
+  "publisher": "octomation/skills-action@v0.3.0",
+  "skills": [
+    "indexit"
+  ],
+  "tool_version_range": ">=0.3.0 <0.4.0"
+}

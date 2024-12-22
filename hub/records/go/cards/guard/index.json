@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 146892673,
+  "repository": "octopot/guard",
+  "tag": null,
+  "sha": null,
+  "published_at": null,
+  "slogan": null,
+  "links": {
+    "release": null
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "project": {
+    "name": "guard",
+    "title": "Guard",
+    "about": "Paywall as a Service.",
+    "description": null,
+    "emoji": "\ud83d\udc82\u200d\u2642\ufe0f",
+    "url": "https://hugs.octolab.net",
+    "kind": "service",
+    "theme": "platform",
+    "family": "hugs",
+    "status": "legacy",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "thumb": null,
+  "module": "go.octolab.org/ecosystem/guard",
+  "main_packages": [
+    "go.octolab.org/ecosystem/guard/cmd/client",
+    "go.octolab.org/ecosystem/guard/cmd/server"
+  ]
+}

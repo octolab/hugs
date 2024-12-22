@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository_id": 1462596894,
+  "tag": "v0.2.1",
+  "sha": "b0c72698ae51144a4d80efd5a849b3fa3bb76568",
+  "published_at": "2026-11-19T15:56:45Z",
+  "slogan": "Stays where you work",
+  "links": {
+    "release": "https://github.com/octopot/sushi/releases/tag/v0.2.1"
+  },
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "package": "cask"
+}

@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 202710504,
+  "repository": "octolab/pkg",
+  "tag": "v0.12.2",
+  "sha": "48e3b73f67d1e6d3f87b8e8862e03cb6e91c4d2a",
+  "published_at": null,
+  "slogan": null,
+  "links": {
+    "release": null
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "project": {
+    "name": "pkg",
+    "title": "pkg",
+    "about": "Go packages.",
+    "description": null,
+    "emoji": "\ud83e\uddf0",
+    "url": "https://go.octolab.org",
+    "kind": "library",
+    "theme": "go-toolkit",
+    "family": "octolab",
+    "status": "active",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "thumb": null,
+  "module": "go.octolab.org",
+  "main_packages": []
+}

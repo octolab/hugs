@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.1.1",
+  "project": {
+    "name": "indexit",
+    "emoji": "🗃️",
+    "about": "It's all indexed.",
+    "url": "https://indexit.octolab.org/",
+    "kind": "cli"
+  },
+  "repository": "octopot/indexit",
+  "repository_id": 1230552290,
+  "sha": "a0c450bc932f3171a17e8d24cdf3906b3a369dcd",
+  "published_at": "2026-10-02T05:59:23Z",
+  "slogan": "One dialog, one entry",
+  "description": "The dialog list now shows each conversation once per run: pinned dialogs no longer reappear on later pages, and --limit counts unique conversations. Telegram protocol support moves to API layer 229.",
+  "links": {
+    "release": "https://github.com/octopot/indexit/releases/tag/v0.1.1",
+    "notes": "https://indexit.octolab.org/changelog/v0.1.1/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

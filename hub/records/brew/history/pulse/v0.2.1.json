@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository_id": 653571204,
+  "tag": "v0.2.1",
+  "sha": "bc2aa33fec6ebbfa8dcaca34fce748ecd49b4180",
+  "published_at": "2026-11-23T19:49:00Z",
+  "slogan": "Change your mind",
+  "links": {
+    "release": "https://github.com/octomation/pulse/releases/tag/v0.2.1"
+  },
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "package": "formula"
+}

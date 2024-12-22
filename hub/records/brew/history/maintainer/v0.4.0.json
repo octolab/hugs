@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository_id": 325270885,
+  "tag": "v0.4.0",
+  "sha": "c196f65eb337e5af83543d4edf5e4598211a7780",
+  "published_at": "2026-11-07T15:23:14Z",
+  "slogan": "Days as on your profile",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.4.0"
+  },
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "package": "formula"
+}

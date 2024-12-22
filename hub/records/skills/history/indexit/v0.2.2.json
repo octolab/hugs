@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "repository_id": 1230552290,
+  "tag": "v0.2.2",
+  "sha": "1185818749a5962af854b9698e0f1d4255d1c992",
+  "published_at": "2026-10-18T13:06:16Z",
+  "listed_at": "2026-10-18T13:06:31Z",
+  "slogan": "Cards for people, too",
+  "links": {
+    "release": "https://github.com/octopot/indexit/releases/tag/v0.2.2"
+  },
+  "profile": "derived",
+  "publisher": "octomation/skills-action@v0.3.0",
+  "skills": [
+    "indexit"
+  ],
+  "tool_version_range": ">=0.2.2 <0.3.0"
+}

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.1.0",
+  "project": {
+    "name": "brew-action",
+    "emoji": "🍻",
+    "about": "Publishes the Homebrew Formula of a release to brew.octolab.org.",
+    "url": "https://brew-action.octolab.org/",
+    "kind": "action"
+  },
+  "repository": "octomation/brew-action",
+  "repository_id": 1479084211,
+  "sha": "ac33e2ed04d84d0d97bb5014752a2c50ad7d156d",
+  "published_at": "2026-12-01T14:05:23Z",
+  "slogan": "One commit for the Formula and its record",
+  "description": "A GoReleaser project publishes its Formula or Cask to octolab/homebrew-tap in a job of its own: the file is checked against the release, admitted by the tap's gate, and committed with its catalog record and a release tag. Only stable releases go out, the tap never downgrades, and reruns are safe.",
+  "links": {
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.1.0",
+    "notes": "https://brew-action.octolab.org/changelog/v0.1.0/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

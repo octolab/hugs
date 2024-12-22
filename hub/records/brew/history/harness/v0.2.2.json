@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository_id": 1475521890,
+  "tag": "v0.2.2",
+  "sha": "0fb602040881387cc6b597a0b69db2b56db76ca6",
+  "published_at": "2026-11-30T12:14:11Z",
+  "slogan": "No session out of sight",
+  "links": {
+    "release": "https://github.com/lifeosm/harness/releases/tag/v0.2.2"
+  },
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "package": "formula"
+}

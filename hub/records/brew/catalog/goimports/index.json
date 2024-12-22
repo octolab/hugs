@@ -1,0 +1,34 @@
+{
+  "schema": 2,
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.1",
+  "repository_id": 163137903,
+  "repository": "kamilsk/go-tools",
+  "tag": "v0.20.0",
+  "sha": "bc21adab3031ae1fa7ab0496e0d33c5474330368",
+  "published_at": "2024-04-07T20:33:07Z",
+  "slogan": null,
+  "links": {
+    "release": "https://github.com/kamilsk/go-tools/releases/tag/v0.20.0"
+  },
+  "project": {
+    "name": "goimports",
+    "title": "Go Tools",
+    "about": "The extended and simplified versions of goimports. Archived, see https://github.com/kamilsk/go-tools/issues/33.",
+    "description": "This repository provides the golang.org/x/tools module, comprising various tools and packages mostly for static analysis of Go programs, some of which are listed below. Use the \"Go reference\" link above for more information about any package.",
+    "emoji": "\ud83d\udd27",
+    "url": null,
+    "kind": "cli",
+    "theme": "go-toolkit",
+    "family": null,
+    "status": "active",
+    "archived": false,
+    "fork": true,
+    "upstream": "golang/tools",
+    "license": "BSD-3-Clause"
+  },
+  "thumb": null,
+  "icon": null,
+  "package": "formula",
+  "service": null
+}

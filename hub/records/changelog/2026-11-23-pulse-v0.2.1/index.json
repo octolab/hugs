@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.2.1",
+  "project": {
+    "name": "pulse",
+    "emoji": "📰",
+    "about": "The one point of view to all external activities.",
+    "url": null,
+    "kind": "service"
+  },
+  "repository": "octomation/pulse",
+  "repository_id": 653571204,
+  "sha": "bc2aa33fec6ebbfa8dcaca34fce748ecd49b4180",
+  "published_at": "2026-11-23T19:49:00Z",
+  "slogan": "Change your mind",
+  "description": "Flow cards now show the whole repository with its README, and any answer can be taken back, including Mark all shown as seen. Every card stamps what you decided, and pulsectl bookmarks and the new Queue list only the interesting repositories that have no note in your vault yet.",
+  "links": {
+    "release": "https://github.com/octomation/pulse/releases/tag/v0.2.1",
+    "notes": "https://pulse.octolab.org/changelog/v0.2.1/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

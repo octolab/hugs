@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.1.1",
+  "project": {
+    "name": "sushi",
+    "emoji": "🍣",
+    "about": "Dead simple prompt composer.",
+    "url": "https://sushi.octolab.org/",
+    "kind": "app"
+  },
+  "repository": "octopot/sushi",
+  "repository_id": 1462596894,
+  "sha": "91e7165d3feb599fc20b17fa096342a6b66d6bde",
+  "published_at": "2026-11-18T19:40:39Z",
+  "slogan": "Every missing piece, one click away",
+  "description": "When Ollama or its model is missing, the first edit says so at once, with a link to the download or the command to copy, instead of waiting and guessing. With only the ollama command installed, Susi starts ollama serve in the background, and the Homebrew cask no longer prints a deprecation warning.",
+  "links": {
+    "release": "https://github.com/octopot/sushi/releases/tag/v0.1.1",
+    "notes": "https://sushi.octolab.org/changelog/v0.1.1/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.0.7",
+  "project": {
+    "name": "maintainer",
+    "emoji": "👨‍🔧",
+    "about": "Contribution assistant for open-source projects.",
+    "url": "https://maintainer.octolab.org/",
+    "kind": "cli"
+  },
+  "repository": "octomation/maintainer",
+  "repository_id": 325270885,
+  "sha": "8b6e49e8281756c125a52db713941f656d9e1515",
+  "published_at": "2022-02-06T07:22:39Z",
+  "slogan": "A tidier delivery pipeline",
+  "description": "A maintenance release: the CI and delivery workflows now run on pull requests and branches and fetch full history; the tool itself is unchanged.",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.0.7",
+    "notes": null
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

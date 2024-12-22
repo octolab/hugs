@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "name": "reminders",
+  "module": "go.octolab.org/tact/reminders",
+  "repository": "https://github.com/tact-app/reminders",
+  "branch": "main",
+  "visibility": "public",
+  "scope": "all",
+  "packages": [
+    "",
+    "/cmd/reminders",
+    "/cmd/remindersctl",
+    "/docs/scripts",
+    "/internal/assistant",
+    "/internal/buildinfo",
+    "/internal/control",
+    "/internal/core",
+    "/internal/mcpserver",
+    "/internal/skill",
+    "/internal/skill/skilltest/assert",
+    "/internal/skill/skilltest/require",
+    "/internal/transfer",
+    "/internal/web",
+    "/skills"
+  ],
+  "topics": [],
+  "version": "v0.1.0",
+  "commit": "b1034fd9a389f9a48db64c31f5d280efd118d1a4"
+}

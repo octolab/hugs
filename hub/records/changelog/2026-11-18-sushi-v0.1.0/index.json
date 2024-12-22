@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.1.0",
+  "project": {
+    "name": "sushi",
+    "emoji": "🍣",
+    "about": "Dead simple prompt composer.",
+    "url": "https://sushi.octolab.org/",
+    "kind": "app"
+  },
+  "repository": "octopot/sushi",
+  "repository_id": 1462596894,
+  "sha": "8c4065d5bd69d699b156624ca9765ba423f906ef",
+  "published_at": "2026-11-18T18:41:03Z",
+  "slogan": "One keystroke from a better prompt",
+  "description": "The first release, then named Susi, puts a prompt editor over any Mac app on ⌘⇧Space: select text, press ⌘K, and a local Ollama model rewrites it as an inline diff. Step through every version with the arrows, keep templates and prompts as your own files, and copy the result back to your agent with ⌘↵.",
+  "links": {
+    "release": "https://github.com/octopot/sushi/releases/tag/v0.1.0",
+    "notes": "https://sushi.octolab.org/changelog/v0.1.0/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

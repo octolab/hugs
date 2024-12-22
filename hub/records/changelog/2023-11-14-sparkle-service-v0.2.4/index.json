@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.2.4",
+  "project": {
+    "name": "sparkle-service",
+    "emoji": "✨",
+    "about": "Sparkle service.",
+    "url": "https://withsparkle.github.io/service/",
+    "kind": "service"
+  },
+  "repository": "withsparkle/service",
+  "repository_id": 702211960,
+  "sha": "53f38842b5e540593c6d34c4c9257f65cca834a3",
+  "published_at": "2023-11-14T19:15:51Z",
+  "slogan": "Logbook totals straight from your daily notes",
+  "description": "The logbook calculator handles whole notes and finds the log in their content, so it can run over every daily note in the diary folder.",
+  "links": {
+    "release": "https://github.com/withsparkle/service/releases/tag/v0.2.4",
+    "notes": null
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository_id": 163137903,
+  "tag": "v0.17.0",
+  "sha": "6c9dc722ec78f3479622da303e0009c3e3b5bdeb",
+  "published_at": "2024-01-22T10:24:50Z",
+  "slogan": null,
+  "links": {
+    "release": "https://github.com/kamilsk/go-tools/releases/tag/v0.17.0"
+  },
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "package": "formula"
+}

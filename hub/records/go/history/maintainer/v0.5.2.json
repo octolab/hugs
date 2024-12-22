@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 325270885,
+  "tag": "v0.5.2",
+  "sha": "5b085d3742c04cdcf49f763853db61e14d6a5208",
+  "published_at": "2026-11-25T20:19:00Z",
+  "listed_at": "2026-11-25T20:19:40Z",
+  "slogan": "As promised",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.5.2"
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "module": "go.octolab.org/toolset/maintainer",
+  "main_packages": [
+    "go.octolab.org/toolset/maintainer"
+  ]
+}

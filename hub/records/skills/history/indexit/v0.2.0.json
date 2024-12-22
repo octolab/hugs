@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "repository_id": 1230552290,
+  "tag": "v0.2.0",
+  "sha": "5399e5e8561a98b1e62739ae2dbf7f08c4b034f3",
+  "published_at": "2026-10-04T18:07:42Z",
+  "listed_at": "2026-10-04T18:08:47Z",
+  "slogan": "Put channels in context",
+  "links": {
+    "release": "https://github.com/octopot/indexit/releases/tag/v0.2.0"
+  },
+  "profile": "derived",
+  "publisher": "octomation/skills-action@v0.3.0",
+  "skills": [
+    "indexit"
+  ],
+  "tool_version_range": ">=0.2.0 <0.3.0"
+}

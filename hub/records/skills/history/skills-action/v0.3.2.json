@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "repository_id": 1424309016,
+  "tag": "v0.3.2",
+  "sha": "b42f9d8ddf2570fd624a9f534004c5679cf9e7f3",
+  "published_at": "2026-12-07T09:31:18Z",
+  "listed_at": "2026-12-07T09:32:07Z",
+  "slogan": "Safer revoke, honest links, a working cd.yml",
+  "links": {
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.3.2"
+  },
+  "notes": {
+    "url": "https://skills-action.octolab.org/changelog/v0.3.2/",
+    "slogan": "Safer revoke, honest links, a working cd.yml"
+  },
+  "profile": "published",
+  "publisher": "octomation/skills-action@v0.3.2",
+  "skills": [
+    "skills-action"
+  ],
+  "tool_version_range": ">=0.3.2 <0.4.0"
+}

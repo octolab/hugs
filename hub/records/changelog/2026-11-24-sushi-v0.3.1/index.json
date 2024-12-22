@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.3.1",
+  "project": {
+    "name": "sushi",
+    "emoji": "🍣",
+    "about": "Dead simple prompt composer.",
+    "url": "https://sushi.octolab.org/",
+    "kind": "app"
+  },
+  "repository": "octopot/sushi",
+  "repository_id": 1462596894,
+  "sha": "6df5e45ea1e0ff2167dc666f9f183c86814bf9b0",
+  "published_at": "2026-11-24T15:34:35Z",
+  "slogan": "Out of your way",
+  "description": "Sushi now starts quietly at login or after an upgrade, with the menu bar icon only, and the panel waits for Caps Lock. Report a problem opens in a window of its own, a stuck OpenRouter sign-in can be cancelled, and the Writing Tools flicker is fixed.",
+  "links": {
+    "release": "https://github.com/octopot/sushi/releases/tag/v0.3.1",
+    "notes": "https://sushi.octolab.org/changelog/v0.3.1/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

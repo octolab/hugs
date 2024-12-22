@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 202513229,
+  "repository": "octolab/cli",
+  "tag": "v0.6.4",
+  "sha": "2cabe6149ca8f0df27f8fdcea321b5b878ccb903",
+  "published_at": null,
+  "slogan": null,
+  "links": {
+    "release": null
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "project": {
+    "name": "cli",
+    "title": "cli",
+    "about": "Toolkit for command line interfaces.",
+    "description": null,
+    "emoji": "\ud83d\udcbe",
+    "url": "https://go.octolab.org/toolkit/cli",
+    "kind": "library",
+    "theme": "go-toolkit",
+    "family": "octolab",
+    "status": "active",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "thumb": null,
+  "module": "go.octolab.org/toolkit/cli",
+  "main_packages": []
+}

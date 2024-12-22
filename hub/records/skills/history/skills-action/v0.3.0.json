@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "repository_id": 1424309016,
+  "tag": "v0.3.0",
+  "sha": "ce0be4b71e7e7310c13be86822010c35d8d0816f",
+  "published_at": "2026-12-06T17:10:06Z",
+  "listed_at": "2026-12-06T17:10:52Z",
+  "slogan": "One layout for every hub",
+  "links": {
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.3.0"
+  },
+  "profile": "published",
+  "publisher": "octomation/skills-action@v0.3.0",
+  "skills": [
+    "skills-action"
+  ],
+  "tool_version_range": ">=0.3.0 <0.4.0"
+}

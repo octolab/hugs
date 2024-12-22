@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.2.0",
+  "project": {
+    "name": "install-action",
+    "emoji": "📦",
+    "about": "Publishes the curl installer of a release to install.octolab.org.",
+    "url": null,
+    "kind": "action"
+  },
+  "repository": "octomation/install-action",
+  "repository_id": 1474013747,
+  "sha": "f7955fc94f97e5b1691f15b0b23325791287e2f3",
+  "published_at": "2026-12-01T14:11:19Z",
+  "slogan": "Admitted once, described by every release",
+  "description": "The catalog publishes only tools its owner admits once with a GitHub organization variable, so a new tool no longer turns it red. Each publication also writes what install.octolab.org says about the tool, from the card in the tool's own repository, and tags the commit with its version.",
+  "links": {
+    "release": "https://github.com/octomation/install-action/releases/tag/v0.2.0",
+    "notes": "https://install-action.octolab.org/changelog/v0.2.0/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.3.1",
+  "project": {
+    "name": "indexit",
+    "emoji": "🗃️",
+    "about": "It's all indexed.",
+    "url": "https://indexit.octolab.org/",
+    "kind": "cli"
+  },
+  "repository": "octopot/indexit",
+  "repository_id": 1230552290,
+  "sha": "fb4193d8ee00b4925a4e8a806d16bd040b2da377",
+  "published_at": "2026-10-21T11:27:45Z",
+  "slogan": "Your photos at a glance",
+  "description": "The image service now has a dashboard in the browser: how many photographs your Mac keeps and from which dialogs, what the service served, and what needs a look. On its first start without a config file, it writes one with every setting commented out, ready to edit.",
+  "links": {
+    "release": "https://github.com/octopot/indexit/releases/tag/v0.3.1",
+    "notes": "https://indexit.octolab.org/changelog/v0.3.1/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

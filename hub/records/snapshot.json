@@ -1,0 +1,31 @@
+{
+  "note": "A copy of the public records of the catalogs, taken by hub/take.mjs. The build reads this copy and nothing else: a release reaches the site when the copy is taken again.",
+  "taken_at": "2026-12-09",
+  "catalogs": {
+    "install": {
+      "repository": "octolab/install",
+      "commit": null,
+      "records": 4
+    },
+    "brew": {
+      "repository": "octolab/homebrew-tap",
+      "commit": "1ef7fbd13b8f4d6ef079129620d5953ed843092b",
+      "records": 11
+    },
+    "go": {
+      "repository": "octolab/vanity",
+      "commit": "afaa020abf65d4f4ea7291776b3285050dbea9e0",
+      "records": 24
+    },
+    "skills": {
+      "repository": "octolab/skills",
+      "commit": "7e1d87eed1b09201c40ffb545e430fd1ac2b9bf2",
+      "records": 7
+    },
+    "changelog": {
+      "repository": "octolab/changelog",
+      "commit": null,
+      "records": 88
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository_id": 360137792,
+  "tag": "v1.55.2",
+  "sha": "12854a60094c71a9f27d661ecfd85b4b94e75348",
+  "published_at": "2023-11-03T13:58:01Z",
+  "slogan": null,
+  "links": {
+    "release": "https://github.com/kamilsk/golangci-lint/releases/tag/v1.55.2"
+  },
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "package": "formula"
+}

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.2.2",
+  "project": {
+    "name": "harness",
+    "emoji": "🪢",
+    "about": "Dead simple harness for Claude Code and Codex.",
+    "url": "https://harness.octolab.org/",
+    "kind": "cli"
+  },
+  "repository": "lifeosm/harness",
+  "repository_id": 1475521890,
+  "sha": "0fb602040881387cc6b597a0b69db2b56db76ca6",
+  "published_at": "2026-11-30T12:14:11Z",
+  "slogan": "No session out of sight",
+  "description": "Codex sessions started through harness are recorded again: harness runs them outside Codex's shared background server, and says why when a launch recorded nothing. The summary ends with the path of its note, o opens the notes once written, and --yolo runs the agent without its safety checks.",
+  "links": {
+    "release": "https://github.com/lifeosm/harness/releases/tag/v0.2.2",
+    "notes": "https://harness.octolab.org/changelog/v0.2.2/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

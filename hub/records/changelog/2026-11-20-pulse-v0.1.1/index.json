@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.1.1",
+  "project": {
+    "name": "pulse",
+    "emoji": "📰",
+    "about": "The one point of view to all external activities.",
+    "url": null,
+    "kind": "service"
+  },
+  "repository": "octomation/pulse",
+  "repository_id": 653571204,
+  "sha": "07bbe415d5f413c6341116c3d8509807f8f2c4db",
+  "published_at": "2026-11-20T08:34:43Z",
+  "slogan": "Always there",
+  "description": "On macOS, Homebrew now runs pulse as a background service under your account, so the page is at pulse.localhost:17842 every morning without a terminal tab. The reader can take its GitHub token from the config file, since a service does not see your shell variables.",
+  "links": {
+    "release": "https://github.com/octomation/pulse/releases/tag/v0.1.1",
+    "notes": "https://pulse.octolab.org/changelog/v0.1.1/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

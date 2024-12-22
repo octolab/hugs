@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "project": {
+    "name": "changelog-action",
+    "emoji": "\ud83d\udce3",
+    "about": "Publishes the announcement of a release.",
+    "kind": "action",
+    "url": "https://changelog-action.octolab.org/"
+  },
+  "repository": "octomation/changelog-action",
+  "repository_id": 1480960522,
+  "tag": "v0.2.0",
+  "sha": "caf2f3b171d9517b8d4cfdfc749d859c2c2f3d9e",
+  "published_at": "2026-12-06T17:11:15Z",
+  "slogan": "The hubs show the note of the release",
+  "description": "Command link gives the hubs of OctoLab the note of a release on the project's site and its slogan, the schema describes that link, and changelog-action connect writes its step into the publisher's cd.hub.yml.",
+  "links": {
+    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.2.0",
+    "notes": "https://changelog-action.octolab.org/changelog/v0.2.0/"
+  },
+  "thumb": "thumb.png",
+  "publisher": "octomation/changelog-action@v0.2.0"
+}

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.4.0",
+  "project": {
+    "name": "maintainer",
+    "emoji": "👨‍🔧",
+    "about": "Contribution assistant for open-source projects.",
+    "url": "https://maintainer.octolab.org/",
+    "kind": "cli"
+  },
+  "repository": "octomation/maintainer",
+  "repository_id": 325270885,
+  "sha": "c196f65eb337e5af83543d4edf5e4598211a7780",
+  "published_at": "2026-11-07T15:23:14Z",
+  "slogan": "Days as on your profile",
+  "description": "The contribution commands count each day as your GitHub profile does, wherever you and your account are, so a pull request review no longer lands a day off. suggest prints its moment in UTC, and repeat runs take about a second thanks to a local cache.",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.4.0",
+    "notes": "https://maintainer.octolab.org/changelog/v0.4.0/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

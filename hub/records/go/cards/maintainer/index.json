@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 325270885,
+  "repository": "octomation/maintainer",
+  "tag": "v0.6.2",
+  "sha": "8b73de35768ff20dada7cd4930983e92c0513ba4",
+  "published_at": "2026-11-27T18:25:27Z",
+  "slogan": "Room to breathe",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.2"
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "project": {
+    "name": "maintainer",
+    "title": "I'm a maintainer",
+    "about": "Contribution assistant for open-source projects.",
+    "description": null,
+    "emoji": "\ud83d\udc68\u200d\ud83d\udd27",
+    "url": "https://maintainer.octolab.org/",
+    "kind": "service",
+    "theme": "dev-workflow",
+    "family": "octolab",
+    "status": "active",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "thumb": null,
+  "module": "go.octolab.org/toolset/maintainer",
+  "main_packages": [
+    "go.octolab.org/toolset/maintainer"
+  ],
+  "neighbors": {
+    "brew": {
+      "url": "https://brew.octolab.org/maintainer/",
+      "install": [
+        {
+          "id": "brew",
+          "command": "brew install octolab/tap/maintainer"
+        }
+      ],
+      "service": true
+    },
+    "install": {
+      "url": "https://install.octolab.org/catalog/maintainer/",
+      "install": [
+        {
+          "id": "curl",
+          "command": "curl -sSf https://install.octolab.org/maintainer | sh -s -- -b ~/.local/bin"
+        }
+      ],
+      "since": "v0.6.2"
+    },
+    "skills": {
+      "url": "https://skills.octolab.org/tools/maintainer/",
+      "skills": [
+        "maintainer",
+        "review"
+      ]
+    }
+  }
+}

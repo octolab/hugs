@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 325270885,
+  "tag": "v0.6.0",
+  "sha": "ab5d50e8722f87ce08781e2c34f920c485ee1cfd",
+  "published_at": "2026-11-26T17:06:22Z",
+  "listed_at": "2026-11-26T17:06:56Z",
+  "slogan": "Reviews in one form",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.0"
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "module": "go.octolab.org/toolset/maintainer",
+  "main_packages": [
+    "go.octolab.org/toolset/maintainer"
+  ]
+}

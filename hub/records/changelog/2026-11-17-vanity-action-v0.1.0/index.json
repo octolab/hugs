@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.1.0",
+  "project": {
+    "name": "vanity-action",
+    "emoji": "🤴",
+    "about": "Publishes the Go module of a release to go.octolab.org.",
+    "url": "https://vanity-action.octolab.org/",
+    "kind": "action"
+  },
+  "repository": "octomation/vanity-action",
+  "repository_id": 1455367945,
+  "sha": "0d944ae8fbbd6d7953c91e85a83190884ab551f6",
+  "published_at": "2026-11-17T12:41:49Z",
+  "slogan": "Publish the module with its release",
+  "description": "A Go module's release workflow publishes the module to go.octolab.org as one catalog entry in a signed and tagged commit, instead of a submodule and a hand-edited manifest. It accepts only verified tags, lists packages behind build tags too, refuses what the catalog would reject, and is safe to run again.",
+  "links": {
+    "release": "https://github.com/octomation/vanity-action/releases/tag/v0.1.0",
+    "notes": "https://vanity-action.octolab.org/changelog/v0.1.0/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

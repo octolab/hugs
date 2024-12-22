@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.1.1",
+  "project": {
+    "name": "harness",
+    "emoji": "🪢",
+    "about": "Dead simple harness for Claude Code and Codex.",
+    "url": "https://harness.octolab.org/",
+    "kind": "cli"
+  },
+  "repository": "lifeosm/harness",
+  "repository_id": 1475521890,
+  "sha": "7899d41f1c6fa0953d3ff25af47c083bd84ce36a",
+  "published_at": "2026-11-28T18:14:46Z",
+  "slogan": "Hooks that survive an upgrade",
+  "description": "The hooks in Claude Code and Codex now point to harness on your PATH instead of a versioned Homebrew path that brew upgrade removes, so Codex no longer asks to trust them again after each upgrade.",
+  "links": {
+    "release": "https://github.com/lifeosm/harness/releases/tag/v0.1.1",
+    "notes": "https://harness.octolab.org/changelog/v0.1.1/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

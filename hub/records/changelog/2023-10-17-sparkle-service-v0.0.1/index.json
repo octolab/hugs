@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.0.1",
+  "project": {
+    "name": "sparkle-service",
+    "emoji": "✨",
+    "about": "Sparkle service.",
+    "url": "https://withsparkle.github.io/service/",
+    "kind": "service"
+  },
+  "repository": "withsparkle/service",
+  "repository_id": 702211960,
+  "sha": "6e41f7b951b39fcab539f146999299f18ca786ca",
+  "published_at": "2023-10-17T15:37:38Z",
+  "slogan": "First spark: a server, a client, and whoami",
+  "description": "The first build of Sparkle: a server (sparkle run) and a client (sparklectl whoami) that talk over a Connect API. Sandbox prototypes fetch saved messages from Slack and Telegram and posts from a Telegram channel.",
+  "links": {
+    "release": "https://github.com/withsparkle/service/releases/tag/v0.0.1",
+    "notes": null
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

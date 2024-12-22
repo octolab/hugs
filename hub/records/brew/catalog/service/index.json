@@ -1,0 +1,49 @@
+{
+  "schema": 2,
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "repository_id": 256576533,
+  "repository": "octomation/go-service",
+  "tag": "v1.0.0-rc1",
+  "sha": "b6dcd5347af2b408eedda8967a49b4efb93c7856",
+  "published_at": "2023-11-20T05:40:09Z",
+  "slogan": null,
+  "links": {
+    "release": "https://github.com/octomation/go-service/releases/tag/v1.0.0-rc1"
+  },
+  "project": {
+    "name": "service",
+    "title": null,
+    "about": "Template for a typical service written on Go.",
+    "description": "Template for a typical service written on Go.",
+    "emoji": "\ud83d\udcd0",
+    "url": "https://go-service.octolab.org/",
+    "kind": "template",
+    "theme": "go-toolkit",
+    "family": "octolab",
+    "status": "active",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "thumb": null,
+  "icon": null,
+  "neighbors": {
+    "vanity": {
+      "url": "https://go.octolab.org/template/service/",
+      "install": [
+        {
+          "id": "go-install",
+          "command": "go install go.octolab.org/template/service/cmd/client@latest"
+        },
+        {
+          "id": "go-install",
+          "command": "go install go.octolab.org/template/service/cmd/server@latest"
+        }
+      ]
+    }
+  },
+  "package": "formula",
+  "service": null
+}

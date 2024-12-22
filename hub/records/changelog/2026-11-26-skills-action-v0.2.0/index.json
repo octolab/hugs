@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.2.0",
+  "project": {
+    "name": "skills-action",
+    "emoji": "📚",
+    "about": "Publishes the agent skills of a release to skills.octolab.org.",
+    "url": "https://skills-action.octolab.org/",
+    "kind": "action"
+  },
+  "repository": "octomation/skills-action",
+  "repository_id": 1424309016,
+  "sha": "4b7455b613f0c82230166349bd9b2623a37ba961",
+  "published_at": "2026-11-26T15:39:11Z",
+  "slogan": "Extra skills of a tool",
+  "description": "A tool can publish extra skills next to its main one, and agents see them as <tool>:<name>. Tools with one skill need no change; the catalog check now refuses an extra skill named like another tool or another tool's extra skill.",
+  "links": {
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.2.0",
+    "notes": "https://skills-action.octolab.org/changelog/v0.2.0/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

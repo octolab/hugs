@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository_id": 325270885,
+  "tag": "v0.4.1",
+  "sha": "69804aaad7f3e90bd2f73f504455fe191facd6c7",
+  "published_at": "2026-11-07T18:51:45Z",
+  "slogan": "Today counts in full",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.4.1"
+  },
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "package": "formula"
+}

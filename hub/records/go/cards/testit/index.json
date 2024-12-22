@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 333532788,
+  "repository": "octolab/testit",
+  "tag": null,
+  "sha": null,
+  "published_at": null,
+  "slogan": null,
+  "links": {
+    "release": null
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "project": {
+    "name": "testit",
+    "title": "testit",
+    "about": "Extended testing toolset, taste it.",
+    "description": null,
+    "emoji": "\ud83d\udc68\u200d\ud83c\udf73",
+    "url": null,
+    "kind": "cli",
+    "theme": "go-toolkit",
+    "family": "octolab",
+    "status": "legacy",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "thumb": null,
+  "module": "go.octolab.org/toolset/testit",
+  "main_packages": [
+    "go.octolab.org/toolset/testit"
+  ]
+}

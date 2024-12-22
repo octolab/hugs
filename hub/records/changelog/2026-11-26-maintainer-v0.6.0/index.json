@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.6.0",
+  "project": {
+    "name": "maintainer",
+    "emoji": "👨‍🔧",
+    "about": "Contribution assistant for open-source projects.",
+    "url": "https://maintainer.octolab.org/",
+    "kind": "cli"
+  },
+  "repository": "octomation/maintainer",
+  "repository_id": 325270885,
+  "sha": "ab5d50e8722f87ce08781e2c34f920c485ee1cfd",
+  "published_at": "2026-11-26T17:06:22Z",
+  "slogan": "Reviews in one form",
+  "description": "A second agent skill, maintainer:review, writes a code, issue or security review of a repository as one report in a fixed form, with a table of findings, severities and a verdict, and checks the form before handing it over. The maintainer skill commands now install, check and export both skills.",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.6.0",
+    "notes": "https://maintainer.octolab.org/changelog/v0.6.0/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

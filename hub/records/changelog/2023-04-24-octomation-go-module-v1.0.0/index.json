@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v1.0.0",
+  "project": {
+    "name": "octomation-go-module",
+    "emoji": "📐",
+    "about": "Template for a typical module written on Go.",
+    "url": "https://go-module.octolab.org/",
+    "kind": "template"
+  },
+  "repository": "octomation/go-module",
+  "repository_id": 190747443,
+  "sha": "cbfd1cf2c40972ed4f07c5b0b4944f2815e65092",
+  "published_at": "2023-04-24T18:07:07Z",
+  "slogan": "A Go module template with CI and docs ready",
+  "description": "The first stable release of the template for Go modules: it supports Go 1.11 to 1.20 with a make target per version, ships tested GitHub Actions workflows, Dependabot, Makefiles, Taskfiles and tools, and comes with a Slack integration and Nextra documentation hosted on GitHub Pages.",
+  "links": {
+    "release": "https://github.com/octomation/go-module/releases/tag/v1.0.0",
+    "notes": null
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

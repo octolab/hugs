@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.2.0",
+  "project": {
+    "name": "breakout",
+    "emoji": "✊",
+    "about": "Easy way to escape environment limitations.",
+    "url": null,
+    "kind": "cli"
+  },
+  "repository": "octomation/breakout",
+  "repository_id": 348684903,
+  "sha": "a3fd627ccb33b8e1637757f99fdc565302f9c8ee",
+  "published_at": "2026-04-17T16:20:15Z",
+  "home": "maker",
+  "slogan": "Telegram proxy with DPI bypass",
+  "description": "Deploy a two-node Telegram proxy chain: a relay wraps traffic in TLS via GOST so DPI sees plain HTTPS, and a gateway runs MTProto and SOCKS5 proxies on localhost. Adds UFW hardening, PAC files for macOS and SwitchyOmega, and Vector monitoring into Grafana Cloud; an existing Outline VPN keeps working after the upgrade.",
+  "links": {
+    "release": "https://github.com/octomation/breakout/releases/tag/v0.2.0",
+    "notes": null
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

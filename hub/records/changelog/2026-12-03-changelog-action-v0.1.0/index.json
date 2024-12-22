@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "project": {
+    "name": "changelog-action",
+    "emoji": "\ud83d\udce3",
+    "about": "Publishes the announcement of a release.",
+    "kind": "action",
+    "url": null
+  },
+  "repository": "octomation/changelog-action",
+  "repository_id": 1480960522,
+  "tag": "v0.1.0",
+  "sha": "4f8399a43cc6147a7ac1a1017f378b66cce0b7f0",
+  "published_at": "2026-12-03T17:52:25Z",
+  "slogan": "Releases announce themselves",
+  "description": "A stable release publishes its own announcement to a changelog repository, a record built from its release note and checked against one schema, with no hand-written entry.",
+  "links": {
+    "release": "https://github.com/octomation/changelog-action/releases/tag/v0.1.0",
+    "notes": "https://changelog-action.octolab.org/changelog/v0.1.0/"
+  },
+  "thumb": "thumb.png",
+  "publisher": "octomation/changelog-action@v0.1.0"
+}

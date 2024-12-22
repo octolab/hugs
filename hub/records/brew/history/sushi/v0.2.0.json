@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository_id": 1462596894,
+  "tag": "v0.2.0",
+  "sha": "d441dc05dc9417644d88d7e149f4e4b7dc59fae5",
+  "published_at": "2026-11-19T12:35:16Z",
+  "slogan": "A new name, a key of its own",
+  "links": {
+    "release": "https://github.com/octopot/sushi/releases/tag/v0.2.0"
+  },
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "package": "cask"
+}

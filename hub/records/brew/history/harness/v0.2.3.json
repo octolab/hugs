@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "repository_id": 1475521890,
+  "tag": "v0.2.3",
+  "sha": "6511eba0b3ec8de4040a4555044bed9979d2dffb",
+  "published_at": "2026-12-03T20:00:15Z",
+  "listed_at": "2026-12-03T20:00:39Z",
+  "slogan": "The verdict in the resume list",
+  "links": {
+    "release": "https://github.com/lifeosm/harness/releases/tag/v0.2.3"
+  },
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "package": "formula"
+}

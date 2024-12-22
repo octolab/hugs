@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository_id": 1230552290,
+  "tag": "v0.4.0",
+  "sha": "4741959f0396af4e3688d0256ee54ff7bca935cc",
+  "published_at": "2026-10-22T10:04:16Z",
+  "slogan": "The whole post, nothing left behind",
+  "links": {
+    "release": "https://github.com/octopot/indexit/releases/tag/v0.4.0"
+  },
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "package": "formula"
+}

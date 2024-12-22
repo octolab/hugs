@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 325270885,
+  "tag": "v0.5.0",
+  "sha": "c72dd2c791eac6c02f2a12a2344d2a03d61fee39",
+  "published_at": "2026-11-21T06:07:27Z",
+  "listed_at": "2026-11-21T06:08:03Z",
+  "slogan": "Less to carry",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.5.0"
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "module": "go.octolab.org/toolset/maintainer",
+  "main_packages": [
+    "go.octolab.org/toolset/maintainer"
+  ]
+}

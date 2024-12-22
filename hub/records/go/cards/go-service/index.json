@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 256576533,
+  "repository": "octomation/go-service",
+  "tag": null,
+  "sha": null,
+  "published_at": null,
+  "slogan": null,
+  "links": {
+    "release": null
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "project": {
+    "name": "go-service",
+    "title": null,
+    "about": "Template for a typical service written on Go.",
+    "description": "Template for a typical service written on Go.",
+    "emoji": "\ud83d\udcd0",
+    "url": "https://go-service.octolab.org/",
+    "kind": "template",
+    "theme": "go-toolkit",
+    "family": "octolab",
+    "status": "active",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "thumb": null,
+  "module": "go.octolab.org/template/service",
+  "main_packages": [
+    "go.octolab.org/template/service/cmd/client",
+    "go.octolab.org/template/service/cmd/server"
+  ],
+  "neighbors": {
+    "brew": {
+      "url": "https://brew.octolab.org/service/",
+      "install": [
+        {
+          "id": "brew",
+          "command": "brew install octolab/tap/service"
+        }
+      ],
+      "service": false
+    }
+  }
+}

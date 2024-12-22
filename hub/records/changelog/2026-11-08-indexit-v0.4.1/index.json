@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.4.1",
+  "project": {
+    "name": "indexit",
+    "emoji": "🗃️",
+    "about": "It's all indexed.",
+    "url": "https://indexit.octolab.org/",
+    "kind": "cli"
+  },
+  "repository": "octopot/indexit",
+  "repository_id": 1230552290,
+  "sha": "cbc7add36a6b87e57f0ee412626d91dd2d51d262",
+  "published_at": "2026-11-08T12:30:52Z",
+  "slogan": "Every dialog, its own date",
+  "description": "The dialog list now dates each conversation by its own last message, so no dialog is skipped between pages. Invalid flag values now say what is expected, and builds use fixed versions of compression libraries that a crafted response could crash. Telegram protocol support moves to API layer 232.",
+  "links": {
+    "release": "https://github.com/octopot/indexit/releases/tag/v0.4.1",
+    "notes": "https://indexit.octolab.org/changelog/v0.4.1/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

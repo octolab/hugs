@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.1.1",
+  "project": {
+    "name": "skills-action",
+    "emoji": "📚",
+    "about": "Publishes the agent skills of a release to skills.octolab.org.",
+    "url": "https://skills-action.octolab.org/",
+    "kind": "action"
+  },
+  "repository": "octomation/skills-action",
+  "repository_id": 1424309016,
+  "sha": "6996e177d6feff26e5f03328bea5b9f228f26df2",
+  "published_at": "2026-10-18T12:47:15Z",
+  "slogan": "Release on a tag",
+  "description": "Nothing changes for the workflows that call the action. The action itself is now released by its own workflow from a signed tag on main, as an immutable release checked with gh release verify.",
+  "links": {
+    "release": "https://github.com/octomation/skills-action/releases/tag/v0.1.1",
+    "notes": "https://skills-action.octolab.org/changelog/v0.1.1/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

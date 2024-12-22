@@ -1,0 +1,80 @@
+{
+  "schema": 2,
+  "profile": "derived",
+  "repository_id": 1230552290,
+  "repository": "octopot/indexit",
+  "tag": "v0.4.2",
+  "sha": "9630246284a552c964867982f4cc302594bd71aa",
+  "published_at": "2026-11-22T18:42:30Z",
+  "slogan": "A steadier line to Telegram",
+  "links": {
+    "release": "https://github.com/octopot/indexit/releases/tag/v0.4.2"
+  },
+  "publisher": "octomation/skills-action@v0.3.0",
+  "project": {
+    "name": "indexit",
+    "title": "indexit",
+    "about": "It's all indexed.",
+    "description": "Export conversations as JSONL, fetch individual messages by link, and save photos and files from chats or forum topics. Describe channels and their discussion groups, too. One Go CLI, using your Telegram account, with an offline skill for coding agents.",
+    "emoji": "🗃️",
+    "url": "https://indexit.octolab.org/",
+    "kind": "service",
+    "theme": "knowledge",
+    "family": "octolab",
+    "status": "active",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "thumb": null,
+  "skills": [
+    {
+      "name": "indexit",
+      "summary": null,
+      "platforms": null
+    }
+  ],
+  "tool_version_range": ">=0.4.2 <0.5.0",
+  "platforms": null,
+  "surface": null,
+  "guide": null,
+  "neighbors": {
+    "brew": {
+      "url": "https://brew.octolab.org/indexit/",
+      "install": [
+        {
+          "id": "brew",
+          "command": "brew install octolab/tap/indexit"
+        }
+      ],
+      "service": true,
+      "service_url": "http://indexit.localhost:17840/"
+    },
+    "install": {
+      "url": "https://install.octolab.org/catalog/indexit/",
+      "install": [
+        {
+          "id": "curl",
+          "command": "curl -sSf https://install.octolab.org/indexit | sh -s -- -b ~/.local/bin"
+        }
+      ],
+      "since": "v0.4.2",
+      "platforms": [
+        "darwin/amd64",
+        "darwin/arm64",
+        "linux/amd64",
+        "linux/arm64"
+      ]
+    },
+    "vanity": {
+      "url": "https://go.octolab.org/toolset/indexit/",
+      "install": [
+        {
+          "id": "go-install",
+          "command": "go install go.octolab.org/toolset/indexit@v0.4.2"
+        }
+      ]
+    }
+  }
+}

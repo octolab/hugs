@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 203407151,
+  "repository": "octopot/tablo",
+  "tag": null,
+  "sha": null,
+  "published_at": null,
+  "slogan": null,
+  "links": {
+    "release": null
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "project": {
+    "name": "ecosystem/tablo",
+    "title": "Tablo",
+    "about": "The one point of view to all your task boards.",
+    "description": null,
+    "emoji": "\ud83e\uddd0",
+    "url": null,
+    "kind": "service",
+    "theme": "productivity",
+    "family": "octolab",
+    "status": "legacy",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "thumb": null,
+  "module": "go.octolab.org/ecosystem/tablo",
+  "main_packages": [
+    "go.octolab.org/ecosystem/tablo/cmd/client",
+    "go.octolab.org/ecosystem/tablo/cmd/server"
+  ]
+}

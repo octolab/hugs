@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.4.2",
+  "project": {
+    "name": "indexit",
+    "emoji": "🗃️",
+    "about": "It's all indexed.",
+    "url": "https://indexit.octolab.org/",
+    "kind": "cli"
+  },
+  "repository": "octopot/indexit",
+  "repository_id": 1230552290,
+  "sha": "9630246284a552c964867982f4cc302594bd71aa",
+  "published_at": "2026-11-22T18:42:30Z",
+  "slogan": "A steadier line to Telegram",
+  "description": "QR login now finishes for accounts kept in another Telegram data center, where it used to stall after the scan. Long exports and the photograph service keep their connection open with regular pings, and a connection error that will not pass now ends the command instead of retrying forever.",
+  "links": {
+    "release": "https://github.com/octopot/indexit/releases/tag/v0.4.2",
+    "notes": "https://indexit.octolab.org/changelog/v0.4.2/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

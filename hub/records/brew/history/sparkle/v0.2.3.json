@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository_id": 702211960,
+  "tag": "v0.2.3",
+  "sha": "07ef01f13811d49d3343475b97e143a1ff3f5fec",
+  "published_at": "2023-11-14T16:53:46Z",
+  "slogan": null,
+  "links": {
+    "release": "https://github.com/withsparkle/service/releases/tag/v0.2.3"
+  },
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "package": "formula"
+}

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.0.1",
+  "project": {
+    "name": "maintainer",
+    "emoji": "👨‍🔧",
+    "about": "Contribution assistant for open-source projects.",
+    "url": "https://maintainer.octolab.org/",
+    "kind": "cli"
+  },
+  "repository": "octomation/maintainer",
+  "repository_id": 325270885,
+  "sha": "f43bde482a6f0ce2b10705d04eebd8997d338202",
+  "published_at": "2021-01-02T15:35:06Z",
+  "slogan": "Vanity pages and Makefiles from one CLI",
+  "description": "The first release gathers maintenance tools into one CLI: go vanity build writes the import pages of Go modules, makefile build assembles self-contained Makefiles from shared fragments, also from a list on stdin, and github labels lists and compares repository labels.",
+  "links": {
+    "release": "https://github.com/octomation/maintainer/releases/tag/v0.0.1",
+    "notes": null
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository_id": 1475521890,
+  "tag": "v0.1.1",
+  "sha": "7899d41f1c6fa0953d3ff25af47c083bd84ce36a",
+  "published_at": "2026-11-28T18:14:46Z",
+  "slogan": "Hooks that survive an upgrade",
+  "links": {
+    "release": "https://github.com/lifeosm/harness/releases/tag/v0.1.1"
+  },
+  "profile": "derived",
+  "publisher": "octomation/brew-action@v0.2.0",
+  "package": "formula"
+}

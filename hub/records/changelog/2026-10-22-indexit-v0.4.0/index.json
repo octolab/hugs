@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "release",
+  "tag": "v0.4.0",
+  "project": {
+    "name": "indexit",
+    "emoji": "🗃️",
+    "about": "It's all indexed.",
+    "url": "https://indexit.octolab.org/",
+    "kind": "cli"
+  },
+  "repository": "octopot/indexit",
+  "repository_id": 1230552290,
+  "sha": "4741959f0396af4e3688d0256ee54ff7bca935cc",
+  "published_at": "2026-10-22T10:04:16Z",
+  "slogan": "The whole post, nothing left behind",
+  "description": "A link to any photo or video of an album now gives the whole post: every message of it, in order, with the author's text. Photograph URLs no longer name your account, and the saved photographs can sit in a shared folder, so another computer shows them by the same URLs.",
+  "links": {
+    "release": "https://github.com/octopot/indexit/releases/tag/v0.4.0",
+    "notes": "https://indexit.octolab.org/changelog/v0.4.0/"
+  },
+  "thumb": null,
+  "publisher": "manual"
+}

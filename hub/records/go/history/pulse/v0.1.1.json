@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "profile": "derived",
+  "repository_id": 653571204,
+  "tag": "v0.1.1",
+  "sha": "07bbe415d5f413c6341116c3d8509807f8f2c4db",
+  "published_at": "2026-11-20T08:34:43Z",
+  "listed_at": "2026-11-20T08:35:19Z",
+  "slogan": "Always there",
+  "links": {
+    "release": "https://github.com/octomation/pulse/releases/tag/v0.1.1"
+  },
+  "publisher": "octomation/vanity-action@v0.2.0",
+  "module": "go.octolab.org/toolset/pulse",
+  "main_packages": [
+    "go.octolab.org/toolset/pulse/cmd/pulse",
+    "go.octolab.org/toolset/pulse/cmd/pulsectl"
+  ]
+}
