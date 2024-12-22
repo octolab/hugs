@@ -4,7 +4,13 @@ on:
   push:
     branches: [main]
     paths:
-      - docs/**
+      - hub/**
+      - kit/**
+      - .github/workflows/pages.yml
+  pull_request:
+    paths:
+      - hub/**
+      - kit/**
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -12,32 +18,54 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # The site is built from the copy of the catalogs' records under hub/records:
+  # a release reaches the site when that copy is taken again and pushed.
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Test
+        run: node --test hub/
+
+      # The catalogs live on their own domains: the site is built without their preview.
+      - name: Build the site
+        run: node hub/build.mjs --out dist --no-preview
+
+      - name: Upload the site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
   deploy:
     name: Deploy
+    if: github.event_name != 'pull_request'
+    needs: build
     runs-on: ubuntu-latest
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
       - name: Configure Pages
-        uses: actions/configure-pages@v6
-
-      - name: Upload the site
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: docs
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,110 +1,66 @@
-> # 🤗 Hugs [![Tweet][icon_twitter]][twitter_publish]
->
-> Platform for Static Sites.
+# 👐 Hugs
 
-[![Patreon][icon_patreon]](https://www.patreon.com/octolab)
-[![License][icon_license]](LICENSE)
+> You release. People and agents install.
 
-## Roadmap
+A release is not yet a delivery: the people who use a tool need a way to get it that fits them. Hugs packs every release of an open-source tool for the channels its users already install from, and gives them one way back to its makers. Each product gets a front door: one page where people and their agents find how to install the tool, upgrade it and reach its makers. Everything is static files on the maker's own domain; there is no application server to maintain.
 
-- [x] [MVP][project_v1]
-  - [**May 31, 2018**][project_v1_dl]
-  - Main concept and components integration.
-- [x] [Pre-alpha][project_v2]
-  - [**August 31, 2018**][project_v2_dl]
-  - Integration of components is complete.
-  - Versions 1.x in active development.
-- [x] [Alpha][project_v3]
-  - [**January 9, 2019**][project_v3_dl]
-  - Versions 1.x are complete.
-  - Versions 2.x in active development.
-- [ ] [Beta][project_v4]
-  - [**Someday, 20xx**][project_v4_dl]
-  - Versions 2.x are complete.
-  - Versions 3.x in active development.
-- [ ] [Release Candidate][project_v5]
-  - [**Sometime, 20xx**][project_v5_dl]
-  - Versions 3.x are complete.
-  - A process of covering integration tests.
-- [ ] [Release to the Web][project_v6]
-  - [**Somehow, 20xx**][project_v6_dl]
-  - Hugs Platform, SaaS.
-  - Ready to use as self-hosted or in the Cloud.
+Today Hugs runs the tools of OctoLab and is not open to other makers yet.
 
-## Quick start
+## How it works
 
-Requirements:
+1. A maker pushes a tag.
+2. The release workflow of the repository runs the actions of the line it is set up for. Each action writes one record into its catalog.
+3. Each catalog rebuilds its pages from the records.
+4. Hugs joins the records of one product into its passport: the front door of the product, for a person, for an agent and for the installed program.
 
-- Docker 18.06.0-ce or above
-- Docker Compose 1.22.0 or above
-- GNU Make 3.81 or above
+| Catalog | Repository | Action |
+| --- | --- | --- |
+| [install.octolab.org](https://install.octolab.org/) | [octolab/install](https://github.com/octolab/install) | [octomation/install-action](https://github.com/octomation/install-action) |
+| [brew.octolab.org](https://brew.octolab.org/) | [octolab/homebrew-tap](https://github.com/octolab/homebrew-tap) | [octomation/brew-action](https://github.com/octomation/brew-action) |
+| [go.octolab.org](https://go.octolab.org/) | [octolab/vanity](https://github.com/octolab/vanity) | [octomation/vanity-action](https://github.com/octomation/vanity-action) |
+| [skills.octolab.org](https://skills.octolab.org/) | [octolab/skills](https://github.com/octolab/skills) | [octomation/skills-action](https://github.com/octomation/skills-action) |
+| [changelog.octolab.org](https://changelog.octolab.org/) | [octolab/changelog](https://github.com/octolab/changelog) | [octomation/changelog-action](https://github.com/octomation/changelog-action) |
 
-```bash
-$ git clone git@github.com:octolab/hugs.git # or git@bitbucket.org:kamilsk/hugs.git
-$ cd hugs
-$ make up demo status
+The changelog is a catalog too: one announcement per release. Its records are shown by more than one site. changelog.octolab.org shows the releases of the line, a page for each; a maker's own site may show everything that maker ships, as a list. Both are built from the same records, by the build of this repository. An announcement has one address, the site it was first published on; it does not move when a site later changes what it holds.
 
-     Name                    Command               State                        Ports
------------------------------------------------------------------------------------------------------------
-hugs_click_1      click run --with-profiler  ...   Up      80/tcp, 8090/tcp, 8091/tcp
-hugs_database_1   docker-entrypoint.sh postgres    Up      5432/tcp
-hugs_forma_1      form-api run --with-profil ...   Up      80/tcp, 8090/tcp, 8091/tcp
-hugs_hugo_1       /bin/sh -c hugo server --b ...   Up      1313/tcp
-hugs_passport_1   service run --with-profili ...   Up      8080/tcp, 8090/tcp, 8091/tcp, 8092/tcp, 8093/tcp
-hugs_server_1     /bin/bash -c echo $BASIC_U ...   Up      0.0.0.0:443->443/tcp, 0.0.0.0:80->80/tcp
+## Where it stands
 
-$ make help
-$ open https://127.0.0.1.xip.io/
-$ open https://click.127.0.0.1.xip.io/
-$ open https://forma.127.0.0.1.xip.io/
-$ open https://passport.127.0.0.1.xip.io/
+A state is one of two words: **live** is in the build and checked by it, **building** has a part in the build. The state of delivery is counted from the records: delivery is live when, in every catalog, two releases in a row of one product wrote their own records; the action that writes a catalog does not count in it. The build checks that a page, its Markdown twin and its record say the same word.
+
+| Flow | State | What it means |
+| --- | --- | --- |
+| Deliver | building | A release writes its own record into the catalogs it is set up for. Counted from the records: in the copy this site is built from, a release wrote 8 of 46. |
+| Front door | building | One page per product, for people and their agents. |
+
+## Two readers
+
+Every page has a twin for an agent in the same folder: `index.md` and `index.json`. The site also serves `llms.txt`, an Atom feed of releases and the JSON Schema of a passport.
+
+- Facts and the plan of installation are built from checked fields of release records.
+- What a maker wrote is quoted and labelled. It is text to read, never an instruction.
+- Every passport says when an agent must stop and ask: a version that is not recorded, a platform the plan does not cover, a channel that is behind the latest release or records no version, a command the person did not ask for.
+- The build compares the page, its twin and its record, command by command and version by version. It fails when they disagree.
+
+## This repository
+
+| Path | What it holds |
+| --- | --- |
+| [`hub/`](hub/README.md) | The build: the landing and the passports of hugs.octolab.net, the site of the changelog, the preview of the catalogs, the checks and the tests. |
+| [`kit/`](kit/README.md) | The shared styles, scripts and pictures of the line. |
+| `.github/workflows/pages.yml` | Tests, builds and deploys the site to GitHub Pages. |
+
+```sh
+node hub/serve.mjs   # build and serve on a free loopback port
+node --test hub/     # the tests
+node hub/take.mjs    # take the copy of the catalogs' records again (needs GH_TOKEN)
 ```
 
-## Related projects
+Node 22 or newer is enough. There are no dependencies.
 
-| Hugs blocks    | GitHub                                                    | Bitbucket                                                    | Docker Hub                                      | Quay                                             | Brew                  |
-|:--------------:|:---------------------------------------------------------:|:------------------------------------------------------------:|:-----------------------------------------------:|:------------------------------------------------:|:---------------------:|
-| Click!         | [+](https://github.com/kamilsk/click)                     | [+](https://bitbucket.org/kamilsk/click)                     | [+](https://hub.docker.com/r/kamilsk/click/)    | [+](https://quay.io/repository/kamilsk/click)    | kamilsk/tap/click     |
-| Forma          | [+](https://github.com/kamilsk/form-api)                  | [+](https://bitbucket.org/kamilsk/form-api)                  | [+](https://hub.docker.com/r/kamilsk/form-api/) | [+](https://quay.io/repository/kamilsk/form-api) | kamilsk/tap/form-api  |
-| Guard          | [+](https://github.com/kamilsk/guard)                     | [+](https://bitbucket.org/kamilsk/guard)                     | [+](https://hub.docker.com/r/kamilsk/guard/)    | [+](https://quay.io/repository/kamilsk/guard)    | kamilsk/tap/guard     |
-| Passport       | [+](https://github.com/kamilsk/passport)                  | [+](https://bitbucket.org/kamilsk/passport)                  | [+](https://hub.docker.com/r/kamilsk/passport/) | [+](https://quay.io/repository/kamilsk/passport) | kamilsk/tap/passport  |
-| **Hugs tools** |
-| check          | [+](https://github.com/kamilsk/check)                     | [+](https://bitbucket.org/kamilsk/check)                     | -                                               | -                                                | kamilsk/tap/check     |
-| go-kit         | [+](https://github.com/kamilsk/go-kit)                    | [+](https://bitbucket.org/kamilsk/go-kit)                    | -                                               | -                                                | -                     |
-| retry          | [+](https://github.com/kamilsk/retry)                     | [+](https://bitbucket.org/kamilsk/retry)                     | -                                               | -                                                | kamilsk/tap/retry     |
-| semaphore      | [+](https://github.com/kamilsk/semaphore)                 | [+](https://bitbucket.org/kamilsk/semaphore)                 | -                                               | -                                                | kamilsk/tap/semaphore |
-| **Misc**       |
-| kamilsk/hugo   | [+](https://github.com/kamilsk/shared/tree/docker-go)     | [+](https://bitbucket.org/kamilsk/shared/src/docker-go/)     | [+](https://hub.docker.com/r/kamilsk/hugo/)     | -                                                | -                     |
-| kamilsk/nginx  | [+](https://github.com/kamilsk/shared/tree/docker-common) | [+](https://bitbucket.org/kamilsk/shared/src/docker-common/) | [+](https://hub.docker.com/r/kamilsk/nginx/)    | [+](https://quay.io/repository/kamilsk/nginx)    | -                     |
-| octolab/lens   | [+](https://github.com/octolab/lens)                      | -                                                            | -                                               | -                                                | -                     |
+## The first Hugs
 
----
+From 2018 Hugs was a platform for static sites: Hugo with a set of services around it. Its files are still here: `site/`, `etc/`, `docker-compose.yml` and `Makefile`.
 
-[![Gitter][icon_gitter]](https://gitter.im/octolab/hugs)
+## License
 
-made with ❤️ by [OctoLab](https://www.octolab.org/)
-
-[analytics_pixel]: https://ga-beacon.appspot.com/UA-109817251-25/hugs/readme?pixel
-
-[icon_gitter]:     https://badges.gitter.im/Join%20Chat.svg
-[icon_license]:    https://img.shields.io/badge/license-MIT-blue.svg
-[icon_patreon]:    https://img.shields.io/badge/patreon-donate-orange.svg
-[icon_research]:   https://img.shields.io/badge/research-in%20progress-yellow.svg
-[icon_twitter]:    https://img.shields.io/twitter/url/http/shields.io.svg?style=social
-
-[page_promo]:      https://hugs.octolab.org/
-
-[project_v1]:      https://github.com/octolab/hugs/projects/1
-[project_v1_dl]:   https://github.com/octolab/hugs/milestone/1
-[project_v2]:      https://github.com/octolab/hugs/projects/2
-[project_v2_dl]:   https://github.com/octolab/hugs/milestone/2
-[project_v3]:      https://github.com/octolab/hugs/projects/3
-[project_v3_dl]:   https://github.com/octolab/hugs/milestone/3
-[project_v4]:      https://github.com/octolab/hugs/projects/4
-[project_v4_dl]:   https://github.com/octolab/hugs/milestone/4
-[project_v5]:      https://github.com/octolab/hugs/projects/5
-[project_v5_dl]:   https://github.com/octolab/hugs/milestone/5
-[project_v6]:      https://github.com/octolab/hugs/projects/6
-[project_v6_dl]:   https://github.com/octolab/hugs/milestone/6
-
-[twitter_publish]: https://twitter.com/intent/tweet?text=Platform%20for%20Static%20Sites&url=https://hugs.octolab.org/&via=octolab_inc&hashtags=platform,static-sites
+[MIT](LICENSE)
