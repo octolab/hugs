@@ -1,4 +1,4 @@
-// Run with: node --test hub/
+// Run with: node --test 'hub/*.test.mjs'
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, statSync, rmSync, existsSync, cpSync, writeFileSync } from 'node:fs';

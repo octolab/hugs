@@ -39,7 +39,7 @@ jobs:
           node-version: 24
 
       - name: Test
-        run: node --test hub/
+        run: node --test 'hub/*.test.mjs'
 
       # The catalogs live on their own domains: the site is built without their preview.
       - name: Build the site

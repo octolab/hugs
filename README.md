@@ -50,9 +50,9 @@ Every page has a twin for an agent in the same folder: `index.md` and `index.jso
 | `.github/workflows/pages.yml` | Tests, builds and deploys the site to GitHub Pages. |
 
 ```sh
-node hub/serve.mjs   # build and serve on a free loopback port
-node --test hub/     # the tests
-node hub/take.mjs    # take the copy of the catalogs' records again (needs GH_TOKEN)
+node hub/serve.mjs             # build and serve on a free loopback port
+node --test 'hub/*.test.mjs'   # the tests
+node hub/take.mjs              # take the copy of the catalogs' records again (needs GH_TOKEN)
 ```
 
 Node 22 or newer is enough. There are no dependencies.

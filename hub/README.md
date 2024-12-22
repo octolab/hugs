@@ -7,7 +7,7 @@ node hub/build.mjs               # the site with the preview of the catalogs, in
 node hub/build.mjs --no-preview  # the site as it is deployed: the catalogs live on their own domains
 node hub/build.mjs --site changelog --records <folder>  # changelog.octolab.org from a folder of announcements
 node hub/serve.mjs               # build, then serve dist/ on a free loopback port
-node --test hub/                 # the tests
+node --test 'hub/*.test.mjs'     # the tests
 GH_TOKEN=<token> node hub/take.mjs  # take the copy of the public records again, into records/
 ```
 
