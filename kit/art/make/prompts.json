@@ -1,0 +1,125 @@
+{
+  "style": {
+    "glossy": "Recreate the object of the reference picture as a premium glossy 3D icon, in the same design, proportions, colours, pose and camera angle. Soft pastel palette, smooth inflated rounded shapes, glossy plastic with clean soft specular highlights, gentle inner glow, studio lighting with a soft key light from the upper left. Juicy, saturated, crisp, high detail. One single object, centred, filling about four fifths of the frame, nothing cropped. Fully transparent background: no backdrop, no tile, no floor, no shadow on the ground, no halo. No text, no letters, no numbers, no logos.",
+    "depth": "Draw the depth map of the reference picture, aligned to it pixel for pixel: the same framing, the same outlines, the same size. Smooth greyscale only: pure white is the point nearest to the camera, dark grey is the farthest part of the object, and everything outside the object is pure black. Smooth continuous gradients that follow the roundness of every form, no texture, no lighting, no highlights, no colour, no lines, no text.",
+    "layer": "Edit the reference picture and keep everything that stays exactly where it is, pixel for pixel: the same position, the same size, the same camera angle, the same glossy 3D look, colours and lighting. Fully transparent background: no backdrop, no floor, no shadow on the ground, no halo. No text, no letters, no numbers, no logos.",
+    "same": "Draw it in exactly the same style as the reference pictures: a premium glossy 3D icon, soft pastel palette, smooth inflated rounded shapes, glossy plastic with clean soft specular highlights, gentle inner glow, studio lighting with a soft key light from the upper left. Juicy, saturated, crisp, high detail. One single object, centred, filling about four fifths of the frame, nothing cropped. Fully transparent background: no backdrop, no tile, no floor, no shadow on the ground, no halo. No text, no letters, no numbers, no logos."
+  },
+  "images": [
+    {
+      "name": "install",
+      "ref": "ref/install.webp",
+      "icon": true,
+      "prompt": "A closed cardboard shipping box seen from a raised three-quarter angle: a cream paper tape strip across the top and down the front, a small cream label with two grey lines on the front, a small 'this side up' mark of two arrows on the right side."
+    },
+    {
+      "name": "brew",
+      "ref": "ref/brew.webp",
+      "icon": true,
+      "burst": true,
+      "prompt": "Two thick glass beer mugs clinking, tilted toward each other: golden beer with bubbles, thick white foam spilling over the rims, three short rounded yellow sparkle strokes above the point where they touch."
+    },
+    {
+      "name": "go",
+      "ref": "ref/go.webp",
+      "icon": true,
+      "prompt": "A cheerful chibi prince, head and shoulders: wavy brown hair, closed smiling eyes, rosy cheeks, an open happy mouth, a golden crown with round tips and a pink gem, a purple cape with a thick white fur collar and a round golden clasp over a blue garment."
+    },
+    {
+      "name": "skills",
+      "ref": "ref/skills.webp",
+      "icon": true,
+      "prompt": "A stack of three closed thick books lying flat, slightly shifted: a blue one on top with a yellow bookmark ribbon, a purple one in the middle, a coral red one at the bottom, cream page edges."
+    },
+    {
+      "name": "changelog",
+      "ref": "ref/changelog.webp",
+      "icon": true,
+      "burst": true,
+      "prompt": "A megaphone pointing to the upper right: a coral red rim and neck ring, a cream white cone, a glossy yellow centre inside the horn, a purple handle with a small yellow button, three short rounded yellow sound strokes flying out of the horn."
+    },
+    {
+      "name": "logo",
+      "ref": "ref/logo.webp",
+      "icon": "hugs",
+      "prompt": "A stack of five thick rounded square cushions seen from a raised front angle, from top to bottom emerald green, amber yellow, azure blue, violet and coral red, hugged from behind by two soft cream white rounded arms whose mitten hands rest on the front of the stack."
+    },
+    {
+      "name": "logo-cushions",
+      "ref": "gen/logo.png",
+      "style": "layer",
+      "prompt": "Remove the two arms and both hands completely. Keep the stack of five cushions and complete the parts of the cushions that the arms and the hands covered, so that the whole front and both sides of every cushion are visible and clean."
+    },
+    {
+      "name": "logo-arms",
+      "ref": "gen/logo.png",
+      "style": "layer",
+      "prompt": "Remove the stack of five cushions completely, so that nothing of it is left. Keep only the two cream white arms with their mitten hands, in the same hugging pose around the empty space where the stack was."
+    },
+    {
+      "name": "door",
+      "ref": [
+        "gen/install.png",
+        "gen/logo.png"
+      ],
+      "style": "same",
+      "prompt": "A cute free-standing front door seen from a raised three-quarter angle, standing slightly ajar: a thick rounded emerald green door leaf with a small round window and a round golden knob, in a thick cream white rounded frame on a small rounded cream step. Warm golden light glows through the opening."
+    },
+    {
+      "name": "install.depth",
+      "ref": "gen/install.png",
+      "style": "depth",
+      "background": "opaque",
+      "prompt": "The picture shows a cardboard box from a raised three-quarter angle. The vertical front edge between its two visible sides is nearest; the far corner of the top is farthest."
+    },
+    {
+      "name": "brew.depth",
+      "ref": "gen/brew.png",
+      "style": "depth",
+      "background": "opaque",
+      "prompt": "The picture shows two beer mugs clinking. The front faces of the mugs and the foam are nearest; the handles are farther; the three sparkle strokes are at a middle distance."
+    },
+    {
+      "name": "go.depth",
+      "ref": "gen/go.png",
+      "style": "depth",
+      "background": "opaque",
+      "prompt": "The picture shows a chibi prince, head and shoulders. The face and the front of the crown are nearest; the shoulders of the cape and the hair at the sides are farther."
+    },
+    {
+      "name": "skills.depth",
+      "ref": "gen/skills.png",
+      "style": "depth",
+      "background": "opaque",
+      "prompt": "The picture shows a stack of three books. The lower front corner nearest to the viewer is brightest; the far back edge of the top book is farthest."
+    },
+    {
+      "name": "changelog.depth",
+      "ref": "gen/changelog.png",
+      "style": "depth",
+      "background": "opaque",
+      "prompt": "The picture shows a megaphone pointing to the upper right. The near part of the rim of its horn is brightest; the inside of the horn is deeper; the handle and the back are farther; the three sound strokes are at a middle distance."
+    },
+    {
+      "name": "logo-cushions.depth",
+      "ref": "gen/logo-cushions.png",
+      "style": "depth",
+      "background": "opaque",
+      "prompt": "The picture shows a stack of five rounded cushions. The front faces are nearest; the top face of the top cushion recedes toward the back."
+    },
+    {
+      "name": "logo-arms.depth",
+      "ref": "gen/logo-arms.png",
+      "style": "depth",
+      "background": "opaque",
+      "prompt": "The picture shows two separate arms with mitten hands. The two hands are nearest; the upper ends of the arms are farthest."
+    },
+    {
+      "name": "door.depth",
+      "ref": "gen/door.png",
+      "style": "depth",
+      "background": "opaque",
+      "prompt": "The picture shows a door standing ajar in an arched frame on a step. The step, the knob and the free edge of the door leaf are nearest; the frame is next; the glowing opening behind the door is the deepest part."
+    }
+  ]
+}

@@ -144,8 +144,10 @@ code, kbd, pre, samp { font-family: var(--mono); font-size: 0.92em; }
 .mark .slash { color: var(--text-3); font-weight: 400; }
 .mark .hub { color: var(--accent); }
 .hubs { display: flex; align-items: center; gap: 2px; margin-inline: auto; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in oklch, var(--bg-raised) 70%, transparent); }
-.hubs a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px; font-size: 0.875rem; color: var(--text-2); transition: color .2s, background .2s; white-space: nowrap; }
-.hubs a::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: oklch(76% 0.16 var(--dot)); }
+.hubs a { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px 6px 10px; border-radius: 999px; font-size: 0.875rem; color: var(--text-2); transition: color .2s, background .2s; white-space: nowrap; }
+.hubs a .glyph { flex: none; width: 17px; height: 17px; color: oklch(80% 0.15 var(--dot)); }
+:root[data-theme="light"] .hubs a .glyph { color: oklch(50% 0.17 var(--dot)); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .hubs a .glyph { color: oklch(50% 0.17 var(--dot)); } }
 .hubs a:hover { color: var(--text); background: var(--line); }
 .hubs a[aria-current="page"] { color: var(--text); background: var(--line-strong); }
 .bar-tools { display: flex; align-items: center; gap: 8px; }
@@ -342,5 +344,7 @@ html:not(.js) [data-panel] > .vh { position: static; width: auto; height: auto; 
 
 /* the object of a catalog floats over the corner of its tool */
 .hero-tool { position: relative; min-width: 0; }
-.hero-art { position: absolute; z-index: 2; right: clamp(-44px, -3vw, -12px); top: clamp(-128px, -9vw, -64px); width: clamp(120px, 15vw, 208px); height: auto; pointer-events: none; filter: drop-shadow(0 18px 28px rgb(0 0 0 / .28)); }
-@media (max-width: 960px) { .hero-art { top: -72px; right: -6px; width: 112px; } }
+/* the picture of a catalog sits on the top edge of the card beside the headline; --sit is how far under the top of its box that edge is */
+.relief.hero-art { --art: clamp(124px, 12.6vw, 188px); --sit: 60px; position: absolute; z-index: 2; right: clamp(-30px, -1.8vw, -8px); top: calc(var(--sit) - var(--art)); width: var(--art); pointer-events: none; }
+.relief.hero-art.on-card { --art: clamp(104px, 9.6vw, 144px); --sit: 46px; right: clamp(-34px, -2.2vw, -10px); }
+@media (max-width: 960px) { .relief.hero-art { --art: 86px; --sit: 62px; right: -6px; } .relief.hero-art.on-card { --art: 86px; --sit: 40px; right: -6px; } }

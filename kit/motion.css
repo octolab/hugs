@@ -68,46 +68,17 @@ html:not(.js) .ticker, .ticker:not(.run) { overflow-x: auto; mask-image: none; s
 @media (max-width: 860px) {
   .scenes { grid-template-columns: minmax(0, 1fr); }
   .scenes-stage { top: 0; z-index: 1; min-height: 0; height: 44vh; background: linear-gradient(var(--bg) 82%, transparent); }
-  /* on a narrow screen the scene stays inside its stage: the words of a step pass under the stage, not under the scene */
-  .scenes-stage > .sc { inset: -4% -10% 4% -10%; }
   /* under the picture a line is read in the room below it: it sits at the end of its own room,
      and the script lights it while it is there */
   .scenes-steps > li, .scenes-steps > li:last-child { min-height: 32vh; align-content: end; }
   .scenes-steps > li:first-child { min-height: 24vh; }
 }
-/* the stage of a scene that does not run keeps the box of its still picture, and a scene drawn with light stays inside that box */
+/* the stage of a scene that does not run keeps the box of its still picture */
 .scenes:not(.live) .scenes-stage { position: relative; top: auto; min-height: 0; height: auto; background: none; }
-.scenes:not(.live) .scenes-stage > .sc { inset: -6% -4%; }
 .scenes:not(.live) .scenes-steps > li { min-height: 0; padding-block: 14px; }
 
 /* a number counts up to the value the page already holds */
 [data-count] { font-variant-numeric: tabular-nums; }
-
-/* a canvas of the kit sits over its still picture and takes over when it has drawn */
-.gl { position: relative; aspect-ratio: 1; width: 100%; }
-.gl > * { position: absolute; inset: 0; width: 100%; height: 100%; }
-.gl > canvas { opacity: 0; transition: opacity .6s var(--ease); }
-.gl > canvas.on { opacity: 1; }
-.gl > canvas.on + .gl-still, .gl:has(canvas.on) > .gl-still { opacity: 0; }
-.gl-still { transition: opacity .6s var(--ease); }
-:root { --gl-dark: 1; }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --gl-dark: 0; } }
-:root[data-theme="light"] { --gl-dark: 0; }
-
-/* a scene drawn with light sits over its still picture and takes over when it has drawn; its labels are words of the page */
-.sc { position: absolute; inset: -14% -10% -14% -22%; pointer-events: none; opacity: 0; transition: opacity .7s var(--ease); }
-.sc.on { opacity: 1; }
-/* what reaches the edge of the canvas fades there, it is never cut */
-.sc > canvas { position: absolute; inset: 0; width: 100%; height: 100%; mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
-.sc-labels { position: absolute; inset: 0; }
-.sc-labels > span { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; padding: 4px 7px; border-radius: 7px; font: 500 0.75rem/1 var(--mono); color: var(--text-2); letter-spacing: .01em; background: color-mix(in oklch, var(--bg) 58%, transparent); backdrop-filter: blur(8px); transition: opacity .35s var(--ease); will-change: transform; }
-.sc-labels > .hued { color: oklch(84% 0.14 var(--hue)); }
-:root[data-theme="light"] .sc-labels > .hued { color: oklch(44% 0.16 var(--hue)); }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .sc-labels > .hued { color: oklch(44% 0.16 var(--hue)); } }
-.sc-labels > .flag { padding: 5px 9px; border-radius: 7px; background: var(--text); color: var(--bg); font-weight: 650; text-shadow: none; box-shadow: 0 6px 18px rgb(0 0 0 / .35); }
-@media (max-width: 860px) { .sc-labels > span { font-size: .625rem; padding: 3px 5px; } }
-:is(.scenes-stage, .sc-host):has(> .sc.on) > :is(svg, img) { opacity: 0; }
-:is(.scenes-stage, .sc-host) > :is(svg, img) { transition: opacity .5s var(--ease); }
 
 /* a picture that floats: art of the catalogs and of the pages about the future */
 .float { animation: float 9s ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -1.7s); }
@@ -125,3 +96,19 @@ html:not(.js) .ticker, .ticker:not(.run) { overflow-x: auto; mask-image: none; s
   .js .draw path, .js .draw line, .js .draw circle.ring { stroke-dashoffset: 0; }
 }
 @media print { .js .words [data-word] { opacity: 1; translate: none; filter: none; } .scenes-stage { position: static; } .js .scenes.live .scenes-steps > li:not(.on) { opacity: 1; } }
+
+/* A picture with volume (relief.js). The still picture holds the place; the canvas over it is the same picture
+   turned to the reader. Under it lie a light of the catalog's tone and a shadow that follows the picture. */
+.relief { position: relative; display: block; aspect-ratio: 1; perspective: 900px; isolation: isolate; }
+.relief > img { display: block; width: 100%; height: auto; transition: opacity .4s var(--ease); }
+.relief > canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity .4s var(--ease); will-change: transform; }
+.relief.live > canvas { opacity: 1; }
+.relief.live > img { opacity: 0; }
+.relief::before { content: ""; position: absolute; z-index: -2; inset: 4%; border-radius: 50%; background: radial-gradient(closest-side, oklch(78% 0.15 var(--hue, 290) / .3), transparent 78%); }
+.relief::after { content: ""; position: absolute; z-index: -1; left: 17%; right: 17%; bottom: 0; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .5), transparent); filter: blur(5px); translate: var(--shade-x, 0%) 0; scale: var(--shade, 1); }
+:root[data-theme="light"] .relief::before { background: radial-gradient(closest-side, oklch(90% 0.09 var(--hue, 290) / .75), transparent 78%); }
+:root[data-theme="light"] .relief::after { background: radial-gradient(closest-side, rgb(40 30 80 / .28), transparent); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .relief::before { background: radial-gradient(closest-side, oklch(90% 0.09 var(--hue, 290) / .75), transparent 78%); }
+  :root:not([data-theme="dark"]) .relief::after { background: radial-gradient(closest-side, rgb(40 30 80 / .28), transparent); }
+}

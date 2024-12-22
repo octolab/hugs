@@ -1,29 +1,52 @@
 # The pictures of the kit
 
-Six pictures, one hand. Each catalog has an object and the front door has one. A picture only decorates: a page says the same in words, and every `<img>` here has an empty `alt`.
+Glossy objects in one hand: a picture per catalog, the logo of Hugs and the front door. A picture only decorates: a page says the same in words, and every `<img>` here has an empty `alt`.
 
-| File | Where it is used |
-| --- | --- |
-| `install.webp`, `brew.webp`, `go.webp`, `skills.webp`, `changelog.webp` | The hero of a catalog and its card on the landing. |
-| `door.webp` | The front door on the landing: it lies under the scene `door` and stays when the scene does not run. |
+| File | What it shows | Where it is used |
+| --- | --- | --- |
+| `install.webp` | A shipping box. | The first screen of the catalog, its card on the landing, its seat round the door. |
+| `brew.webp` | Two mugs that clink. | The same three places. |
+| `go.webp` | A prince: a path of your own name. | The same three places. |
+| `skills.webp` | A stack of three books. | The same three places. |
+| `changelog.webp` | A megaphone. | The same three places, and the first screen of the changelog on its own host. |
+| `logo.webp` | Five cushions, one in the tone of each catalog, hugged by two arms. | The still picture of the first screen of the landing. |
+| `logo-cushions.webp`, `logo-arms.webp` | The same logo in two layers. | The moving logo: the arms close round the stack. |
+| `door.webp` | A door ajar, light behind it. | The front door on the landing. |
+| `<name>.depth.webp` | The depth of the picture of that name. | `relief.js` gives the picture volume with it. |
+| `<name>.icon.png`, `hugs.icon.png` | The picture at 64×64. | The icon of a tab: a catalog shows its own, every other site of the line shows the logo. |
+
+The line drawings of the same objects (the mark in the bar and the small drawing next to the name of a catalog) are inline SVG in `hub/shell.mjs`.
+
+## A depth map
+
+`<name>.depth.webp` is 256×256 and lossless. It holds two heights of the picture, where white is the point nearest to the reader and dark grey is the farthest part of the object.
+
+- **Red** is the height a point of the picture is shifted by as the picture leans. It goes on beyond the outline of the picture, holds for two texels and then falls to nothing. An outline is then never a cliff: a cliff makes the shader stretch the last, half-transparent pixels of the picture over a wall that the picture has no colour for, and the outline frays.
+- **Green** is the height the light reads. It fades at the outline, so the edge of an object catches the light.
+- **Alpha** marks a part that moves by itself: it is opaque on the body and about one third opaque on the small parts that fly off it (the sparkles over the mugs, the sound of the megaphone).
+
+`relief.js` reads all three: it shifts each point by the red height, lights it by the slope of the green one, and throws the marked parts out from a point of the body.
 
 ## How they were made
 
-The pictures were generated with the OpenAI Images API, model `gpt-image-2.6-sunburst`, quality `high`, on a transparent background, at 1024×1024. They were then scaled and saved as WebP with `cwebp -q 84 -alpha_q 90 -resize 720 0`. No name, logo or text was asked for, and none is in a picture.
+The pictures were generated with the OpenAI Images API, model `gpt-image-2.6-sunburst`, quality `high`, on a transparent background, at 1024×1024. No name, logo or text was asked for, and none is in a picture. [`make/`](make) holds everything that made them:
 
-Every prompt is a subject followed by one shared description of the hand:
-
-> One single object, centred, floating, with generous empty space around it. Premium 3D product render: soft matte ceramic and frosted glass, gently rounded edges, studio lighting with a soft key light from the upper left and a thin coloured rim light, subtle inner glow. Minimal, calm, precise. Fully transparent background. No text, no letters, no numbers, no logos, no people, no faces, no hands.
-
-| Picture | Subject |
+| File | What it is |
 | --- | --- |
-| `install` | A pill-shaped capsule of frosted glass lying horizontally, with one short glowing emerald green bar of light inside it like the cursor of a command line, and a small chevron of emerald light floating just in front of the capsule. The capsule rests on a thin matte ceramic cradle. |
-| `brew` | A small beer tap handle and spout as an abstract sculptural object, in warm amber glass with a glowing amber core, a single drop of light about to fall. |
-| `go` | A rounded milestone marker post of matte ceramic standing on a small round base, with a glowing azure blue ring of light around its top and a short curved ribbon of frosted glass leading up to it like a path that ends exactly at the marker. |
-| `skills` | A neat stack of three thick cards of frosted glass, slightly fanned, floating one above another. The top card glows soft violet from inside and a single tiny violet spark of light hovers just above it. A thin matte ceramic bookmark ribbon runs through the stack. |
-| `changelog` | A small spool of matte ceramic from which a wide tape of frosted glass unrolls in one elegant curve. Along the tape, at even intervals, sit small glowing coral red beads of light, like dates on a timeline; the newest bead near the spool is the brightest. |
-| `door` | A single free-standing door of frosted glass in a slim matte ceramic frame, standing on a small rounded ceramic step, slightly ajar. Warm white light spills out through the opening onto the step. The door has one small round handle. Thin rim lights in emerald, amber, azure and violet touch the four edges of the frame. |
+| `make/prompts.json` | A job per file: its subject, the pictures it is drawn after, and one of four shared descriptions of the hand (`style`). |
+| `make/ref/` | The flat tile each object of a catalog and the logo were drawn after. |
+| `make/gen.mjs` | Sends the named jobs to the API and writes the answers to `make/gen/`, which is not kept in git. |
+| `make/assets.mjs` | Turns `make/gen/` into the files of this folder. It needs `ffmpeg` and `cwebp`. |
+
+A job comes in one of four kinds. An object (`glossy`) is drawn after its tile. A layer of the logo (`layer`) is an edit of the finished logo: one job removes the arms and completes the cushions under them, the other removes the stack and keeps the arms where they are, so the two layers lie on each other. The door (`same`) is drawn after two finished pictures, so that it keeps their hand. A depth map (`depth`) is an edit of the finished picture: the model draws it in greys, aligned to the picture, and the job adds one sentence that names the nearest and the farthest part of that object.
+
+`assets.mjs` saves a picture with `cwebp -q 84 -alpha_q 92` at 720×720. For a depth map it scales the answer of the model to 256×256, smooths it inside the outline of the picture, stretches it to the range from 0.12 to 1, carries it out beyond the outline, and saves it lossless: a lossy depth map shows as a grain on a glossy surface. It prints how well the outline of the depth meets the outline of the picture, and the box of every separate part it found.
 
 ## A new picture
 
-Keep the hand: the same description after the subject, a transparent background, no text. Check a new picture on the dark and on the light theme before it goes in, and keep it under 40 KB.
+1. Add a job to `make/prompts.json`: a name, the subject, `"style": "same"` and two pictures to draw after, for example `"ref": ["../install.webp", "../logo.webp"]`. Add the job `<name>.depth` with `"style": "depth"`, `"background": "opaque"`, `"ref": "gen/<name>.png"` and the sentence about its nearest and farthest part.
+2. Run `OPENAI_API_KEY=… node kit/art/make/gen.mjs <name>`, look at `make/gen/<name>.png`, then run it for `<name>.depth`. Every run is paid for.
+3. Run `node kit/art/make/assets.mjs <name>`. The outline of the depth should meet the outline of the picture at 97% or more.
+4. Give the picture a rig in `relief.js`, and check it on the dark and on the light theme, leaning both ways.
+
+Keep a picture under 60 KB and a depth map under 24 KB.
