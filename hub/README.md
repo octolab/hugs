@@ -11,6 +11,18 @@ node --test 'hub/*.test.mjs'     # the tests
 GH_TOKEN=<token> node hub/take.mjs  # take the copy of the public records again, into records/
 ```
 
+A catalog builds its own site with the action at the root of this repository, taken by the commit of a release tag:
+
+```yaml
+- uses: octolab/hugs@<sha> # vX.Y.Z
+  with:
+    site: changelog
+    records: changelog
+    out: dist
+```
+
+A release tag is set on a change of `hub/` or `kit/`, and on a new copy of the records that adds or removes a product: the site of the changelog names the front door of a product and the repositories of the line from that copy. A copy that only moves versions needs no tag. Dependabot of the catalog moves the commit with a pull request; a build that fails leaves what is deployed, and a change of this repository never reaches a catalog by itself.
+
 ## What the build writes
 
 | Path | What it is |
@@ -56,6 +68,7 @@ The changelog is a catalog of announcements, one per release. A catalog is its r
 - A record is read by the schema its catalog writes today: 2 for install, brew and skills, 1 for a card of go. A record of another schema stops the build, and what is deployed stays until the build learns to read it. A catalog holds one record of a repository: the front door of a product takes one channel per catalog, and a second record stops the build.
 - `guard.mjs` checks every field that goes into a command or into the facts of a page against a strict pattern: a name, a tag, a module path, a platform, a license (an SPDX expression), a status. A command a record brings whole (the one that prints the installed version, the one that opens a service) is a program and plain arguments, and the first is one of the record's binaries. The entry of a Go module names its own module, a branch and paths inside it. An installer is a script for sh. A record without a repository, or with an empty place in a list, does not pass. An icon is a picture: a file that is not SVG, or one that carries a script, is refused. A command a record quotes for a neighbouring catalog must have the shape that catalog builds itself, and the address of a neighbour must be on that catalog's own domain. The releases of the history pass the same check. A record that fails does not build.
 - The same file stops a maker's text that addresses an agent or carries markup. This is a tripwire, not a defence. The defence is the split: facts and plan in their own fields, the maker's words quoted and labelled, and a person's consent before anything runs.
+- `build.mjs` empties its folder before it writes, and refuses a folder that holds the working folder, this repository or the records.
 - `build.mjs`, `take.mjs` and `serve.mjs` stop at an argument they do not know: a misspelt flag never builds another site without a word.
 - `check.mjs` runs on what the build has just written. Every command a page offers to copy says whose it is (the product or the record, the channel, the way and its role), and must be that command of the plan: two channels that trade commands fail the check. Outside those blocks a page of a product shows no other command: text set as code with more than one word must be a command of the plan or one the record quotes for a neighbouring catalog. The twin must name the commands of each channel under that channel, and no others. A version is compared as a whole word, in the data of a panel and in its visible words, and in the structured data of the page; the state of a channel is compared in its data and in its words. Each channel of a passport must show its own version and state on the page and in the twin, and the twin must carry every condition to stop. The index of a catalog and the index of the line must agree with what they list. Every local link of a page or a twin must lead to a file; no page may load anything from another origin. A build that fails the check writes an error and exits.
 - The same check holds the editions of the changelog to one record: the page and the twin of an announcement carry its slogan, tag, day and canonical address; two editions agree on the address, the day, the slogan and the tag of every announcement they share; a feed names only announcements its index lists; a passport says "announced, not delivered" exactly when its record does.

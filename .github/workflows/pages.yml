@@ -6,11 +6,13 @@ on:
     paths:
       - hub/**
       - kit/**
+      - action.yml
       - .github/workflows/pages.yml
   pull_request:
     paths:
       - hub/**
       - kit/**
+      - action.yml
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -40,6 +42,14 @@ jobs:
 
       - name: Test
         run: node --test 'hub/*.test.mjs'
+
+      # A catalog runs the build through the action: its first run is here, on the copy of the changelog.
+      - name: Build the changelog through the action
+        uses: ./
+        with:
+          site: changelog
+          records: hub/records/changelog
+          out: ${{ runner.temp }}/changelog
 
       # The catalogs live on their own domains: the site is built without their preview.
       - name: Build the site

@@ -1,12 +1,12 @@
 // Run with: node --test 'hub/*.test.mjs'
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, statSync, rmSync, existsSync, cpSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, statSync, rmSync, existsSync, cpSync, writeFileSync, mkdirSync, realpathSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { build } from './build.mjs';
+import { build, emptied } from './build.mjs';
 import { verify } from './check.mjs';
 import { problems, addressed, historyProblems } from './guard.mjs';
 import { load, said, rows, waysHtml, planMarkdown, stopIf, pathOf, SCHEMA } from './catalogs.mjs';
@@ -73,6 +73,15 @@ test('the changelog builds alone, as the site of its own domain', async () => {
     const elsewhere = await build({ out: alone, site: 'changelog', records: join(kept, 'changelog') });
     assert.equal(elsewhere.written.length, result.written.length);
     await assert.rejects(build({ out: alone, site: 'docs' }), /is not one this build knows/);
+    // a folder whose emptying would take the records along is refused before anything is removed
+    const holder = mkdtempSync(join(tmpdir(), 'hugs-holder-'));
+    try {
+      cpSync(join(kept, 'changelog'), join(holder, 'changelog'), { recursive: true });
+      await assert.rejects(build({ out: holder, site: 'changelog', records: join(holder, 'changelog') }), /will not write into/);
+      assert.ok(existsSync(join(holder, 'changelog')));
+    } finally {
+      rmSync(holder, { recursive: true, force: true });
+    }
   } finally { rmSync(alone, { recursive: true, force: true }); }
 });
 
@@ -937,4 +946,24 @@ test('a command stops at an argument it does not know', () => {
   }
   const run = spawnSync(process.execPath, [join(here, 'build.mjs'), '--out'], { encoding: 'utf8' });
   assert.match(run.stderr, /takes a value/);
+});
+
+test('the build never empties a folder that holds the work, the build or the records', () => {
+  const root = mkdtempSync(join(tmpdir(), 'hugs-emptied-'));
+  try {
+    const work = join(root, 'work');
+    const records = join(work, 'records');
+    mkdirSync(records, { recursive: true });
+    assert.equal(emptied(join(work, 'dist'), [work, records]), null);
+    assert.equal(emptied(join(root, 'elsewhere'), [work]), null);
+    assert.equal(emptied(work, [work]), realpathSync(work));
+    assert.equal(emptied(root, [work]), realpathSync(work));
+    assert.equal(emptied('/', [work]), realpathSync(work));
+    assert.equal(emptied(records, [join(records, 'changelog')]), join(realpathSync(records), 'changelog'));
+    // the same folder named through a link is the same folder
+    symlinkSync(work, join(root, 'link'));
+    assert.equal(emptied(join(root, 'link'), [work]), realpathSync(work));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

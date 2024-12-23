@@ -9,8 +9,8 @@
 // own domain and the links leave for it. --site changelog builds the changelog alone, as the site of its own domain:
 // --records names the folder that holds one folder per announcement (the copy under hub/records by default).
 
-import { mkdirSync, writeFileSync, readFileSync, copyFileSync, rmSync, readdirSync, existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { mkdirSync, writeFileSync, readFileSync, copyFileSync, rmSync, readdirSync, existsSync, realpathSync } from 'node:fs';
+import { dirname, join, resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildHub, load } from './catalogs.mjs';
 import { passports } from './passport.mjs';
@@ -26,8 +26,21 @@ const flag = (name) => args.includes(name);
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const domainOf = (address) => address.replace(/^https:\/\/|\/$/g, '');
 
+// The place among places that emptying the folder out would remove, or null. Paths are compared as they are on the
+// disk, through every link: a folder named by another way is still that folder.
+export function emptied(out, places) {
+  // a path that is not there yet is its nearest folder that is, as on the disk, and the rest of its names
+  const real = (path) => { const full = resolve(path); if (existsSync(full)) return realpathSync.native(full); const up = dirname(full); return up === full ? full : join(real(up), relative(up, full)); };
+  const target = real(out);
+  const within = (inner) => { const rel = relative(target, inner); return rel === '' || (rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel)); };
+  return places.map(real).find(within) ?? null;
+}
+
 export async function build({ out = join(repo, 'dist'), preview = true, site = 'hugs', records = join(here, 'records', 'changelog') } = {}) {
   if (!['hugs', 'changelog'].includes(site)) throw new Error(`the site ${site} is not one this build knows: hugs, changelog`);
+  // The build empties its folder first: a folder that holds the work, the build or the records is never one.
+  const held = emptied(out, [process.cwd(), repo, records]);
+  if (held) throw new Error(`the build will not write into ${resolve(out)}: emptying it would remove ${held}`);
   rmSync(out, { recursive: true, force: true });
   const written = [];
   const texts = new Map();

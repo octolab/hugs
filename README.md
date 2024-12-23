@@ -47,6 +47,7 @@ Every page has a twin for an agent in the same folder: `index.md` and `index.jso
 | --- | --- |
 | [`hub/`](hub/README.md) | The build: the landing and the passports of hugs.octolab.net, the site of the changelog, the preview of the catalogs, the checks and the tests. |
 | [`kit/`](kit/README.md) | The shared styles, scripts and pictures of the line. |
+| [`action.yml`](action.yml) | The build as an action, for a catalog that builds its own site with it. |
 | `.github/workflows/pages.yml` | Tests, builds and deploys the site to GitHub Pages. |
 
 ```sh

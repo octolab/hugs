@@ -1,0 +1,36 @@
+name: Build a site of the line
+description: Builds a site of the OctoLab line from its release records with the build of Hugs.
+author: OctoLab
+
+# A catalog takes this action by the commit of a release tag, as it takes any
+# other action: `uses: octolab/hugs@<sha> # vX.Y.Z`. A change of the build
+# reaches the catalog as a pull request of Dependabot that moves the commit;
+# a build that fails leaves what is deployed.
+# The action runs the build from its own tree and needs Node 22 or newer on
+# the runner; it has no dependencies to install.
+
+inputs:
+  site:
+    description: The site to build. Today the action builds changelog only.
+    required: true
+  records:
+    description: The folder that holds the records, relative to the workspace.
+    required: true
+  out:
+    description: The folder to write the site into, relative to the workspace.
+    required: false
+    default: dist
+
+runs:
+  using: composite
+  steps:
+    - name: Build the site
+      shell: bash
+      env:
+        SITE: ${{ inputs.site }}
+        RECORDS: ${{ inputs.records }}
+        OUT: ${{ inputs.out }}
+      run: |
+        if [ "$SITE" != changelog ]; then echo "the action builds the site of the changelog, not $SITE" >&2; exit 1; fi
+        node -e 'const major = Number(process.versions.node.split(".")[0]); if (major < 22) { console.error(`the build needs Node 22 or newer, the runner has ${process.version}`); process.exit(1); }'
+        node "$GITHUB_ACTION_PATH/hub/build.mjs" --site "$SITE" --records "$RECORDS" --out "$OUT"
