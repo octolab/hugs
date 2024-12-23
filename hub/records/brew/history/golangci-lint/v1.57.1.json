@@ -10,5 +10,11 @@
   },
   "profile": "derived",
   "publisher": "octomation/brew-action@v0.2.1",
-  "package": "formula"
+  "package": "formula",
+  "install": [
+    {
+      "id": "brew",
+      "command": "brew install --formula octolab/tap/golangci-lint"
+    }
+  ]
 }

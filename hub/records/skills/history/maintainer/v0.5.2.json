@@ -14,5 +14,19 @@
   "skills": [
     "maintainer"
   ],
-  "tool_version_range": ">=0.5.2 <0.6.0"
+  "tool_version_range": ">=0.5.2 <0.6.0",
+  "install": [
+    {
+      "id": "claude",
+      "command": "claude plugin marketplace add octolab/skills#maintainer--v0.5.2 && claude plugin install maintainer@octolab"
+    },
+    {
+      "id": "codex",
+      "command": "codex plugin marketplace add octolab/skills --ref maintainer--v0.5.2 && codex plugin add maintainer@octolab"
+    },
+    {
+      "id": "skills",
+      "command": "npx skills add octolab/skills#maintainer--v0.5.2 --skill maintainer"
+    }
+  ]
 }

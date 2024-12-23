@@ -32,6 +32,40 @@
   "main_packages": [
     "go.octolab.org/toolset/indexit"
   ],
+  "packages": [
+    "go.octolab.org/toolset/indexit",
+    "go.octolab.org/toolset/indexit/internal",
+    "go.octolab.org/toolset/indexit/internal/buildinfo",
+    "go.octolab.org/toolset/indexit/internal/command",
+    "go.octolab.org/toolset/indexit/internal/command/telegram",
+    "go.octolab.org/toolset/indexit/internal/config",
+    "go.octolab.org/toolset/indexit/internal/dashboard",
+    "go.octolab.org/toolset/indexit/internal/exitcode",
+    "go.octolab.org/toolset/indexit/internal/filelock",
+    "go.octolab.org/toolset/indexit/internal/log",
+    "go.octolab.org/toolset/indexit/internal/preview",
+    "go.octolab.org/toolset/indexit/internal/skill",
+    "go.octolab.org/toolset/indexit/internal/skill/gen",
+    "go.octolab.org/toolset/indexit/internal/stats",
+    "go.octolab.org/toolset/indexit/internal/telegram",
+    "go.octolab.org/toolset/indexit/internal/telegram/mapper",
+    "go.octolab.org/toolset/indexit/internal/telegram/model",
+    "go.octolab.org/toolset/indexit/internal/telegram/output",
+    "go.octolab.org/toolset/indexit/internal/telegram/peers",
+    "go.octolab.org/toolset/indexit/internal/telegram/proxy",
+    "go.octolab.org/toolset/indexit/internal/telegram/session",
+    "go.octolab.org/toolset/indexit/internal/telegram/uid",
+    "go.octolab.org/toolset/indexit/skills"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/toolset/indexit/",
+    "install": [
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/toolset/indexit@v0.4.2"
+      }
+    ]
+  },
   "neighbors": {
     "brew": {
       "url": "https://brew.octolab.org/indexit/",

@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 1,
   "profile": "published",
   "repository_id": 1424309016,
   "repository": "octomation/skills-action",
@@ -51,6 +51,24 @@
     "mcp": false
   },
   "guide": null,
+  "digest": "sha256:fe5d245cf1fd36f8033b7e2429a860f7f6302c340e63bd6ac4a39a7c4c80d6fc",
+  "link": {
+    "url": "https://skills.octolab.org/tools/skills-action/",
+    "install": [
+      {
+        "id": "claude",
+        "command": "claude plugin marketplace add octolab/skills && claude plugin install skills-action@octolab"
+      },
+      {
+        "id": "codex",
+        "command": "codex plugin marketplace add octolab/skills && codex plugin add skills-action@octolab"
+      },
+      {
+        "id": "skills",
+        "command": "npx skills add octolab/skills --skill skills-action"
+      }
+    ]
+  },
   "neighbors": {
     "changelog": {
       "url": "https://skills-action.octolab.org/changelog/v0.3.3/",

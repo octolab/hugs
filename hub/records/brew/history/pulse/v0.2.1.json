@@ -10,5 +10,11 @@
   },
   "profile": "derived",
   "publisher": "octomation/brew-action@v0.2.0",
-  "package": "formula"
+  "package": "formula",
+  "install": [
+    {
+      "id": "brew",
+      "command": "brew install --formula octolab/tap/pulse"
+    }
+  ]
 }

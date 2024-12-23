@@ -31,5 +31,29 @@
   "module": "go.octolab.org/toolset/tuna",
   "main_packages": [
     "go.octolab.org/toolset/tuna"
-  ]
+  ],
+  "packages": [
+    "go.octolab.org/toolset/tuna",
+    "go.octolab.org/toolset/tuna/internal",
+    "go.octolab.org/toolset/tuna/internal/assistant",
+    "go.octolab.org/toolset/tuna/internal/command",
+    "go.octolab.org/toolset/tuna/internal/config",
+    "go.octolab.org/toolset/tuna/internal/exec",
+    "go.octolab.org/toolset/tuna/internal/llm",
+    "go.octolab.org/toolset/tuna/internal/plan",
+    "go.octolab.org/toolset/tuna/internal/response",
+    "go.octolab.org/toolset/tuna/internal/tui",
+    "go.octolab.org/toolset/tuna/internal/tui/exec",
+    "go.octolab.org/toolset/tuna/internal/tui/view",
+    "go.octolab.org/toolset/tuna/internal/view"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/toolset/tuna/",
+    "install": [
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/toolset/tuna@latest"
+      }
+    ]
+  }
 }

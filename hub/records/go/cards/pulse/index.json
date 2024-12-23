@@ -33,6 +33,39 @@
     "go.octolab.org/toolset/pulse/cmd/pulse",
     "go.octolab.org/toolset/pulse/cmd/pulsectl"
   ],
+  "packages": [
+    "go.octolab.org/toolset/pulse",
+    "go.octolab.org/toolset/pulse/cmd/pulse",
+    "go.octolab.org/toolset/pulse/cmd/pulsectl",
+    "go.octolab.org/toolset/pulse/internal/command",
+    "go.octolab.org/toolset/pulse/internal/config",
+    "go.octolab.org/toolset/pulse/internal/details",
+    "go.octolab.org/toolset/pulse/internal/hide",
+    "go.octolab.org/toolset/pulse/internal/source",
+    "go.octolab.org/toolset/pulse/internal/source/github",
+    "go.octolab.org/toolset/pulse/internal/source/internal/fixture",
+    "go.octolab.org/toolset/pulse/internal/source/internal/page",
+    "go.octolab.org/toolset/pulse/internal/source/trendshift",
+    "go.octolab.org/toolset/pulse/internal/store",
+    "go.octolab.org/toolset/pulse/internal/trend",
+    "go.octolab.org/toolset/pulse/internal/vault",
+    "go.octolab.org/toolset/pulse/internal/watch",
+    "go.octolab.org/toolset/pulse/internal/watch/watchtest",
+    "go.octolab.org/toolset/pulse/internal/web"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/toolset/pulse/",
+    "install": [
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/toolset/pulse/cmd/pulse@v0.2.1"
+      },
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/toolset/pulse/cmd/pulsectl@v0.2.1"
+      }
+    ]
+  },
   "neighbors": {
     "brew": {
       "url": "https://brew.octolab.org/pulse/",

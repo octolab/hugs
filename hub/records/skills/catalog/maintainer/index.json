@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 1,
   "profile": "derived",
   "repository_id": 325270885,
   "repository": "octomation/maintainer",
@@ -44,6 +44,24 @@
   "platforms": null,
   "surface": null,
   "guide": null,
+  "digest": "sha256:51ce06ce5be3b04642a67d6e3de63307b09e81a9cf8285c690c4b039df8d86fa",
+  "link": {
+    "url": "https://skills.octolab.org/tools/maintainer/",
+    "install": [
+      {
+        "id": "claude",
+        "command": "claude plugin marketplace add octolab/skills && claude plugin install maintainer@octolab"
+      },
+      {
+        "id": "codex",
+        "command": "codex plugin marketplace add octolab/skills && codex plugin add maintainer@octolab"
+      },
+      {
+        "id": "skills",
+        "command": "npx skills add octolab/skills --skill maintainer --skill review"
+      }
+    ]
+  },
   "neighbors": {
     "brew": {
       "url": "https://brew.octolab.org/maintainer/",

@@ -18,5 +18,15 @@
     "linux/arm64"
   ],
   "layout": "cdf0308e5b652e74bdac8f1fe6728cdd51e68a3276b5dfdaa2783e7832a36e47",
-  "installer": "catalog/reminders/install.sh"
+  "installer": "catalog/reminders/install.sh",
+  "install": [
+    {
+      "id": "curl",
+      "command": "curl -sSf https://install.octolab.org/reminders | sh -s -- -b ~/.local/bin v0.1.0"
+    },
+    {
+      "id": "wget",
+      "command": "wget -qO- https://install.octolab.org/reminders | sh -s -- -b ~/.local/bin v0.1.0"
+    }
+  ]
 }

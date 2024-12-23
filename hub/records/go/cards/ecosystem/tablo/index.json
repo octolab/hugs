@@ -32,5 +32,35 @@
   "main_packages": [
     "go.octolab.org/ecosystem/tablo/cmd/client",
     "go.octolab.org/ecosystem/tablo/cmd/server"
-  ]
+  ],
+  "packages": [
+    "go.octolab.org/ecosystem/tablo",
+    "go.octolab.org/ecosystem/tablo/cmd/client",
+    "go.octolab.org/ecosystem/tablo/cmd/server",
+    "go.octolab.org/ecosystem/tablo/internal/cmd",
+    "go.octolab.org/ecosystem/tablo/internal/config",
+    "go.octolab.org/ecosystem/tablo/internal/generated",
+    "go.octolab.org/ecosystem/tablo/internal/generated/api/v1",
+    "go.octolab.org/ecosystem/tablo/internal/generated/api/v2",
+    "go.octolab.org/ecosystem/tablo/internal/model",
+    "go.octolab.org/ecosystem/tablo/internal/server/v1",
+    "go.octolab.org/ecosystem/tablo/internal/service/github",
+    "go.octolab.org/ecosystem/tablo/internal/service/trello",
+    "go.octolab.org/ecosystem/tablo/internal/storage",
+    "go.octolab.org/ecosystem/tablo/test/api",
+    "go.octolab.org/ecosystem/tablo/test/e2e"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/ecosystem/tablo/",
+    "install": [
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/ecosystem/tablo/cmd/client@latest"
+      },
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/ecosystem/tablo/cmd/server@latest"
+      }
+    ]
+  }
 }

@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 1,
   "profile": "published",
   "repository_id": 653571204,
   "repository": "octomation/pulse",
@@ -43,5 +43,18 @@
   "layout": "e0ed4930c11d5d0af96acb49b1592f3f9274527d3e8d128bb6139e695f4b893a",
   "script": "install.sh",
   "version_command": null,
-  "notice": null
+  "notice": null,
+  "link": {
+    "url": "https://install.octolab.org/catalog/pulse/",
+    "install": [
+      {
+        "id": "curl",
+        "command": "curl -sSf https://install.octolab.org/pulse | sh -s -- -b ~/.local/bin"
+      },
+      {
+        "id": "wget",
+        "command": "wget -qO- https://install.octolab.org/pulse | sh -s -- -b ~/.local/bin"
+      }
+    ]
+  }
 }

@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 1,
   "profile": "derived",
   "publisher": "octomation/brew-action@v0.2.0",
   "repository_id": 1477481831,
@@ -65,5 +65,45 @@
   "service": {
     "url": "http://reminders.localhost:17843/",
     "open": null
+  },
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64",
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "binaries": [
+    "reminders",
+    "remindersctl"
+  ],
+  "apps": [],
+  "version_command": "reminders version",
+  "macos": null,
+  "link": {
+    "url": "https://brew.octolab.org/reminders/",
+    "install": [
+      {
+        "id": "brew",
+        "command": "brew install --formula octolab/tap/reminders"
+      }
+    ],
+    "life": [
+      {
+        "role": "upgrade",
+        "command": "brew upgrade --formula octolab/tap/reminders"
+      },
+      {
+        "role": "remove",
+        "command": "brew uninstall --formula octolab/tap/reminders"
+      },
+      {
+        "role": "start",
+        "command": "brew services start octolab/tap/reminders"
+      },
+      {
+        "role": "stop",
+        "command": "brew services stop octolab/tap/reminders"
+      }
+    ]
   }
 }

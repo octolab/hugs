@@ -29,5 +29,24 @@
   },
   "thumb": null,
   "module": "go.octolab.org/toolkit/protocol",
-  "main_packages": []
+  "main_packages": [],
+  "packages": [
+    "go.octolab.org/toolkit/protocol",
+    "go.octolab.org/toolkit/protocol/http",
+    "go.octolab.org/toolkit/protocol/http/header",
+    "go.octolab.org/toolkit/protocol/http/middleware",
+    "go.octolab.org/toolkit/protocol/http/middleware/chi",
+    "go.octolab.org/toolkit/protocol/http/router",
+    "go.octolab.org/toolkit/protocol/http/router/rest",
+    "go.octolab.org/toolkit/protocol/http/server"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/toolkit/protocol/",
+    "install": [
+      {
+        "id": "go-get",
+        "command": "go get go.octolab.org/toolkit/protocol@latest"
+      }
+    ]
+  }
 }

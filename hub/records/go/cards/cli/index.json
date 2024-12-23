@@ -29,5 +29,21 @@
   },
   "thumb": null,
   "module": "go.octolab.org/toolkit/cli",
-  "main_packages": []
+  "main_packages": [],
+  "packages": [
+    "go.octolab.org/toolkit/cli",
+    "go.octolab.org/toolkit/cli/cobra",
+    "go.octolab.org/toolkit/cli/debugger",
+    "go.octolab.org/toolkit/cli/errors",
+    "go.octolab.org/toolkit/cli/graceful"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/toolkit/cli/",
+    "install": [
+      {
+        "id": "go-get",
+        "command": "go get go.octolab.org/toolkit/cli@v0.6.4"
+      }
+    ]
+  }
 }

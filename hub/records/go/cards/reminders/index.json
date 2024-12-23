@@ -33,6 +33,36 @@
     "go.octolab.org/tact/reminders/cmd/reminders",
     "go.octolab.org/tact/reminders/cmd/remindersctl"
   ],
+  "packages": [
+    "go.octolab.org/tact/reminders",
+    "go.octolab.org/tact/reminders/cmd/reminders",
+    "go.octolab.org/tact/reminders/cmd/remindersctl",
+    "go.octolab.org/tact/reminders/docs/scripts",
+    "go.octolab.org/tact/reminders/internal/assistant",
+    "go.octolab.org/tact/reminders/internal/buildinfo",
+    "go.octolab.org/tact/reminders/internal/control",
+    "go.octolab.org/tact/reminders/internal/core",
+    "go.octolab.org/tact/reminders/internal/mcpserver",
+    "go.octolab.org/tact/reminders/internal/skill",
+    "go.octolab.org/tact/reminders/internal/skill/skilltest/assert",
+    "go.octolab.org/tact/reminders/internal/skill/skilltest/require",
+    "go.octolab.org/tact/reminders/internal/transfer",
+    "go.octolab.org/tact/reminders/internal/web",
+    "go.octolab.org/tact/reminders/skills"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/tact/reminders/",
+    "install": [
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/tact/reminders/cmd/reminders@v0.1.0"
+      },
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/tact/reminders/cmd/remindersctl@v0.1.0"
+      }
+    ]
+  },
   "neighbors": {
     "brew": {
       "url": "https://brew.octolab.org/reminders/",

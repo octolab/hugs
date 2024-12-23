@@ -34,6 +34,47 @@
     "go.octolab.org/ecosystem/sparkle/cmd/client",
     "go.octolab.org/ecosystem/sparkle/cmd/server"
   ],
+  "packages": [
+    "go.octolab.org/ecosystem/sparkle",
+    "go.octolab.org/ecosystem/sparkle/cmd/client",
+    "go.octolab.org/ecosystem/sparkle/cmd/server",
+    "go.octolab.org/ecosystem/sparkle/internal/api/service/v1",
+    "go.octolab.org/ecosystem/sparkle/internal/api/service/v1/servicev1connect",
+    "go.octolab.org/ecosystem/sparkle/internal/command",
+    "go.octolab.org/ecosystem/sparkle/internal/command/sparkle",
+    "go.octolab.org/ecosystem/sparkle/internal/config",
+    "go.octolab.org/ecosystem/sparkle/internal/generated",
+    "go.octolab.org/ecosystem/sparkle/internal/pkg/markdown",
+    "go.octolab.org/ecosystem/sparkle/internal/pkg/x/assert",
+    "go.octolab.org/ecosystem/sparkle/internal/pkg/x/errors",
+    "go.octolab.org/ecosystem/sparkle/internal/pkg/x/fs",
+    "go.octolab.org/ecosystem/sparkle/internal/pkg/x/testing",
+    "go.octolab.org/ecosystem/sparkle/internal/pkg/x/time",
+    "go.octolab.org/ecosystem/sparkle/internal/plugins/obsidian/calendar",
+    "go.octolab.org/ecosystem/sparkle/internal/plugins/obsidian/daily-notes",
+    "go.octolab.org/ecosystem/sparkle/internal/plugins/obsidian/periodic-notes",
+    "go.octolab.org/ecosystem/sparkle/internal/service/playbook",
+    "go.octolab.org/ecosystem/sparkle/internal/service/search",
+    "go.octolab.org/ecosystem/sparkle/internal/service/search/schema",
+    "go.octolab.org/ecosystem/sparkle/internal/service/tact"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/ecosystem/sparkle/",
+    "install": [
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/ecosystem/sparkle@latest"
+      },
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/ecosystem/sparkle/cmd/client@latest"
+      },
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/ecosystem/sparkle/cmd/server@latest"
+      }
+    ]
+  },
   "neighbors": {
     "brew": {
       "url": "https://brew.octolab.org/sparkle/",

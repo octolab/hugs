@@ -32,5 +32,43 @@
   "main_packages": [
     "go.octolab.org/ecosystem/passport/cmd/client",
     "go.octolab.org/ecosystem/passport/cmd/server"
-  ]
+  ],
+  "packages": [
+    "go.octolab.org/ecosystem/passport",
+    "go.octolab.org/ecosystem/passport/cmd/client",
+    "go.octolab.org/ecosystem/passport/cmd/server",
+    "go.octolab.org/ecosystem/passport/env/test",
+    "go.octolab.org/ecosystem/passport/env/test/smoke",
+    "go.octolab.org/ecosystem/passport/internal/cmd",
+    "go.octolab.org/ecosystem/passport/internal/config",
+    "go.octolab.org/ecosystem/passport/internal/domain",
+    "go.octolab.org/ecosystem/passport/internal/errors",
+    "go.octolab.org/ecosystem/passport/internal/generated",
+    "go.octolab.org/ecosystem/passport/internal/protocol/http",
+    "go.octolab.org/ecosystem/passport/internal/protocol/http2",
+    "go.octolab.org/ecosystem/passport/internal/protocol/queue",
+    "go.octolab.org/ecosystem/passport/internal/protocol/signal",
+    "go.octolab.org/ecosystem/passport/internal/server",
+    "go.octolab.org/ecosystem/passport/internal/server/router",
+    "go.octolab.org/ecosystem/passport/internal/server/router/chi",
+    "go.octolab.org/ecosystem/passport/internal/service",
+    "go.octolab.org/ecosystem/passport/internal/static",
+    "go.octolab.org/ecosystem/passport/internal/storage",
+    "go.octolab.org/ecosystem/passport/internal/storage/executor",
+    "go.octolab.org/ecosystem/passport/internal/storage/executor/postgres",
+    "go.octolab.org/ecosystem/passport/internal/transfer/api/v1/tracker"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/ecosystem/passport/",
+    "install": [
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/ecosystem/passport/cmd/client@latest"
+      },
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/ecosystem/passport/cmd/server@latest"
+      }
+    ]
+  }
 }

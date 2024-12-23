@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "repository_id": 1455367945,
+  "tag": "v0.2.2",
+  "sha": "eeb0c13c58e976a73afcc08eab9e9212f6a19663",
+  "published_at": "2026-12-09T16:01:42Z",
+  "listed_at": "2026-12-09T16:02:34Z",
+  "slogan": "The card carries its link and its packages",
+  "links": {
+    "release": "https://github.com/octomation/vanity-action/releases/tag/v0.2.2"
+  },
+  "notes": {
+    "url": "https://vanity-action.octolab.org/changelog/v0.2.2/",
+    "slogan": "The card carries its link and its packages"
+  },
+  "profile": "published",
+  "publisher": "octomation/skills-action@v0.3.3",
+  "skills": [
+    "vanity-action"
+  ],
+  "tool_version_range": ">=0.2.2 <0.3.0",
+  "install": [
+    {
+      "id": "claude",
+      "command": "claude plugin marketplace add octolab/skills#vanity-action--v0.2.2 && claude plugin install vanity-action@octolab"
+    },
+    {
+      "id": "codex",
+      "command": "codex plugin marketplace add octolab/skills --ref vanity-action--v0.2.2 && codex plugin add vanity-action@octolab"
+    },
+    {
+      "id": "skills",
+      "command": "npx skills add octolab/skills#vanity-action--v0.2.2 --skill vanity-action"
+    }
+  ]
+}

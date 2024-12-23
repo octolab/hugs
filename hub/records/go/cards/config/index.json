@@ -29,5 +29,18 @@
   },
   "thumb": null,
   "module": "go.octolab.org/toolkit/config",
-  "main_packages": []
+  "main_packages": [],
+  "packages": [
+    "go.octolab.org/toolkit/config",
+    "go.octolab.org/toolkit/config/http"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/toolkit/config/",
+    "install": [
+      {
+        "id": "go-get",
+        "command": "go get go.octolab.org/toolkit/config@v0.0.5"
+      }
+    ]
+  }
 }

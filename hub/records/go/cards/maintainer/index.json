@@ -32,6 +32,58 @@
   "main_packages": [
     "go.octolab.org/toolset/maintainer"
   ],
+  "packages": [
+    "go.octolab.org/toolset/maintainer",
+    "go.octolab.org/toolset/maintainer/internal/command",
+    "go.octolab.org/toolset/maintainer/internal/command/fetch",
+    "go.octolab.org/toolset/maintainer/internal/command/github",
+    "go.octolab.org/toolset/maintainer/internal/command/github/contribution",
+    "go.octolab.org/toolset/maintainer/internal/command/github/management",
+    "go.octolab.org/toolset/maintainer/internal/command/github/view",
+    "go.octolab.org/toolset/maintainer/internal/command/hub",
+    "go.octolab.org/toolset/maintainer/internal/command/service",
+    "go.octolab.org/toolset/maintainer/internal/command/status",
+    "go.octolab.org/toolset/maintainer/internal/config",
+    "go.octolab.org/toolset/maintainer/internal/model/bitbucket",
+    "go.octolab.org/toolset/maintainer/internal/model/git",
+    "go.octolab.org/toolset/maintainer/internal/model/github/contribution",
+    "go.octolab.org/toolset/maintainer/internal/model/gitlab",
+    "go.octolab.org/toolset/maintainer/internal/pkg/assert",
+    "go.octolab.org/toolset/maintainer/internal/pkg/assert/checks",
+    "go.octolab.org/toolset/maintainer/internal/pkg/buildinfo",
+    "go.octolab.org/toolset/maintainer/internal/pkg/config/flag",
+    "go.octolab.org/toolset/maintainer/internal/pkg/exit",
+    "go.octolab.org/toolset/maintainer/internal/pkg/giturl",
+    "go.octolab.org/toolset/maintainer/internal/pkg/http",
+    "go.octolab.org/toolset/maintainer/internal/pkg/io",
+    "go.octolab.org/toolset/maintainer/internal/pkg/pathpattern",
+    "go.octolab.org/toolset/maintainer/internal/pkg/time",
+    "go.octolab.org/toolset/maintainer/internal/pkg/time/jitter",
+    "go.octolab.org/toolset/maintainer/internal/pkg/unsafe",
+    "go.octolab.org/toolset/maintainer/internal/service/fetch",
+    "go.octolab.org/toolset/maintainer/internal/service/git",
+    "go.octolab.org/toolset/maintainer/internal/service/git/provider",
+    "go.octolab.org/toolset/maintainer/internal/service/github",
+    "go.octolab.org/toolset/maintainer/internal/service/hub",
+    "go.octolab.org/toolset/maintainer/internal/service/hub/mirror",
+    "go.octolab.org/toolset/maintainer/internal/service/status",
+    "go.octolab.org/toolset/maintainer/internal/service/web",
+    "go.octolab.org/toolset/maintainer/internal/service/workspace",
+    "go.octolab.org/toolset/maintainer/internal/skill",
+    "go.octolab.org/toolset/maintainer/internal/skill/gen",
+    "go.octolab.org/toolset/maintainer/internal/state",
+    "go.octolab.org/toolset/maintainer/skills",
+    "go.octolab.org/toolset/maintainer/web"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/toolset/maintainer/",
+    "install": [
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/toolset/maintainer@v0.6.2"
+      }
+    ]
+  },
   "neighbors": {
     "brew": {
       "url": "https://brew.octolab.org/maintainer/",

@@ -18,5 +18,15 @@
     "linux/arm64"
   ],
   "layout": "541dacb7f94410b36212a9229961e8509e9ce663a769fbb54ac1d2150bc672e6",
-  "installer": "catalog/maintainer/install.sh"
+  "installer": "catalog/maintainer/install.sh",
+  "install": [
+    {
+      "id": "curl",
+      "command": "curl -sSf https://install.octolab.org/maintainer | sh -s -- -b ~/.local/bin v0.6.2"
+    },
+    {
+      "id": "wget",
+      "command": "wget -qO- https://install.octolab.org/maintainer | sh -s -- -b ~/.local/bin v0.6.2"
+    }
+  ]
 }

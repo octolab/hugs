@@ -32,5 +32,51 @@
   "main_packages": [
     "go.octolab.org/ecosystem/guard/cmd/client",
     "go.octolab.org/ecosystem/guard/cmd/server"
-  ]
+  ],
+  "packages": [
+    "go.octolab.org/ecosystem/guard",
+    "go.octolab.org/ecosystem/guard/cmd/client",
+    "go.octolab.org/ecosystem/guard/cmd/server",
+    "go.octolab.org/ecosystem/guard/env/test",
+    "go.octolab.org/ecosystem/guard/internal/cmd",
+    "go.octolab.org/ecosystem/guard/internal/cmd/legacy",
+    "go.octolab.org/ecosystem/guard/internal/config",
+    "go.octolab.org/ecosystem/guard/internal/generated",
+    "go.octolab.org/ecosystem/guard/internal/platform/errors",
+    "go.octolab.org/ecosystem/guard/internal/platform/logger",
+    "go.octolab.org/ecosystem/guard/internal/service/guard",
+    "go.octolab.org/ecosystem/guard/internal/service/guard/internal",
+    "go.octolab.org/ecosystem/guard/internal/service/types",
+    "go.octolab.org/ecosystem/guard/internal/service/types/request",
+    "go.octolab.org/ecosystem/guard/internal/service/types/response",
+    "go.octolab.org/ecosystem/guard/internal/storage",
+    "go.octolab.org/ecosystem/guard/internal/storage/internal",
+    "go.octolab.org/ecosystem/guard/internal/storage/internal/postgres",
+    "go.octolab.org/ecosystem/guard/internal/storage/migrations",
+    "go.octolab.org/ecosystem/guard/internal/storage/query",
+    "go.octolab.org/ecosystem/guard/internal/storage/types",
+    "go.octolab.org/ecosystem/guard/internal/transport",
+    "go.octolab.org/ecosystem/guard/internal/transport/grpc/gateway",
+    "go.octolab.org/ecosystem/guard/internal/transport/grpc/middleware",
+    "go.octolab.org/ecosystem/guard/internal/transport/grpc/protobuf",
+    "go.octolab.org/ecosystem/guard/internal/transport/grpc/rpc",
+    "go.octolab.org/ecosystem/guard/internal/transport/http/api",
+    "go.octolab.org/ecosystem/guard/internal/transport/http/api/internal",
+    "go.octolab.org/ecosystem/guard/internal/transport/http/api/internal/chi",
+    "go.octolab.org/ecosystem/guard/internal/transport/http/monitor",
+    "go.octolab.org/ecosystem/guard/internal/transport/http/profiler"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/ecosystem/guard/",
+    "install": [
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/ecosystem/guard/cmd/client@latest"
+      },
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/ecosystem/guard/cmd/server@latest"
+      }
+    ]
+  }
 }

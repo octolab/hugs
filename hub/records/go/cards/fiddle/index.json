@@ -31,5 +31,21 @@
   "module": "go.octolab.org/toolset/fiddle",
   "main_packages": [
     "go.octolab.org/toolset/fiddle"
-  ]
+  ],
+  "packages": [
+    "go.octolab.org/toolset/fiddle",
+    "go.octolab.org/toolset/fiddle/internal",
+    "go.octolab.org/toolset/fiddle/internal/command",
+    "go.octolab.org/toolset/fiddle/internal/command/demo",
+    "go.octolab.org/toolset/fiddle/internal/config"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/toolset/fiddle/",
+    "install": [
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/toolset/fiddle@latest"
+      }
+    ]
+  }
 }

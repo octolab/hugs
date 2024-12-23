@@ -44,7 +44,7 @@ const section = (markdown, catalog) => {
   return end < 0 ? rest : rest.slice(0, end);
 };
 
-const ROLES = ['once', 'install', 'start', 'open', 'update', 'check', 'pin', 'remove'];
+const ROLES = ['install', 'start', 'open', 'update', 'check', 'pin', 'stop', 'remove'];
 const commandsOf = (plan) => [...new Set((Array.isArray(plan?.ways) ? plan.ways : []).flatMap((way) => ROLES.map((role) => way[role]).filter(Boolean)))];
 
 export function verify(texts, written = [...texts.keys()]) {

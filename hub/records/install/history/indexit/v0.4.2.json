@@ -18,5 +18,15 @@
     "linux/arm64"
   ],
   "layout": "3677a9683a27497b92b368cfc133333e8e94944a90d4aaf802e3b4d31d9854d1",
-  "installer": "catalog/indexit/install.sh"
+  "installer": "catalog/indexit/install.sh",
+  "install": [
+    {
+      "id": "curl",
+      "command": "curl -sSf https://install.octolab.org/indexit | sh -s -- -b ~/.local/bin v0.4.2"
+    },
+    {
+      "id": "wget",
+      "command": "wget -qO- https://install.octolab.org/indexit | sh -s -- -b ~/.local/bin v0.4.2"
+    }
+  ]
 }

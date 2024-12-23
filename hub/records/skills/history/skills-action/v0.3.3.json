@@ -18,5 +18,19 @@
   "skills": [
     "skills-action"
   ],
-  "tool_version_range": ">=0.3.3 <0.4.0"
+  "tool_version_range": ">=0.3.3 <0.4.0",
+  "install": [
+    {
+      "id": "claude",
+      "command": "claude plugin marketplace add octolab/skills#skills-action--v0.3.3 && claude plugin install skills-action@octolab"
+    },
+    {
+      "id": "codex",
+      "command": "codex plugin marketplace add octolab/skills --ref skills-action--v0.3.3 && codex plugin add skills-action@octolab"
+    },
+    {
+      "id": "skills",
+      "command": "npx skills add octolab/skills#skills-action--v0.3.3 --skill skills-action"
+    }
+  ]
 }

@@ -14,5 +14,11 @@
   "module": "go.octolab.org/toolset/maintainer",
   "main_packages": [
     "go.octolab.org/toolset/maintainer"
+  ],
+  "install": [
+    {
+      "id": "go-install",
+      "command": "go install go.octolab.org/toolset/maintainer@v0.6.1"
+    }
   ]
 }

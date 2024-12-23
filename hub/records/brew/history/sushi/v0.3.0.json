@@ -10,5 +10,6 @@
   },
   "profile": "derived",
   "publisher": "octomation/brew-action@v0.2.0",
-  "package": "cask"
+  "package": "cask",
+  "install": null
 }

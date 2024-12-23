@@ -29,5 +29,17 @@
   },
   "thumb": null,
   "module": "go.octolab.org/template/module",
-  "main_packages": []
+  "main_packages": [],
+  "packages": [
+    "go.octolab.org/template/module"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/template/module/",
+    "install": [
+      {
+        "id": "go-get",
+        "command": "go get go.octolab.org/template/module@v1.0.0"
+      }
+    ]
+  }
 }

@@ -32,5 +32,29 @@
   "main_packages": [
     "go.octolab.org/ecosystem/telemost/cmd/client",
     "go.octolab.org/ecosystem/telemost/cmd/server"
-  ]
+  ],
+  "packages": [
+    "go.octolab.org/ecosystem/telemost",
+    "go.octolab.org/ecosystem/telemost/api/rpc/v1",
+    "go.octolab.org/ecosystem/telemost/api/rpc/v1/v1connect",
+    "go.octolab.org/ecosystem/telemost/cmd/client",
+    "go.octolab.org/ecosystem/telemost/cmd/server",
+    "go.octolab.org/ecosystem/telemost/internal/command",
+    "go.octolab.org/ecosystem/telemost/internal/config",
+    "go.octolab.org/ecosystem/telemost/internal/generated",
+    "go.octolab.org/ecosystem/telemost/internal/server"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/ecosystem/telemost/",
+    "install": [
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/ecosystem/telemost/cmd/client@latest"
+      },
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/ecosystem/telemost/cmd/server@latest"
+      }
+    ]
+  }
 }

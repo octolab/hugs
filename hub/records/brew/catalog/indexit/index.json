@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 1,
   "profile": "derived",
   "publisher": "octomation/brew-action@v0.2.0",
   "repository_id": 1230552290,
@@ -60,5 +60,44 @@
   "service": {
     "url": "http://indexit.localhost:17840/",
     "open": null
+  },
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64",
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "binaries": [
+    "indexit"
+  ],
+  "apps": [],
+  "version_command": "indexit version",
+  "macos": null,
+  "link": {
+    "url": "https://brew.octolab.org/indexit/",
+    "install": [
+      {
+        "id": "brew",
+        "command": "brew install --formula octolab/tap/indexit"
+      }
+    ],
+    "life": [
+      {
+        "role": "upgrade",
+        "command": "brew upgrade --formula octolab/tap/indexit"
+      },
+      {
+        "role": "remove",
+        "command": "brew uninstall --formula octolab/tap/indexit"
+      },
+      {
+        "role": "start",
+        "command": "brew services start octolab/tap/indexit"
+      },
+      {
+        "role": "stop",
+        "command": "brew services stop octolab/tap/indexit"
+      }
+    ]
   }
 }

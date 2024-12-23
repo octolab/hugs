@@ -29,5 +29,39 @@
   },
   "thumb": null,
   "module": "go.octolab.org",
-  "main_packages": []
+  "main_packages": [],
+  "packages": [
+    "go.octolab.org",
+    "go.octolab.org/async",
+    "go.octolab.org/encoding",
+    "go.octolab.org/env",
+    "go.octolab.org/errors",
+    "go.octolab.org/exp",
+    "go.octolab.org/exp/http",
+    "go.octolab.org/fn",
+    "go.octolab.org/fn/timer",
+    "go.octolab.org/io",
+    "go.octolab.org/pointer",
+    "go.octolab.org/runtime",
+    "go.octolab.org/safe",
+    "go.octolab.org/sequence",
+    "go.octolab.org/sequence/generator",
+    "go.octolab.org/sort",
+    "go.octolab.org/strings",
+    "go.octolab.org/strings/bytes",
+    "go.octolab.org/strings/numd",
+    "go.octolab.org/sync",
+    "go.octolab.org/testing",
+    "go.octolab.org/time",
+    "go.octolab.org/unsafe"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/",
+    "install": [
+      {
+        "id": "go-get",
+        "command": "go get go.octolab.org@v0.12.2"
+      }
+    ]
+  }
 }

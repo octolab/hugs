@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 1,
   "profile": "derived",
   "publisher": "octomation/brew-action@v0.2.0",
   "repository_id": 653571204,
@@ -58,5 +58,45 @@
   "service": {
     "url": "http://pulse.localhost:17842/",
     "open": null
+  },
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64",
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "binaries": [
+    "pulse",
+    "pulsectl"
+  ],
+  "apps": [],
+  "version_command": "pulse version",
+  "macos": null,
+  "link": {
+    "url": "https://brew.octolab.org/pulse/",
+    "install": [
+      {
+        "id": "brew",
+        "command": "brew install --formula octolab/tap/pulse"
+      }
+    ],
+    "life": [
+      {
+        "role": "upgrade",
+        "command": "brew upgrade --formula octolab/tap/pulse"
+      },
+      {
+        "role": "remove",
+        "command": "brew uninstall --formula octolab/tap/pulse"
+      },
+      {
+        "role": "start",
+        "command": "brew services start octolab/tap/pulse"
+      },
+      {
+        "role": "stop",
+        "command": "brew services stop octolab/tap/pulse"
+      }
+    ]
   }
 }

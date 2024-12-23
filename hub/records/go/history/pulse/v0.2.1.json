@@ -15,5 +15,15 @@
   "main_packages": [
     "go.octolab.org/toolset/pulse/cmd/pulse",
     "go.octolab.org/toolset/pulse/cmd/pulsectl"
+  ],
+  "install": [
+    {
+      "id": "go-install",
+      "command": "go install go.octolab.org/toolset/pulse/cmd/pulse@v0.2.1"
+    },
+    {
+      "id": "go-install",
+      "command": "go install go.octolab.org/toolset/pulse/cmd/pulsectl@v0.2.1"
+    }
   ]
 }

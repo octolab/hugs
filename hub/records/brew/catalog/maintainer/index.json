@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 1,
   "profile": "derived",
   "publisher": "octomation/brew-action@v0.2.0",
   "repository_id": 325270885,
@@ -61,5 +61,44 @@
   "service": {
     "url": null,
     "open": null
+  },
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64",
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "binaries": [
+    "maintainer"
+  ],
+  "apps": [],
+  "version_command": "maintainer version",
+  "macos": null,
+  "link": {
+    "url": "https://brew.octolab.org/maintainer/",
+    "install": [
+      {
+        "id": "brew",
+        "command": "brew install --formula octolab/tap/maintainer"
+      }
+    ],
+    "life": [
+      {
+        "role": "upgrade",
+        "command": "brew upgrade --formula octolab/tap/maintainer"
+      },
+      {
+        "role": "remove",
+        "command": "brew uninstall --formula octolab/tap/maintainer"
+      },
+      {
+        "role": "start",
+        "command": "brew services start octolab/tap/maintainer"
+      },
+      {
+        "role": "stop",
+        "command": "brew services stop octolab/tap/maintainer"
+      }
+    ]
   }
 }

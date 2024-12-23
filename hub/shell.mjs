@@ -19,12 +19,22 @@ export const words = (command) => String(command ?? '').split(' ').map((word) =>
 
 // Where the site of Hugs lives.
 export const SITE = 'https://hugs.octolab.net/';
+// The places of the line that its commands and records name: the domain of each catalog, the tap of Homebrew, the hub
+// of skills and its marketplace. A command of a card names these and nothing else; the forms in guard.mjs are built
+// from them, and so is the domain of every catalog below.
+export const LINE = {
+  domains: { install: 'install.octolab.org', brew: 'brew.octolab.org', go: 'go.octolab.org', skills: 'skills.octolab.org', changelog: 'changelog.octolab.org' },
+  tap: 'octolab/tap', skills: 'octolab/skills', marketplace: 'octolab',
+};
+// A record names a neighbouring catalog by the key its actions give it: the catalog of Go is `vanity` there.
+export const NEIGHBORS = { install: 'install', brew: 'brew', vanity: 'go', skills: 'skills', changelog: 'changelog' };
+
 export const HUBS = {
-  install: { hue: 155, act: 'Install the tool', label: 'Install', domain: 'install.octolab.org', noun: 'scripts', door: 'Script', repository: 'octolab/install', what: 'Install scripts: one line, checked against the release.' },
-  brew: { hue: 75, act: 'Manage the package', label: 'Brew', domain: 'brew.octolab.org', noun: 'packages', door: 'Homebrew', repository: 'octolab/homebrew-tap', what: 'The Homebrew tap: formulae, casks and local services.' },
-  go: { hue: 222, act: 'Import the module', label: 'Go', domain: 'go.octolab.org', noun: 'modules', door: 'Go module', repository: 'octolab/vanity', records: 'cards', what: 'Go modules under one import path.' },
-  skills: { hue: 300, act: 'Teach your agent', label: 'Skills', domain: 'skills.octolab.org', noun: 'skills', door: 'Agent skills', repository: 'octolab/skills', what: 'Agent skills that teach a coding agent the tools.' },
-  changelog: { hue: 25, act: 'Follow releases', label: 'Changelog', domain: 'changelog.octolab.org', noun: 'announcements', door: 'Changelog', repository: 'octolab/changelog', records: 'changelog', action: 'octomation/changelog-action', what: 'Release announcements: what shipped, and when.' },
+  install: { hue: 155, act: 'Install the tool', label: 'Install', domain: LINE.domains.install, noun: 'scripts', door: 'Script', repository: 'octolab/install', what: 'Install scripts: one line, checked against the release.' },
+  brew: { hue: 75, act: 'Manage the package', label: 'Brew', domain: LINE.domains.brew, noun: 'packages', door: 'Homebrew', repository: 'octolab/homebrew-tap', what: 'The Homebrew tap: formulae, casks and local services.' },
+  go: { hue: 222, act: 'Import the module', label: 'Go', domain: LINE.domains.go, noun: 'modules', door: 'Go module', repository: 'octolab/vanity', records: 'cards', what: 'Go modules under one import path.' },
+  skills: { hue: 300, act: 'Teach your agent', label: 'Skills', domain: LINE.domains.skills, noun: 'skills', door: 'Agent skills', repository: 'octolab/skills', what: 'Agent skills that teach a coding agent the tools.' },
+  changelog: { hue: 25, act: 'Follow releases', label: 'Changelog', domain: LINE.domains.changelog, noun: 'announcements', door: 'Changelog', repository: 'octolab/changelog', records: 'changelog', action: 'octomation/changelog-action', what: 'Release announcements: what shipped, and when.' },
 };
 // A part that is not whole yet says so with one word: live is in the build and checked by it, building has a part in it.
 const STATUS_MARK = { live: '●', building: '◐' };

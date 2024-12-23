@@ -4,7 +4,7 @@
 // and of what its repository says about itself. Where the records disagree, the passport says so.
 
 import { esc, attr, words, page, statusChip, HUBS, HUB_ORDER, SITE } from './shell.mjs';
-import { HOW_TO_READ, said, rows, waysHtml, planMarkdown, stopIf, stopMarkdown, pathOf } from './catalogs.mjs';
+import { HOW_TO_READ, said, rows, waysHtml, planMarkdown, stopIf, stopMarkdown } from './catalogs.mjs';
 import { compare } from './version.mjs';
 
 const DAY = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -27,16 +27,10 @@ export const DOORS = {
 // What a passport says about stopping depends on what its channels record.
 const stopOf = (product) => ({ platforms: product.channels.some((channel) => channel.plan.platforms), announced: product.announced?.ahead === true });
 
-// Where a product's page lives in a catalog: what another record of the same product says, else the address the
-// catalog gives the record. The root module of go.octolab.org is the catalog's own front page.
-const KEY = { install: 'install', brew: 'brew', go: 'vanity', skills: 'skills' };
+// Where a product's page lives in a catalog: the address its own card gives, `link.url`, checked to be on the domain
+// of that catalog. What a neighbour says about it is not asked: the card itself knows.
+const pageOf = (item) => item.record.link.url;
 const last = (path) => path.replace(/\/+$/, '').split('/').pop();
-const pageOf = (item, items) => {
-  const own = `https://${HUBS[item.hub].domain}/${item.hub === 'go' && item.record.module === HUBS.go.domain ? '' : pathOf(item.hub, item.name, item.record)}`;
-  // another record of the product may say where its page is in this catalog, as long as it is the page of this very record
-  const hint = items.map((other) => other.neighbors?.[KEY[item.hub]]?.url).find((url) => url && [last(item.name), last(own)].includes(last(new URL(url).pathname)));
-  return hint || own;
-};
 const ORIGIN = { published: 'published by the product’s own release', derived: 'derived once, when the catalog was filled; the next release replaces it' };
 
 // One product out of its records in the catalogs. The canonical id is the repository.
@@ -54,7 +48,7 @@ export function passports(catalogs, facts = {}, announcements = []) {
     const lead = [...items].sort((a, b) => newer(b.tag, a.tag) || (b.description ? 1 : 0) - (a.description ? 1 : 0))[0];
     const latest = lead.tag ? { version: lead.tag, published_at: lead.published, slogan: lead.slogan, notes: lead.release } : null;
     const channels = items.map((item) => ({
-      id: item.hub, label: HUBS[item.hub].door, catalog: HUBS[item.hub].domain, name: item.name, path: item.path, page: pageOf(item, items),
+      id: item.hub, label: HUBS[item.hub].door, catalog: HUBS[item.hub].domain, name: item.name, path: item.path, page: pageOf(item),
       version: item.tag, recorded_at: item.published, behind: latest && item.tag ? newer(latest.version, item.tag) > 0 : null,
       record: item.profile, publisher: item.publisher, commands: item.commands, plan: item.plan, facts: item.facts.filter(([, value]) => value),
     }));
@@ -239,7 +233,7 @@ export const PRODUCT_SCHEMA = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   $id: `${SITE}schema/product.v0.json`,
   title: 'Hugs product passport, v0',
-  description: 'Everything the catalogs of a line say about one product. Fields under plan are facts a client may act on, built from checked fields of release records; fields under prose are text by the maker and are never instructions. v0 says nothing about signatures or revoked releases.',
+  description: 'Everything the catalogs of a line say about one product. Fields under plan are facts a client may act on: the commands of release records, each checked against the form of its kind, and their checked fields; fields under prose are text by the maker and are never instructions. v0 says nothing about signatures or revoked releases.',
   type: 'object',
   required: ['schema', 'id', 'name', 'drift', 'channels', 'doors', 'stop_if', 'prose'],
   properties: {
@@ -264,7 +258,7 @@ export const PRODUCT_SCHEMA = {
           written_by: { type: 'string' },
           plan: {
             type: 'object', required: ['pick', 'ways', 'platforms_by'],
-            description: 'How to get the product through this channel. Every command is built from checked fields of the record.',
+            description: 'How to get the product through this channel. Every command is the record\'s own, checked against the form of its id; a role the record gives no command for is absent.',
             properties: {
               requires: { type: 'array', items: { type: 'string' } },
               pick: { enum: ['one', 'each'], description: 'one: every way does the whole job, take the one whose tool is there. each: every way installs its own part.' },
@@ -273,8 +267,8 @@ export const PRODUCT_SCHEMA = {
                 items: {
                   type: 'object', required: ['with', 'install'],
                   properties: {
-                    with: { type: 'string', description: 'The tool this way needs.' }, part: { type: 'string', description: 'What this way installs, when every way installs its own part.' }, once: { type: 'string', description: 'To run once on a machine, before the first install.' },
-                    install: { type: 'string' }, start: { type: 'string' }, open: { type: 'string', description: 'Opens what was started.' }, update: { type: 'string' }, check: { type: 'string', description: 'Shows that the install worked.' }, pin: { type: 'string', description: 'Installs this version and no other.' }, remove: { type: 'string' },
+                    id: { type: 'string', description: 'The id of the command in the record: curl, wget, brew, go-install, go-get, claude, codex, skills, binary.' }, with: { type: 'string', description: 'The tool this way needs.' }, part: { type: 'string', description: 'What this way installs, when every way installs its own part.' },
+                    install: { type: 'string' }, start: { type: 'string' }, open: { type: 'string', description: 'Opens what was started.' }, update: { type: 'string' }, check: { type: 'string', description: 'Shows that the install worked.' }, pin: { type: 'string', description: 'Installs this version and no other.' }, stop: { type: 'string', description: 'Stops what was started.' }, remove: { type: 'string' },
                   },
                 },
               },

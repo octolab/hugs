@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 1,
   "profile": "derived",
   "publisher": "octomation/brew-action@v0.2.0",
   "repository_id": 256576533,
@@ -45,5 +45,37 @@
     }
   },
   "package": "formula",
-  "service": null
+  "service": null,
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64",
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "binaries": [
+    "client",
+    "service"
+  ],
+  "apps": [],
+  "version_command": null,
+  "macos": null,
+  "link": {
+    "url": "https://brew.octolab.org/service/",
+    "install": [
+      {
+        "id": "brew",
+        "command": "brew install --formula octolab/tap/service"
+      }
+    ],
+    "life": [
+      {
+        "role": "upgrade",
+        "command": "brew upgrade --formula octolab/tap/service"
+      },
+      {
+        "role": "remove",
+        "command": "brew uninstall --formula octolab/tap/service"
+      }
+    ]
+  }
 }

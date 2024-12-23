@@ -18,5 +18,19 @@
   "skills": [
     "vanity-action"
   ],
-  "tool_version_range": ">=0.2.0 <0.3.0"
+  "tool_version_range": ">=0.2.0 <0.3.0",
+  "install": [
+    {
+      "id": "claude",
+      "command": "claude plugin marketplace add octolab/skills#vanity-action--v0.2.0 && claude plugin install vanity-action@octolab"
+    },
+    {
+      "id": "codex",
+      "command": "codex plugin marketplace add octolab/skills --ref vanity-action--v0.2.0 && codex plugin add vanity-action@octolab"
+    },
+    {
+      "id": "skills",
+      "command": "npx skills add octolab/skills#vanity-action--v0.2.0 --skill vanity-action"
+    }
+  ]
 }

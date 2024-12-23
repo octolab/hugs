@@ -12,5 +12,11 @@
   },
   "publisher": "octomation/vanity-action@v0.2.0",
   "module": "go.octolab.org/toolkit/config",
-  "main_packages": []
+  "main_packages": [],
+  "install": [
+    {
+      "id": "go-get",
+      "command": "go get go.octolab.org/toolkit/config@v0.0.5"
+    }
+  ]
 }

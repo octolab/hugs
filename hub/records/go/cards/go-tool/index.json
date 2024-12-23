@@ -31,5 +31,21 @@
   "module": "go.octolab.org/template/tool",
   "main_packages": [
     "go.octolab.org/template/tool"
-  ]
+  ],
+  "packages": [
+    "go.octolab.org/template/tool",
+    "go.octolab.org/template/tool/internal",
+    "go.octolab.org/template/tool/internal/command",
+    "go.octolab.org/template/tool/internal/command/demo",
+    "go.octolab.org/template/tool/internal/config"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/template/tool/",
+    "install": [
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/template/tool@latest"
+      }
+    ]
+  }
 }

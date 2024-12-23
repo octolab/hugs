@@ -14,5 +14,19 @@
   "skills": [
     "indexit"
   ],
-  "tool_version_range": ">=0.2.0 <0.3.0"
+  "tool_version_range": ">=0.2.0 <0.3.0",
+  "install": [
+    {
+      "id": "claude",
+      "command": "claude plugin marketplace add octolab/skills#indexit--v0.2.0 && claude plugin install indexit@octolab"
+    },
+    {
+      "id": "codex",
+      "command": "codex plugin marketplace add octolab/skills --ref indexit--v0.2.0 && codex plugin add indexit@octolab"
+    },
+    {
+      "id": "skills",
+      "command": "npx skills add octolab/skills#indexit--v0.2.0 --skill indexit"
+    }
+  ]
 }

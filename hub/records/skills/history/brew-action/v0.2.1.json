@@ -18,5 +18,19 @@
   "skills": [
     "brew-action"
   ],
-  "tool_version_range": ">=0.2.1 <0.3.0"
+  "tool_version_range": ">=0.2.1 <0.3.0",
+  "install": [
+    {
+      "id": "claude",
+      "command": "claude plugin marketplace add octolab/skills#brew-action--v0.2.1 && claude plugin install brew-action@octolab"
+    },
+    {
+      "id": "codex",
+      "command": "codex plugin marketplace add octolab/skills --ref brew-action--v0.2.1 && codex plugin add brew-action@octolab"
+    },
+    {
+      "id": "skills",
+      "command": "npx skills add octolab/skills#brew-action--v0.2.1 --skill brew-action"
+    }
+  ]
 }

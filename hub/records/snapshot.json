@@ -4,28 +4,28 @@
   "catalogs": {
     "install": {
       "repository": "octolab/install",
-      "commit": "28b29153e35e77b3989d26246e66aa3ed1ca0d99",
+      "commit": "6cfb0d4d877120ae31c1ca53ffc21dfcae00887e",
       "records": 4
     },
     "brew": {
       "repository": "octolab/homebrew-tap",
-      "commit": "1ef7fbd13b8f4d6ef079129620d5953ed843092b",
+      "commit": "c3153fb1b56a80bb1e16075df6d9fa6f44d7575c",
       "records": 11
     },
     "go": {
       "repository": "octolab/vanity",
-      "commit": "afaa020abf65d4f4ea7291776b3285050dbea9e0",
+      "commit": "8652ef7e655195c4a40d394d7ab649017eea476e",
       "records": 24
     },
     "skills": {
       "repository": "octolab/skills",
-      "commit": "7e1d87eed1b09201c40ffb545e430fd1ac2b9bf2",
+      "commit": "8a050a2517304d715d7b962f8cf6b7a42e3f427b",
       "records": 7
     },
     "changelog": {
       "repository": "octolab/changelog",
-      "commit": "7ab3606b15d5461f24a1e823ee7f7ba2064c038b",
-      "records": 88
+      "commit": "c2bff3d19fed26c9619485f9df2e6231b5d12d31",
+      "records": 91
     }
   }
 }

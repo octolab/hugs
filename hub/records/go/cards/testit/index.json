@@ -31,5 +31,22 @@
   "module": "go.octolab.org/toolset/testit",
   "main_packages": [
     "go.octolab.org/toolset/testit"
-  ]
+  ],
+  "packages": [
+    "go.octolab.org/toolset/testit",
+    "go.octolab.org/toolset/testit/internal",
+    "go.octolab.org/toolset/testit/internal/cmd",
+    "go.octolab.org/toolset/testit/internal/cnf",
+    "go.octolab.org/toolset/testit/internal/process",
+    "go.octolab.org/toolset/testit/internal/stream"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/toolset/testit/",
+    "install": [
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/toolset/testit@latest"
+      }
+    ]
+  }
 }

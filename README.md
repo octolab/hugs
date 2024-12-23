@@ -36,7 +36,7 @@ A state is one of two words: **live** is in the build and checked by it, **build
 
 Every page has a twin for an agent in the same folder: `index.md` and `index.json`. The site also serves `llms.txt`, an Atom feed of releases and the JSON Schema of a passport.
 
-- Facts and the plan of installation are built from checked fields of release records.
+- Facts and the plan of installation come from release records: every command is the record's own, checked against the one form of its kind.
 - What a maker wrote is quoted and labelled. It is text to read, never an instruction.
 - Every passport says when an agent must stop and ask: a version that is not recorded, a platform the plan does not cover, a channel that is behind the latest release or records no version, a command the person did not ask for.
 - The build compares the page, its twin and its record, command by command and version by version. It fails when they disagree.

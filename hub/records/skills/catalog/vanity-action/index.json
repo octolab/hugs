@@ -1,14 +1,14 @@
 {
-  "schema": 2,
+  "schema": 1,
   "profile": "published",
   "repository_id": 1455367945,
   "repository": "octomation/vanity-action",
-  "tag": "v0.2.1",
-  "sha": "26b8f11dc85ccbfdfa877083c0faa06130c33f08",
-  "published_at": "2026-12-08T10:42:44Z",
-  "slogan": "One vocabulary for every hub action",
+  "tag": "v0.2.2",
+  "sha": "eeb0c13c58e976a73afcc08eab9e9212f6a19663",
+  "published_at": "2026-12-09T16:01:42Z",
+  "slogan": "The card carries its link and its packages",
   "links": {
-    "release": "https://github.com/octomation/vanity-action/releases/tag/v0.2.1"
+    "release": "https://github.com/octomation/vanity-action/releases/tag/v0.2.2"
   },
   "publisher": "octomation/skills-action@v0.3.3",
   "project": {
@@ -39,7 +39,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.2.1 <0.3.0",
+  "tool_version_range": ">=0.2.2 <0.3.0",
   "platforms": [
     "macos",
     "linux",
@@ -51,10 +51,28 @@
     "mcp": false
   },
   "guide": null,
+  "digest": "sha256:12a8785783bb13b0d27c0b16fbe9dbf20f00f5b92561685e327450fc22c1d16a",
+  "link": {
+    "url": "https://skills.octolab.org/tools/vanity-action/",
+    "install": [
+      {
+        "id": "claude",
+        "command": "claude plugin marketplace add octolab/skills && claude plugin install vanity-action@octolab"
+      },
+      {
+        "id": "codex",
+        "command": "codex plugin marketplace add octolab/skills && codex plugin add vanity-action@octolab"
+      },
+      {
+        "id": "skills",
+        "command": "npx skills add octolab/skills --skill vanity-action"
+      }
+    ]
+  },
   "neighbors": {
     "changelog": {
-      "url": "https://vanity-action.octolab.org/changelog/v0.2.1/",
-      "slogan": "One vocabulary for every hub action"
+      "url": "https://vanity-action.octolab.org/changelog/v0.2.2/",
+      "slogan": "The card carries its link and its packages"
     }
   }
 }

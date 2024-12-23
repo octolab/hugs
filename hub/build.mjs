@@ -36,11 +36,21 @@ export function emptied(out, places) {
   return places.map(real).find(within) ?? null;
 }
 
-export async function build({ out = join(repo, 'dist'), preview = true, site = 'hugs', records = join(here, 'records', 'changelog') } = {}) {
+// The catalogs of a copy that name no commit: read from a folder that was not a clean checkout of their repository.
+export const unpinned = (snapshot) => Object.entries(snapshot?.catalogs || {}).filter(([, catalog]) => !catalog?.commit).map(([hub]) => hub);
+
+// `unpinned: true` lets a test build the deployed site from a copy that is not deployable yet; no command line gives it.
+export async function build({ out = join(repo, 'dist'), preview = true, site = 'hugs', records = join(here, 'records', 'changelog'), unpinned: allowUnpinned = false } = {}) {
   if (!['hugs', 'changelog'].includes(site)) throw new Error(`the site ${site} is not one this build knows: hugs, changelog`);
   // The build empties its folder first: a folder that holds the work, the build or the records is never one.
   const held = emptied(out, [process.cwd(), repo, records]);
   if (held) throw new Error(`the build will not write into ${resolve(out)}: emptying it would remove ${held}`);
+  // The records are a copy with a date: the site says how old its facts are.
+  const snapshotFile = join(here, 'records', 'snapshot.json');
+  const snapshot = existsSync(snapshotFile) ? JSON.parse(readFileSync(snapshotFile, 'utf8')) : {};
+  // A site is deployed from the catalogs as they are pushed: a copy taken from a working folder is for a preview.
+  const loose = unpinned(snapshot);
+  if (site === 'hugs' && !preview && !allowUnpinned && loose.length) throw new Error(`the copy of the records is not deployable: ${loose.join(', ')} ${loose.length === 1 ? 'has' : 'have'} no commit in records/snapshot.json, so the copy was taken from a folder and not from the pushed catalog; take it again with take.mjs from the repositories`);
   rmSync(out, { recursive: true, force: true });
   const written = [];
   const texts = new Map();
@@ -53,9 +63,6 @@ export async function build({ out = join(repo, 'dist'), preview = true, site = '
   // What the repositories say about themselves, read from the GitHub API when the copy of the records was taken.
   const factsFile = join(here, 'records', 'repositories.json');
   const facts = existsSync(factsFile) ? JSON.parse(readFileSync(factsFile, 'utf8')) : {};
-  // The records are a copy with a date: the site says how old its facts are.
-  const snapshotFile = join(here, 'records', 'snapshot.json');
-  const snapshot = existsSync(snapshotFile) ? JSON.parse(readFileSync(snapshotFile, 'utf8')) : {};
 
   // The records are read for every site: the landing and the front doors are built from them, and a catalog
   // names the front door of a product by them.

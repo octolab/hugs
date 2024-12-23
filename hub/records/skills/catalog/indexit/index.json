@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 1,
   "profile": "derived",
   "repository_id": 1230552290,
   "repository": "octopot/indexit",
@@ -39,6 +39,24 @@
   "platforms": null,
   "surface": null,
   "guide": null,
+  "digest": "sha256:d35e96cf07b0dfb59299944e0eaa8837bb37bb60e7c135afcca915566565702a",
+  "link": {
+    "url": "https://skills.octolab.org/tools/indexit/",
+    "install": [
+      {
+        "id": "claude",
+        "command": "claude plugin marketplace add octolab/skills && claude plugin install indexit@octolab"
+      },
+      {
+        "id": "codex",
+        "command": "codex plugin marketplace add octolab/skills && codex plugin add indexit@octolab"
+      },
+      {
+        "id": "skills",
+        "command": "npx skills add octolab/skills --skill indexit"
+      }
+    ]
+  },
   "neighbors": {
     "brew": {
       "url": "https://brew.octolab.org/indexit/",

@@ -31,5 +31,20 @@
   "module": "go.octolab.org/toolset/breakit",
   "main_packages": [
     "go.octolab.org/toolset/breakit"
-  ]
+  ],
+  "packages": [
+    "go.octolab.org/toolset/breakit",
+    "go.octolab.org/toolset/breakit/internal",
+    "go.octolab.org/toolset/breakit/internal/cmd",
+    "go.octolab.org/toolset/breakit/internal/cnf"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/toolset/breakit/",
+    "install": [
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/toolset/breakit@latest"
+      }
+    ]
+  }
 }

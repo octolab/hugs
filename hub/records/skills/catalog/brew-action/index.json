@@ -1,14 +1,14 @@
 {
-  "schema": 2,
+  "schema": 1,
   "profile": "published",
   "repository_id": 1479084211,
   "repository": "octomation/brew-action",
-  "tag": "v0.2.2",
-  "sha": "fd0f66f4aa3cefdc9d848dc5bf0db2be336e9abe",
-  "published_at": "2026-12-08T09:33:54Z",
-  "slogan": "One vocabulary for every hub action",
+  "tag": "v0.2.3",
+  "sha": "9c5fafacda305be013d821426d9347547484df3f",
+  "published_at": "2026-12-09T15:17:33Z",
+  "slogan": "One number, and the card carries its commands",
   "links": {
-    "release": "https://github.com/octomation/brew-action/releases/tag/v0.2.2"
+    "release": "https://github.com/octomation/brew-action/releases/tag/v0.2.3"
   },
   "publisher": "octomation/skills-action@v0.3.3",
   "project": {
@@ -38,7 +38,7 @@
       ]
     }
   ],
-  "tool_version_range": ">=0.2.2 <0.3.0",
+  "tool_version_range": ">=0.2.3 <0.3.0",
   "platforms": [
     "macos",
     "linux"
@@ -49,10 +49,28 @@
     "mcp": false
   },
   "guide": null,
+  "digest": "sha256:99ee3181fbf9de9adb9007f464f80190f1b6c8a4220c914480f80b73f62769c0",
+  "link": {
+    "url": "https://skills.octolab.org/tools/brew-action/",
+    "install": [
+      {
+        "id": "claude",
+        "command": "claude plugin marketplace add octolab/skills && claude plugin install brew-action@octolab"
+      },
+      {
+        "id": "codex",
+        "command": "codex plugin marketplace add octolab/skills && codex plugin add brew-action@octolab"
+      },
+      {
+        "id": "skills",
+        "command": "npx skills add octolab/skills --skill brew-action"
+      }
+    ]
+  },
   "neighbors": {
     "changelog": {
-      "url": "https://brew-action.octolab.org/changelog/v0.2.2/",
-      "slogan": "One vocabulary for every hub action"
+      "url": "https://brew-action.octolab.org/changelog/v0.2.3/",
+      "slogan": "One number, and the card carries its commands"
     }
   }
 }

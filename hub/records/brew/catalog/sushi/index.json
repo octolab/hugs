@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 1,
   "profile": "derived",
   "publisher": "octomation/brew-action@v0.2.0",
   "repository_id": 1462596894,
@@ -30,5 +30,33 @@
   "thumb": null,
   "icon": "icon.svg",
   "package": "cask",
-  "service": null
+  "service": null,
+  "platforms": [
+    "darwin/arm64"
+  ],
+  "binaries": [],
+  "apps": [
+    "Sushi.app"
+  ],
+  "version_command": null,
+  "macos": "tahoe",
+  "link": {
+    "url": "https://brew.octolab.org/sushi/",
+    "install": [
+      {
+        "id": "brew",
+        "command": "brew install --cask octolab/tap/sushi"
+      }
+    ],
+    "life": [
+      {
+        "role": "upgrade",
+        "command": "brew upgrade --cask octolab/tap/sushi"
+      },
+      {
+        "role": "remove",
+        "command": "brew uninstall --cask octolab/tap/sushi"
+      }
+    ]
+  }
 }

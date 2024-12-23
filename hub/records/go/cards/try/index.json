@@ -31,5 +31,19 @@
   "module": "go.octolab.org/toolset/try",
   "main_packages": [
     "go.octolab.org/toolset/try"
-  ]
+  ],
+  "packages": [
+    "go.octolab.org/toolset/try",
+    "go.octolab.org/toolset/try/generate",
+    "go.octolab.org/toolset/try/internal/cmd"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/toolset/try/",
+    "install": [
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/toolset/try@latest"
+      }
+    ]
+  }
 }

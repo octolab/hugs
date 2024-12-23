@@ -33,6 +33,30 @@
     "go.octolab.org/template/service/cmd/client",
     "go.octolab.org/template/service/cmd/server"
   ],
+  "packages": [
+    "go.octolab.org/template/service",
+    "go.octolab.org/template/service/api/rpc/v1",
+    "go.octolab.org/template/service/api/rpc/v1/v1connect",
+    "go.octolab.org/template/service/cmd/client",
+    "go.octolab.org/template/service/cmd/server",
+    "go.octolab.org/template/service/internal/command",
+    "go.octolab.org/template/service/internal/config",
+    "go.octolab.org/template/service/internal/generated",
+    "go.octolab.org/template/service/internal/server"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/template/service/",
+    "install": [
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/template/service/cmd/client@latest"
+      },
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/template/service/cmd/server@latest"
+      }
+    ]
+  },
   "neighbors": {
     "brew": {
       "url": "https://brew.octolab.org/service/",

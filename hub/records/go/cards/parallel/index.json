@@ -31,5 +31,18 @@
   "module": "go.octolab.org/toolset/parallel",
   "main_packages": [
     "go.octolab.org/toolset/parallel"
-  ]
+  ],
+  "packages": [
+    "go.octolab.org/toolset/parallel",
+    "go.octolab.org/toolset/parallel/internal/cmd"
+  ],
+  "link": {
+    "url": "https://go.octolab.org/toolset/parallel/",
+    "install": [
+      {
+        "id": "go-install",
+        "command": "go install go.octolab.org/toolset/parallel@latest"
+      }
+    ]
+  }
 }
