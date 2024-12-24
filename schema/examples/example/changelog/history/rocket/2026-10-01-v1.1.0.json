@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "type": "changelog",
+  "kind": "release",
+  "project": {
+    "name": "rocket",
+    "emoji": "🚀",
+    "about": "Launches local services from the command line.",
+    "url": "https://rocket.acme.example/",
+    "kind": "cli"
+  },
+  "repository": "acme/rocket",
+  "repository_id": 700000001,
+  "tag": "v1.1.0",
+  "sha": "5f1aa2d3128238cb8a6fae9f2cde88a11d0b546b",
+  "milestone": null,
+  "published_at": "2026-10-01T09:00:00Z",
+  "slogan": "Faster launches",
+  "description": "Rocket starts services in parallel.",
+  "links": {
+    "release": "https://github.com/acme/rocket/releases/tag/v1.1.0",
+    "notes": "https://rocket.acme.example/changelog/v1.1.0/",
+    "page": null
+  },
+  "thumb": null,
+  "written_by": "example/changelog-action@v1.0.0",
+  "neighbors": []
+}

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "type": "changelog",
+  "kind": "milestone",
+  "project": {
+    "name": "gears",
+    "emoji": "⚙️",
+    "about": "Small parts for Go services.",
+    "url": null,
+    "kind": "library"
+  },
+  "repository": "acme/gears",
+  "repository_id": 700000002,
+  "tag": null,
+  "sha": null,
+  "milestone": "started",
+  "published_at": "2026-09-01T08:00:00Z",
+  "slogan": "Gears starts as a kit of small parts",
+  "description": null,
+  "links": {
+    "release": null,
+    "notes": null,
+    "page": "https://go.example.org/kit/gears/"
+  },
+  "thumb": null,
+  "written_by": "manual",
+  "neighbors": []
+}

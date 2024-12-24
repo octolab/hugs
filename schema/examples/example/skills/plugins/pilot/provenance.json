@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "tool": "pilot",
+  "version": "0.2.0",
+  "source": {
+    "repository": "nova/pilot",
+    "tag": "v0.2.0",
+    "commit": "8cdac7324ff27ee28ef827d94dca5c7c0b984a39",
+    "path": "skills/pilot"
+  },
+  "digest": {
+    "algorithm": "octolab-skill-sha256-v1",
+    "value": "sha256:f7551ccba7493fb3175384a00db8cd9ec8c403bfc941cbca8479d96040fd64e0"
+  },
+  "skills": {
+    "pilot": {
+      "path": "skills/pilot",
+      "digest": "sha256:f7551ccba7493fb3175384a00db8cd9ec8c403bfc941cbca8479d96040fd64e0"
+    },
+    "pilot-review": {
+      "path": "skills/pilot-review",
+      "digest": "sha256:eddfb29367c7f41f6ced1bf15d328a2cd6d11be6810abcc5fe9351942a97a508"
+    }
+  },
+  "publisher": "octomation/skills-action@v1.0.0"
+}

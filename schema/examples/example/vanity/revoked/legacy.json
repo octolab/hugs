@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "name": "legacy",
+  "module": "go.example.org/legacy",
+  "repository_id": 700000009,
+  "reason": "Moved into acme/rocket",
+  "revoked_at": "2026-11-16T08:00:00Z"
+}

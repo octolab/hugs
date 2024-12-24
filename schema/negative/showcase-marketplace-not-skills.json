@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "type": "install",
+  "site": "https://install.example.org",
+  "marketplace": "example"
+}

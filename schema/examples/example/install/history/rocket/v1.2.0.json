@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "type": "install",
+  "profile": "published",
+  "repository_id": 700000001,
+  "tag": "v1.2.0",
+  "sha": "5b7a9aba9e46ca6d6382553aff33fee77268ddfd",
+  "published_at": "2026-11-15T10:30:00Z",
+  "listed_at": "2026-11-15T10:34:00Z",
+  "slogan": "Launch from anywhere",
+  "links": {
+    "release": "https://github.com/acme/rocket/releases/tag/v1.2.0"
+  },
+  "notes": {
+    "url": "https://rocket.acme.example/changelog/v1.2.0/",
+    "slogan": "Launch from anywhere"
+  },
+  "written_by": "example/install-action@v1.0.0",
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64",
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "layout": "749f88e59a06790c91670d67d73f8de3682bc14ab9337c3777f47b43131016cf",
+  "installer": "catalog/rocket/install.sh"
+}

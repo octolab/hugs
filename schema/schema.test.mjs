@@ -1,0 +1,176 @@
+// Run with: node --test 'schema/*.test.mjs'
+//
+// The contract against its examples: every file of the synthetic family in
+// examples/ passes the definition of its place, and every file of negative/
+// fails the definition it is written for, for the reason it is written for.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { cueVet, ensureCue } from '../hub/cue.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const examples = join(here, 'examples');
+const cue = await ensureCue();
+const PACKAGE = readdirSync(here).filter((name) => name.endsWith('.cue')).sort();
+const vet = (definition, files) => cueVet(cue, ['-c', '-d', definition, ...PACKAGE, ...files], { cwd: here });
+
+const walk = (dir) => readdirSync(dir).flatMap((name) => {
+  const path = join(dir, name);
+  return statSync(path).isDirectory() ? walk(path) : [path];
+});
+const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
+const posix = (path) => path.split(sep).join('/');
+
+// The type of each record definition.
+const TYPES = { install: 'Install', brew: 'Brew', vanity: 'Vanity', skills: 'Skills', changelog: 'Changelog' };
+
+// The showcases of the examples: a directory owner/repo with hugs.json.
+const showcases = readdirSync(examples)
+  .filter((owner) => statSync(join(examples, owner)).isDirectory())
+  .flatMap((owner) => readdirSync(join(examples, owner)).map((repo) => `${owner}/${repo}`))
+  .filter((repository) => existsSync(join(examples, repository, 'hugs.json')));
+
+// definitionOf names the definition of a JSON file of the examples by its
+// place, or null for a file of the inventory the contract does not hold.
+function definitionOf(path) {
+  const rel = posix(relative(examples, path));
+  if (rel === 'family.json') return '#Family';
+  if (rel === 'family.lock.json') return '#Lock';
+  const repository = showcases.find((r) => rel.startsWith(`${r}/`));
+  if (!repository) throw new Error(`${rel}: outside every showcase`);
+  const inside = rel.slice(repository.length + 1);
+  const { type } = json(join(examples, repository, 'hugs.json'));
+  const T = TYPES[type];
+  if (inside === 'hugs.json') return '#Showcase';
+  if (/^catalog\/.+\/index\.json$/.test(inside) && type !== 'changelog') return `#${T}Record`;
+  if (/^history\/.+\.json$/.test(inside)) return `#${T}Version`;
+  if (type === 'vanity' && /^modules\/.+\.json$/.test(inside)) return '#VanityEntry';
+  if (type === 'vanity' && /^revoked\/[^/]+\.json$/.test(inside)) return '#VanityRevoked';
+  if (type === 'skills' && /^(plugins\/|\.claude-plugin\/)/.test(inside)) return null;
+  throw new Error(`${rel}: no definition for this place`);
+}
+
+const files = walk(examples).filter((path) => path.endsWith('.json'));
+const byDefinition = {};
+for (const path of files) {
+  const definition = definitionOf(path);
+  if (definition) (byDefinition[definition] ??= []).push(posix(relative(here, path)));
+}
+
+test('the package is the seven files of the contract with their definitions', () => {
+  const declared = Object.fromEntries(PACKAGE.map((name) => [
+    name,
+    [...readFileSync(join(here, name), 'utf8').matchAll(/^(#[A-Za-z]+):/gm)].map((m) => m[1]),
+  ]));
+  const required = {
+    'schema.cue': ['#Type', '#Showcase', '#Family', '#Lock'],
+    'core.cue': ['#Core', '#Project', '#RefCore', '#Neighbor', '#ProjectFamily'],
+    'install.cue': ['#InstallRecord', '#InstallVersion', '#InstallRef'],
+    'brew.cue': ['#BrewRecord', '#BrewVersion', '#BrewRef'],
+    'vanity.cue': ['#VanityRecord', '#VanityVersion', '#VanityRef', '#VanityEntry', '#VanityRevoked'],
+    'skills.cue': ['#SkillsRecord', '#SkillsVersion', '#SkillsRef'],
+    'changelog.cue': ['#ChangelogVersion', '#ChangelogRef'],
+  };
+  assert.deepEqual(PACKAGE, Object.keys(required).sort());
+  for (const [name, definitions] of Object.entries(required)) {
+    for (const definition of definitions) assert.ok(declared[name].includes(definition), `${name} declares ${definition}`);
+  }
+  for (const text of PACKAGE.map((name) => readFileSync(join(here, name), 'utf8'))) {
+    assert.match(text, /^package hugs$/m);
+  }
+});
+
+test('every example passes the definition of its place', () => {
+  for (const [definition, paths] of Object.entries(byDefinition)) {
+    assert.deepEqual(vet(definition, paths), [], `${definition}: ${paths.join(', ')}`);
+  }
+});
+
+test('the examples hold every definition of a file and a link of every type', () => {
+  const definitions = ['#Showcase', '#Family', '#Lock', '#VanityEntry', '#VanityRevoked', '#ChangelogVersion'];
+  for (const T of ['Install', 'Brew', 'Vanity', 'Skills']) definitions.push(`#${T}Record`, `#${T}Version`);
+  for (const definition of definitions) assert.ok(byDefinition[definition]?.length, `an example of ${definition}`);
+  const linked = new Set(files.flatMap((path) => json(path).neighbors ?? []).map((ref) => ref.type));
+  assert.deepEqual([...linked].sort(), Object.keys(TYPES).sort());
+});
+
+test('the examples cover the cases of the contract', () => {
+  const records = (definition) => (byDefinition[definition] ?? []).map((path) => [path, json(join(here, path))]);
+  const versions = (definition, repository) => records(definition).filter(([, r]) => r.repository_id === repository);
+  const rocket = records('#InstallRecord').find(([, r]) => r.repository === 'acme/rocket')[1].repository_id;
+  assert.equal(versions('#InstallVersion', rocket).length, 2, 'two versions of acme/rocket');
+  assert.ok(records('#VanityRecord').some(([, r]) => r.tag === null), 'a card without a version');
+  assert.ok(records('#VanityRecord').some(([, r]) => r.project.name.includes('/')), 'a nested key');
+  const cards = new Set(records('#VanityRecord').map(([, r]) => r.module));
+  assert.ok(records('#VanityEntry').some(([, e]) => e.visibility !== 'public' && !cards.has(e.module)), 'a private module without a card');
+  assert.ok(records('#ChangelogVersion').some(([, r]) => r.written_by === 'manual' && r.tag === null), 'a manual announcement without a tag');
+  const family = json(join(examples, 'family.json')).showcases;
+  const refs = files.flatMap((path) => json(path).neighbors ?? []);
+  assert.ok(refs.some((ref) => !family.includes(ref.showcase)), 'a link to a showcase outside the family');
+});
+
+test('the lock holds the hugs.json of every member, in the order of the family', () => {
+  const family = json(join(examples, 'family.json'));
+  const lock = json(join(examples, 'family.lock.json'));
+  assert.deepEqual(lock.showcases.map((s) => s.repository), family.showcases);
+  for (const { repository, config } of lock.showcases) assert.deepEqual(config, json(join(examples, repository, 'hugs.json')));
+});
+
+test('the files a record names are there', () => {
+  for (const repository of showcases) {
+    const root = join(examples, repository);
+    for (const path of walk(root).filter((p) => p.endsWith('.json'))) {
+      const rel = posix(relative(root, path));
+      if (!/^(catalog|history)\//.test(rel)) continue;
+      const record = json(path);
+      for (const field of ['icon', 'script', 'thumb']) {
+        if (typeof record[field] === 'string') assert.ok(existsSync(join(dirname(path), record[field])), `${repository}/${rel}: ${field}`);
+      }
+      if (typeof record.installer === 'string') assert.ok(existsSync(join(root, record.installer)), `${repository}/${rel}: installer`);
+    }
+  }
+  const png = readFileSync(join(examples, 'example/homebrew-tap/catalog/rocket/thumb.png'));
+  assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+});
+
+// The files an action writes carry its name and its formats in words its own
+// check requires: the generator line of an installer, the publisher and the
+// digest algorithm of a provenance record. Nothing else may name the family.
+const FORMATS = [/Generated by octomation\/install-action from/g, /"publisher": "octomation\/skills-action@v\d+\.\d+\.\d+"/g, /"algorithm": "octolab-skill-sha256-v1"/g];
+
+test('the examples are made up: no name of the real family', () => {
+  for (const path of walk(examples)) {
+    const text = FORMATS.reduce((t, re) => t.replace(re, ''), readFileSync(path, 'latin1'));
+    assert.doesNotMatch(text, /octolab|octomation/i, posix(relative(examples, path)));
+  }
+});
+
+// Each negative example has one error, the one named here.
+const NEGATIVE = [
+  ['record-with-link', '#InstallRecord', /^link: field not allowed/m],
+  ['record-with-publisher', '#BrewRecord', /^publisher: field not allowed/m],
+  ['record-with-extra-field', '#InstallRecord', /^stars: field not allowed/m],
+  ['neighbor-without-showcase', '#VanityRecord', /^neighbors\.0\.showcase: field is required but not present/m],
+  ['neighbor-of-unknown-type', '#SkillsRecord', /^neighbors\.1\.type: conflicting values "vanity" and "npm"/m],
+  ['neighbor-with-extra-field', '#BrewRecord', /^neighbors\.0\.url: field not allowed/m],
+  ['neighbors-twice-one-showcase', '#ChangelogVersion', /^_neighbors: .*equal value \("install example\/install"\)/m],
+  ['showcase-marketplace-not-skills', '#Showcase', /^marketplace: field not allowed/m],
+  ['showcase-skills-without-marketplace', '#Showcase', /^marketplace: field is required but not present/m],
+  ['showcase-site-with-path', '#Showcase', /^site: invalid value "https:\/\/go\.example\.org\/modules"/m],
+  ['showcase-of-unknown-type', '#Showcase', /^type: conflicting values "vanity" and "npm"/m],
+];
+
+test('every negative example is listed', () => {
+  const listed = NEGATIVE.map(([name]) => `${name}.json`).sort();
+  assert.deepEqual(readdirSync(join(here, 'negative')).filter((name) => name.endsWith('.json')).sort(), listed);
+});
+
+for (const [name, definition, reason] of NEGATIVE) {
+  test(`${definition} refuses ${name.replaceAll('-', ' ')}`, () => {
+    const report = vet(definition, [`negative/${name}.json`]).join('\n');
+    assert.notEqual(report, '', 'cue vet fails');
+    assert.match(report, reason);
+  });
+}

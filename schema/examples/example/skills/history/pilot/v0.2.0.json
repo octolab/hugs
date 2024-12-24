@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 700000003,
+  "tag": "v0.2.0",
+  "sha": "8cdac7324ff27ee28ef827d94dca5c7c0b984a39",
+  "published_at": "2026-11-20T14:00:00Z",
+  "listed_at": "2026-11-20T14:03:00Z",
+  "slogan": "A second pair of eyes",
+  "links": {
+    "release": "https://github.com/nova/pilot/releases/tag/v0.2.0"
+  },
+  "notes": null,
+  "written_by": "example/skills-action@v1.0.0",
+  "ref": "pilot--v0.2.0",
+  "skills": [
+    "pilot",
+    "pilot-review"
+  ],
+  "tool_version_range": ">=0.2.0 <0.3.0"
+}

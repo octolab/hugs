@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "tool": "rocket",
+  "version": "1.2.0",
+  "source": {
+    "repository": "acme/rocket",
+    "tag": "v1.2.0",
+    "commit": "5b7a9aba9e46ca6d6382553aff33fee77268ddfd",
+    "path": "skills/rocket"
+  },
+  "digest": {
+    "algorithm": "octolab-skill-sha256-v1",
+    "value": "sha256:0752d6848d948476e993d94c3571bbe075fece0bd48a02dbceb75f20cd22b3dc"
+  },
+  "publisher": "octomation/skills-action@v1.0.0"
+}

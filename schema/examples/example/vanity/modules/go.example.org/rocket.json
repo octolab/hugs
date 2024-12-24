@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "name": "rocket",
+  "module": "go.example.org/rocket",
+  "repository": "https://github.com/acme/rocket",
+  "branch": "main",
+  "visibility": "public",
+  "scope": "all",
+  "packages": [
+    "",
+    "/cmd/rocket",
+    "/launch"
+  ],
+  "topics": [
+    "go"
+  ],
+  "version": "v1.2.0",
+  "commit": "5b7a9aba9e46ca6d6382553aff33fee77268ddfd"
+}

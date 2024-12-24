@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "derived",
+  "repository_id": 700000003,
+  "tag": "v0.1.0",
+  "sha": "54ff72a08e5f5164a20b33f5f86d58795b59f53d",
+  "published_at": "2026-10-20T12:00:00Z",
+  "listed_at": null,
+  "slogan": "First flight",
+  "links": {
+    "release": "https://github.com/nova/pilot/releases/tag/v0.1.0"
+  },
+  "notes": null,
+  "written_by": "example/skills-action@v1.0.0",
+  "ref": null,
+  "skills": [
+    "pilot"
+  ],
+  "tool_version_range": null
+}

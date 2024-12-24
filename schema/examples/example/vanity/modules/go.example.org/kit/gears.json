@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "name": "kit/gears",
+  "module": "go.example.org/kit/gears",
+  "repository": "https://github.com/acme/gears",
+  "branch": "main",
+  "visibility": "public",
+  "scope": "all",
+  "packages": [
+    "",
+    "/cog"
+  ],
+  "topics": [
+    "go"
+  ],
+  "version": null,
+  "commit": "2ceed92bea71a9d6a6341876725e3d71ffe82af9"
+}

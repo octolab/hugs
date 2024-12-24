@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 700000001,
+  "tag": "v1.1.0",
+  "sha": "5f1aa2d3128238cb8a6fae9f2cde88a11d0b546b",
+  "published_at": "2026-10-01T09:00:00Z",
+  "listed_at": "2026-10-01T09:05:00Z",
+  "slogan": "Faster launches",
+  "links": {
+    "release": "https://github.com/acme/rocket/releases/tag/v1.1.0"
+  },
+  "notes": {
+    "url": "https://rocket.acme.example/changelog/v1.1.0/",
+    "slogan": "Faster launches"
+  },
+  "written_by": "example/skills-action@v1.0.0",
+  "ref": "rocket--v1.1.0",
+  "skills": [
+    "rocket"
+  ],
+  "tool_version_range": ">=1.1.0 <1.2.0"
+}

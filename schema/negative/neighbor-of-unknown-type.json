@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "profile": "published",
+  "repository_id": 700000003,
+  "repository": "nova/pilot",
+  "tag": "v0.2.0",
+  "sha": "8cdac7324ff27ee28ef827d94dca5c7c0b984a39",
+  "published_at": "2026-11-20T14:00:00Z",
+  "slogan": "A second pair of eyes",
+  "links": {
+    "release": "https://github.com/nova/pilot/releases/tag/v0.2.0"
+  },
+  "written_by": "example/skills-action@v1.0.0",
+  "project": {
+    "name": "pilot",
+    "title": "Pilot",
+    "about": "Skills that fly a release through review.",
+    "description": null,
+    "emoji": "🧭",
+    "url": "https://pilot.nova.example/",
+    "kind": "research",
+    "theme": "agents",
+    "family": null,
+    "status": "active",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "neighbors": [
+    {
+      "type": "changelog",
+      "showcase": "example/changelog",
+      "name": "pilot",
+      "tag": "v0.2.0",
+      "notes": null,
+      "slogan": "A second pair of eyes"
+    },
+    {
+      "type": "npm",
+      "showcase": "example/npm",
+      "name": "pilot",
+      "tag": "v0.2.0"
+    }
+  ],
+  "thumb": "thumb.png",
+  "skills": [
+    {
+      "name": "pilot",
+      "summary": "Walks a release from tag to announcement.",
+      "platforms": null
+    },
+    {
+      "name": "pilot-review",
+      "summary": "Reviews a change before it ships.",
+      "platforms": null
+    }
+  ],
+  "tool_version_range": ">=0.2.0 <0.3.0",
+  "platforms": null,
+  "surface": {
+    "embedded": false,
+    "binary": null,
+    "mcp": false
+  },
+  "guide": null,
+  "digest": "sha256:d1d41db2b92f45074381927914afb6324053d58c97d4682341f6f61f18b1835f"
+}

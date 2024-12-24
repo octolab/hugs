@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "type": "brew",
+  "profile": "published",
+  "repository_id": 700000001,
+  "repository": "acme/rocket",
+  "tag": "v1.2.0",
+  "sha": "5b7a9aba9e46ca6d6382553aff33fee77268ddfd",
+  "published_at": "2026-11-15T10:30:00Z",
+  "slogan": "Launch from anywhere",
+  "links": {
+    "release": "https://github.com/acme/rocket/releases/tag/v1.2.0"
+  },
+  "written_by": "example/brew-action@v1.0.0",
+  "project": {
+    "name": "rocket",
+    "title": "Rocket",
+    "about": "Launches local services from the command line.",
+    "description": "Rocket starts, watches and stops the services of a project on a laptop, with one command for each.",
+    "emoji": "🚀",
+    "url": "https://rocket.acme.example/",
+    "kind": "cli",
+    "theme": "dev-workflow",
+    "family": "acme",
+    "status": "active",
+    "archived": false,
+    "fork": false,
+    "upstream": null,
+    "license": "MIT"
+  },
+  "neighbors": [
+    {
+      "type": "install",
+      "showcase": "example/install",
+      "name": "rocket",
+      "tag": "v1.2.0",
+      "since": "v1.0.0",
+      "platforms": [
+        "darwin/amd64",
+        "darwin/arm64",
+        "linux/amd64",
+        "linux/arm64"
+      ]
+    },
+    {
+      "type": "brew",
+      "showcase": "example/homebrew-tap",
+      "name": "rocket",
+      "tag": "v1.2.0",
+      "package": "formula",
+      "service": true
+    },
+    {
+      "type": "vanity",
+      "showcase": "example/vanity",
+      "name": "rocket",
+      "tag": "v1.2.0",
+      "module": "go.example.org/rocket",
+      "main_packages": [
+        "go.example.org/rocket/cmd/rocket"
+      ]
+    },
+    {
+      "type": "skills",
+      "showcase": "example/skills",
+      "name": "rocket",
+      "tag": "v1.2.0",
+      "skills": [
+        "rocket"
+      ]
+    },
+    {
+      "type": "changelog",
+      "showcase": "example/changelog",
+      "name": "rocket",
+      "tag": "v1.2.0",
+      "notes": "https://rocket.acme.example/changelog/v1.2.0/",
+      "slogan": "Launch from anywhere"
+    }
+  ],
+  "package": "formula",
+  "service": {
+    "url": "http://rocket.localhost:18080/",
+    "open": null
+  },
+  "platforms": [
+    "darwin/amd64",
+    "darwin/arm64",
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "binaries": [
+    "rocket"
+  ],
+  "apps": [],
+  "version_command": "rocket version",
+  "macos": null,
+  "icon": null,
+  "thumb": null
+}

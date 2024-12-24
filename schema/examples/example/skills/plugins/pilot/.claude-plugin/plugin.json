@@ -1,0 +1,13 @@
+{
+  "name": "pilot",
+  "version": "0.2.0",
+  "description": "Walks a release from tag to announcement.",
+  "author": {
+    "name": "nova",
+    "url": "https://github.com/nova"
+  },
+  "homepage": "https://pilot.nova.example/",
+  "repository": "https://github.com/nova/pilot",
+  "license": "MIT",
+  "keywords": []
+}

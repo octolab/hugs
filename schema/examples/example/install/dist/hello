@@ -1,0 +1,3 @@
+#!/bin/sh
+# A script the showcase keeps by hand, served as it is.
+echo hello

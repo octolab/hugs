@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "type": "brew",
+  "profile": "published",
+  "repository_id": 700000001,
+  "tag": "v1.2.0",
+  "sha": "5b7a9aba9e46ca6d6382553aff33fee77268ddfd",
+  "published_at": "2026-11-15T10:30:00Z",
+  "listed_at": "2026-11-15T10:34:00Z",
+  "slogan": "Launch from anywhere",
+  "links": {
+    "release": "https://github.com/acme/rocket/releases/tag/v1.2.0"
+  },
+  "notes": {
+    "url": "https://rocket.acme.example/changelog/v1.2.0/",
+    "slogan": "Launch from anywhere"
+  },
+  "written_by": "example/brew-action@v1.0.0",
+  "package": "formula"
+}

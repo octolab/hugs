@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "showcases": [
+    {
+      "repository": "example/install",
+      "config": {
+        "schema": 1,
+        "type": "install",
+        "site": "https://install.example.org"
+      }
+    },
+    {
+      "repository": "example/homebrew-tap",
+      "config": {
+        "schema": 1,
+        "type": "brew",
+        "site": "https://brew.example.org"
+      }
+    },
+    {
+      "repository": "example/vanity",
+      "config": {
+        "schema": 1,
+        "type": "vanity",
+        "site": "https://go.example.org"
+      }
+    },
+    {
+      "repository": "example/skills",
+      "config": {
+        "schema": 1,
+        "type": "skills",
+        "site": "https://skills.example.org",
+        "marketplace": "example"
+      }
+    },
+    {
+      "repository": "example/changelog",
+      "config": {
+        "schema": 1,
+        "type": "changelog",
+        "site": "https://changelog.example.org"
+      }
+    }
+  ]
+}

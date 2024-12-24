@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "name": "vault",
+  "module": "go.example.org/vault",
+  "repository": "https://github.com/acme/vault",
+  "branch": "main",
+  "visibility": "private",
+  "scope": "all",
+  "packages": [
+    ""
+  ],
+  "topics": [
+    "go"
+  ],
+  "version": "v0.3.0",
+  "commit": "feed920f4b1dd394a215b395a1409c359e5e17bc"
+}

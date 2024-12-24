@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "type": "install",
+  "profile": "published",
+  "repository_id": 700000001,
+  "tag": "v1.1.0",
+  "sha": "5f1aa2d3128238cb8a6fae9f2cde88a11d0b546b",
+  "published_at": "2026-10-01T09:00:00Z",
+  "listed_at": "2026-10-01T09:05:00Z",
+  "slogan": "Faster launches",
+  "links": {
+    "release": "https://github.com/acme/rocket/releases/tag/v1.1.0"
+  },
+  "notes": {
+    "url": "https://rocket.acme.example/changelog/v1.1.0/",
+    "slogan": "Faster launches"
+  },
+  "written_by": "example/install-action@v1.0.0",
+  "platforms": [
+    "darwin/arm64",
+    "linux/amd64"
+  ],
+  "layout": "1da2cfb84e75acc5700bcdf4d41cafe8fb2d90da0936b12eba85e2ad01ea5e83",
+  "installer": "history/rocket/install.1da2cfb84e75acc5700bcdf4d41cafe8fb2d90da0936b12eba85e2ad01ea5e83.sh"
+}

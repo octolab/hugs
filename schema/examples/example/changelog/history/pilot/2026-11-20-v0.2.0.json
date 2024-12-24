@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "type": "changelog",
+  "kind": "release",
+  "project": {
+    "name": "pilot",
+    "emoji": "🧭",
+    "about": "Skills that fly a release through review.",
+    "url": "https://pilot.nova.example/",
+    "kind": "research"
+  },
+  "repository": "nova/pilot",
+  "repository_id": 700000003,
+  "tag": "v0.2.0",
+  "sha": "8cdac7324ff27ee28ef827d94dca5c7c0b984a39",
+  "milestone": null,
+  "published_at": "2026-11-20T14:00:00Z",
+  "slogan": "A second pair of eyes",
+  "description": "Pilot gains a review skill.",
+  "links": {
+    "release": "https://github.com/nova/pilot/releases/tag/v0.2.0",
+    "notes": null,
+    "page": null
+  },
+  "thumb": null,
+  "written_by": "example/changelog-action@v1.0.0",
+  "neighbors": [
+    {
+      "type": "skills",
+      "showcase": "example/skills",
+      "name": "pilot",
+      "tag": "v0.2.0",
+      "skills": [
+        "pilot",
+        "pilot-review"
+      ]
+    }
+  ]
+}

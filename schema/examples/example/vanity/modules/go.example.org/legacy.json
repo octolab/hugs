@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "name": "legacy",
+  "module": "go.example.org/legacy",
+  "repository": "https://github.com/acme/legacy",
+  "branch": "main",
+  "visibility": "public",
+  "scope": "all",
+  "packages": [
+    ""
+  ],
+  "topics": [
+    "go"
+  ],
+  "version": "v0.9.0",
+  "commit": "88879475dd639ff6a91c2a5803d7a16b0739d750"
+}

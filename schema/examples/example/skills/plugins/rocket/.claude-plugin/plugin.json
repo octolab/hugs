@@ -1,0 +1,13 @@
+{
+  "name": "rocket",
+  "version": "1.2.0",
+  "description": "Starts and stops the services of a project with Rocket.",
+  "author": {
+    "name": "acme",
+    "url": "https://github.com/acme"
+  },
+  "homepage": "https://rocket.acme.example/",
+  "repository": "https://github.com/acme/rocket",
+  "license": "MIT",
+  "keywords": []
+}

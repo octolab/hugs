@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "name": "pkg",
+  "module": "go.example.org",
+  "repository": "https://github.com/acme/pkg",
+  "branch": "main",
+  "visibility": "public",
+  "scope": "all",
+  "packages": [
+    "",
+    "/util"
+  ],
+  "topics": [
+    "go"
+  ],
+  "version": null,
+  "commit": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4"
+}

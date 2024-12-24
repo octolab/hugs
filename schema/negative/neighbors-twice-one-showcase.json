@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "type": "changelog",
+  "kind": "release",
+  "project": {
+    "name": "rocket",
+    "emoji": "🚀",
+    "about": "Launches local services from the command line.",
+    "url": "https://rocket.acme.example/",
+    "kind": "cli"
+  },
+  "repository": "acme/rocket",
+  "repository_id": 700000001,
+  "tag": "v1.2.0",
+  "sha": "5b7a9aba9e46ca6d6382553aff33fee77268ddfd",
+  "milestone": null,
+  "published_at": "2026-11-15T10:30:00Z",
+  "slogan": "Launch from anywhere",
+  "description": "Rocket installs from every showcase of the family, and its service starts with brew services.",
+  "links": {
+    "release": "https://github.com/acme/rocket/releases/tag/v1.2.0",
+    "notes": "https://rocket.acme.example/changelog/v1.2.0/",
+    "page": null
+  },
+  "thumb": "2026-11-15-v1.2.0.png",
+  "written_by": "example/changelog-action@v1.0.0",
+  "neighbors": [
+    {
+      "type": "install",
+      "showcase": "example/install",
+      "name": "rocket",
+      "tag": "v1.2.0",
+      "since": "v1.0.0",
+      "platforms": [
+        "darwin/amd64",
+        "darwin/arm64",
+        "linux/amd64",
+        "linux/arm64"
+      ]
+    },
+    {
+      "type": "brew",
+      "showcase": "example/homebrew-tap",
+      "name": "rocket",
+      "tag": "v1.2.0",
+      "package": "formula",
+      "service": true
+    },
+    {
+      "type": "brew",
+      "showcase": "acme/homebrew-tap",
+      "name": "rocket",
+      "tag": "v1.2.0",
+      "package": "formula",
+      "service": true
+    },
+    {
+      "type": "vanity",
+      "showcase": "example/vanity",
+      "name": "rocket",
+      "tag": "v1.2.0",
+      "module": "go.example.org/rocket",
+      "main_packages": [
+        "go.example.org/rocket/cmd/rocket"
+      ]
+    },
+    {
+      "type": "skills",
+      "showcase": "example/skills",
+      "name": "rocket",
+      "tag": "v1.2.0",
+      "skills": [
+        "rocket"
+      ]
+    },
+    {
+      "type": "install",
+      "showcase": "example/install",
+      "name": "rocket",
+      "tag": "v1.1.0",
+      "since": "v1.0.0",
+      "platforms": [
+        "darwin/amd64",
+        "darwin/arm64",
+        "linux/amd64",
+        "linux/arm64"
+      ]
+    }
+  ]
+}

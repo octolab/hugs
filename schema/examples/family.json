@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "name": "Example",
+  "site": "https://hugs.example.org",
+  "showcases": [
+    "example/install",
+    "example/homebrew-tap",
+    "example/vanity",
+    "example/skills",
+    "example/changelog"
+  ]
+}
