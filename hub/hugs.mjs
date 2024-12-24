@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+// Hugs on the command line: check a showcase, build its site, take the lock of a family, build the site of a family.
+//
+//   node hub/hugs.mjs check --root <dir> --repository <owner/repo>
+//   node hub/hugs.mjs build --root <dir> --repository <owner/repo> --out <dir> [--family <lock>] [--manifest <file>]
+//   node hub/hugs.mjs lock [--family <family.json>] [--from <owner/repo>=<dir> ...]
+//   node hub/hugs.mjs site --out <dir> --from <owner/repo>=<dir> ... [--family <lock>] [--manifest <file>]
+//
+// check stops at the first error and names the file and the reason; past the six steps of the contract it also makes
+// the site in memory, so a showcase it passes is one build can build. build checks first. Without --family a showcase
+// is built with the lock of Hugs itself; a showcase that is not in the lock is built without its neighbours. lock
+// reads the hugs.json of every showcase of family.json from the folder --from names, or from GitHub. site builds the
+// landing and the front doors of a family from the folders of all its showcases.
+
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { CheckError, REPOSITORY } from './showcase.mjs';
+import { buildShowcase, buildFamily } from './build.mjs';
+import { FAMILY, LOCK, lock } from './family.mjs';
+import { known } from './shell.mjs';
+
+const USAGE = {
+  check: [{ '--root': 1, '--repository': 1 }, '--root <dir>, --repository <owner/repo>'],
+  build: [{ '--root': 1, '--repository': 1, '--out': 1, '--family': 1, '--manifest': 1 }, '--root <dir>, --repository <owner/repo>, --out <dir>, --family <lock>, --manifest <file>'],
+  lock: [{ '--family': 1, '--from': 1 }, '--family <family.json>, --from <owner/repo>=<dir>'],
+  site: [{ '--out': 1, '--from': 1, '--family': 1, '--manifest': 1 }, '--out <dir>, --from <owner/repo>=<dir>, --family <lock>, --manifest <file>'],
+};
+
+// The values of a flag, in order; a flag given once more than it may be is an error.
+const values = (args, name) => args.flatMap((arg, index) => (arg === name && index % 2 === 0 ? [args[index + 1]] : []));
+const one = (args, name) => {
+  const all = values(args, name);
+  if (all.length > 1) throw new CheckError(`${name} is given ${all.length} times`);
+  return all[0];
+};
+const need = (args, name) => { const value = one(args, name); if (!value) throw new CheckError(`${name} is required`); return value; };
+const repositoryOf = (args) => {
+  const repository = need(args, '--repository');
+  if (!REPOSITORY.test(repository)) throw new CheckError(`--repository ${repository}: not owner/repo`);
+  return repository;
+};
+const fromOf = (args) => Object.fromEntries(values(args, '--from').map((pair) => {
+  const at = pair.indexOf('=');
+  const [repository, folder] = at < 0 ? [pair, ''] : [pair.slice(0, at), pair.slice(at + 1)];
+  if (!REPOSITORY.test(repository) || !folder) throw new CheckError(`--from ${pair}: not <owner/repo>=<dir>`);
+  return [repository, resolve(folder)];
+}));
+
+// A warning does not stop a command: it names what the site leaves out, on stderr.
+export async function main(argv, { log = console.log, warn = (line) => console.error(`hugs: warning: ${line}`) } = {}) {
+  const [command, ...args] = argv;
+  if (!Object.hasOwn(USAGE, command)) throw new CheckError(`the command ${command ?? '(none)'} is not one of ${Object.keys(USAGE).join(', ')}`);
+  const [takes, usage] = USAGE[command];
+  try { known(args, takes, usage); } catch (error) { throw new CheckError(error.message); }
+  if (command === 'check') {
+    // the six steps of the contract, then the site made in memory: what the build would refuse, check refuses too
+    const { show } = await buildShowcase({ root: resolve(need(args, '--root')), repository: repositoryOf(args), dry: true });
+    for (const line of show.warnings) warn(line);
+    const counts = show.config.type === 'changelog' ? `${show.announcements.length} announcements` : `${show.cards.length} cards, ${show.cards.flatMap((card) => card.versions).length} versions`;
+    log(`${show.repository}: a showcase of ${show.config.type} at ${show.config.site}, ${counts}: ok`);
+    return show;
+  }
+  if (command === 'build') {
+    const out = resolve(need(args, '--out'));
+    const manifest = one(args, '--manifest');
+    const built = await buildShowcase({ root: resolve(need(args, '--root')), repository: repositoryOf(args), out, family: resolve(one(args, '--family') || LOCK), manifest: manifest && resolve(manifest) });
+    for (const line of built.show.warnings) warn(line);
+    log(`built ${built.written.length} files into ${out}`);
+    return built;
+  }
+  if (command === 'lock') {
+    const taken = await lock({ family: resolve(one(args, '--family') || FAMILY), from: fromOf(args) });
+    for (const line of taken.warnings) warn(line);
+    log(`locked ${taken.showcases.length} showcases into ${taken.out}`);
+    return taken;
+  }
+  const out = resolve(need(args, '--out'));
+  const manifest = one(args, '--manifest');
+  const built = await buildFamily({ out, from: fromOf(args), family: resolve(one(args, '--family') || LOCK), manifest: manifest && resolve(manifest) });
+  for (const line of built.warnings) warn(line);
+  log(`built ${built.written.length} files into ${out}`);
+  return built;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  try {
+    await main(process.argv.slice(2));
+  } catch (error) {
+    // an error of a showcase or of a command line is said in one line; anything else is a fault of Hugs
+    if (!(error instanceof CheckError) && !(error instanceof Error && /^[^\n]+: /.test(error.message))) throw error;
+    console.error(`hugs: ${error.message}`);
+    process.exit(1);
+  }
+}

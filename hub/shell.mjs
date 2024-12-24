@@ -1,5 +1,7 @@
 // The shell of the line: the head, the bar and the foot every site shares.
 
+import { readFileSync } from 'node:fs';
+
 export const esc = (value) => String(value ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 // A command stops at an argument it does not know: a misspelt flag would otherwise build or take something else.
 export function known(args, takes, usage) {
@@ -17,32 +19,26 @@ export const relief = (name, root = '', { cls = '', hue, lazy = true } = {}) => 
 // it wraps between words, and a long address may also break after a slash or before @, never inside a name.
 export const words = (command) => String(command ?? '').split(' ').map((word) => `<span>${esc(word).replace(/([^:/])\/(?=[^/])/g, '$1/<wbr>').replace(/(.)@/g, '$1<wbr>@')}</span>`).join(' ');
 
-// Where the site of Hugs lives.
-export const SITE = 'https://hugs.octolab.net/';
-// The places of the line that its commands and records name: the domain of each catalog, the tap of Homebrew, the hub
-// of skills and its marketplace. A command of a card names these and nothing else; the forms in guard.mjs are built
-// from them, and so is the domain of every catalog below.
-export const LINE = {
-  domains: { install: 'install.octolab.org', brew: 'brew.octolab.org', go: 'go.octolab.org', skills: 'skills.octolab.org', changelog: 'changelog.octolab.org' },
-  tap: 'octolab/tap', skills: 'octolab/skills', marketplace: 'octolab',
+// What a showcase of each type looks like: its tone, its words and its door. The look belongs to the type; where a
+// showcase lives and which repository holds it come from its own hugs.json and from the lock of its family.
+// `go` is the look of the type vanity: its pictures and its tone were drawn as the catalog of Go.
+export const VIEWS = {
+  install: { hue: 155, act: 'Install the tool', label: 'Install', noun: 'scripts', door: 'Script', what: 'Install scripts: one line, checked against the release.' },
+  brew: { hue: 75, act: 'Manage the package', label: 'Brew', noun: 'packages', door: 'Homebrew', what: 'The Homebrew tap: formulae, casks and local services.' },
+  go: { hue: 222, act: 'Import the module', label: 'Go', noun: 'modules', door: 'Go module', what: 'Go modules under one import path.' },
+  skills: { hue: 300, act: 'Teach your agent', label: 'Skills', noun: 'skills', door: 'Agent skills', what: 'Agent skills that teach a coding agent the tools.' },
+  changelog: { hue: 25, act: 'Follow releases', label: 'Changelog', noun: 'announcements', door: 'Changelog', what: 'Release announcements: what shipped, and when.' },
 };
-// A record names a neighbouring catalog by the key its actions give it: the catalog of Go is `vanity` there.
-export const NEIGHBORS = { install: 'install', brew: 'brew', vanity: 'go', skills: 'skills', changelog: 'changelog' };
-
-export const HUBS = {
-  install: { hue: 155, act: 'Install the tool', label: 'Install', domain: LINE.domains.install, noun: 'scripts', door: 'Script', repository: 'octolab/install', what: 'Install scripts: one line, checked against the release.' },
-  brew: { hue: 75, act: 'Manage the package', label: 'Brew', domain: LINE.domains.brew, noun: 'packages', door: 'Homebrew', repository: 'octolab/homebrew-tap', what: 'The Homebrew tap: formulae, casks and local services.' },
-  go: { hue: 222, act: 'Import the module', label: 'Go', domain: LINE.domains.go, noun: 'modules', door: 'Go module', repository: 'octolab/vanity', records: 'cards', what: 'Go modules under one import path.' },
-  skills: { hue: 300, act: 'Teach your agent', label: 'Skills', domain: LINE.domains.skills, noun: 'skills', door: 'Agent skills', repository: 'octolab/skills', what: 'Agent skills that teach a coding agent the tools.' },
-  changelog: { hue: 25, act: 'Follow releases', label: 'Changelog', domain: LINE.domains.changelog, noun: 'announcements', door: 'Changelog', repository: 'octolab/changelog', records: 'changelog', action: 'octomation/changelog-action', what: 'Release announcements: what shipped, and when.' },
-};
+// The look of each type of the contract.
+export const VIEW_OF = { install: 'install', brew: 'brew', vanity: 'go', skills: 'skills', changelog: 'changelog' };
 // A part that is not whole yet says so with one word: live is in the build and checked by it, building has a part in it.
 const STATUS_MARK = { live: '●', building: '◐' };
 export const statusChip = (status) => `<span class="chip status-${status}">${STATUS_MARK[status]} ${status}</span>`;
-// The channels a product is installed through, in the order the line names them.
-export const HUB_ORDER = ['install', 'brew', 'go', 'skills'];
-// The line as a reader walks it: the four channels, then the changelog, which runs across them in time.
-export const LINE_ORDER = [...HUB_ORDER, 'changelog'];
+// The types as a reader walks them: the four channels a product is installed through, then the changelog, which runs
+// across them in time.
+export const TYPE_ORDER = ['install', 'brew', 'vanity', 'skills', 'changelog'];
+// A host as a reader sees it: the site without https://.
+export const hostOf = (site) => String(site).replace(/^https:\/\//, '');
 // A line of a terminal: it may break after a slash of an address, never inside a name.
 export const breaks = (line) => esc(line).split(/(\s+)/).map((piece) => { const cut = piece.replace(/([^:/\s])\/(?=[^/\s])/g, '$1/<wbr>'); return /\S-\S/.test(piece) ? `<span class="nb">${cut}</span>` : cut; }).join('');
 
@@ -58,7 +54,7 @@ const srgb = (L, C, h) => {
 const n2 = (value) => String(Math.round(value * 100) / 100);
 // an arm comes from behind the stack, goes round its side and ends in a mitten on the front
 const ARMS = [['M10 16.5C2.5 19 1.5 31.5 8.5 35.8c3 1.8 6.5 1.2 8.7-.8', 'M15.8 35.4l2.7-1.9'], ['M38 16.5c7.5 2.5 8.5 15 1.5 19.3-3 1.8-6.5 1.2-8.7-.8', 'M32.2 35.4l-2.7-1.9']];
-export const mark = ({ arms = 'currentColor', attrs = 'aria-hidden="true"', tones = LINE_ORDER.map((hub) => srgb(0.76, 0.15, HUBS[hub].hue)) } = {}) => {
+export const mark = ({ arms = 'currentColor', attrs = 'aria-hidden="true"', tones = TYPE_ORDER.map((type) => srgb(0.76, 0.15, VIEWS[VIEW_OF[type]].hue)) } = {}) => {
   const [top, ...rest] = tones;
   const bands = rest.map((tone, index) => `<path stroke="${tone}" d="M12.5 ${n2(17.2 + index * 5.4)}l11.5 5 11.5-5"/>`).join('');
   return `<svg viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" ${attrs}><path fill="${top}" stroke="${top}" stroke-width="3.4" d="M24 5.5l11.5 5-11.5 5-11.5-5z"/><g stroke-width="4.2">${bands}</g><g stroke="${arms}">${ARMS.map(([arm, hand]) => `<path stroke-width="4.2" d="${arm}"/><path stroke-width="6.8" d="${hand}"/>`).join('')}</g></svg>`;
@@ -80,14 +76,21 @@ const ICONS = {
   search: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.25" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
 };
 
-// root: the path from this page to the root of the build ('' or '../'…); where: 'hugs' or a hub.
-// hubHref(hub) tells where a site of the line lives: its own domain when deployed, a folder in a preview.
-export function page({ hub, root, lang = 'en', headFirst = '', title, description, canonical, body, twins = [], palette = [], hubHref, home, jsonld, alternates = [], headExtra = '', scripts = [], footLinks }) {
+// root: the path from this page to the files of the kit ('' or '../'…); hub: 'hugs' or the look of a showcase.
+// line: the showcases of the family as the bar and the foot name them, each { view, href, host, what, current };
+// self: where the showcase of this page starts; home: the site of the family, or the showcase itself outside one.
+// The picture a page gives the cards of social networks: its address on the site and its size, read from the PNG.
+export function pictureOf(file, url) {
+  const head = readFileSync(file).subarray(0, 24);
+  return { url, width: head.readUInt32BE(16), height: head.readUInt32BE(20) };
+}
+
+export function page({ hub, root, lang = 'en', headFirst = '', image = null, title, description, canonical, body, twins = [], palette = [], line = [], self = './', home, jsonld, alternates = [], headExtra = '', scripts = [], footLinks }) {
   const dot = hub === 'hugs' ? '' : ` style="--mark-dot: var(--accent)"`;
   const crumb = hub === 'hugs'
     ? `<a class="mark" href="${attr(home)}" aria-label="Hugs, home">${MARK}<span>Hugs</span></a>`
-    : `<span class="mark"${dot}><a class="mark" href="${attr(home)}" aria-label="Hugs, the line">${MARK}<span class="word">Hugs</span></a><span class="slash">/</span><a class="hub" href="${attr(hubHref(hub))}">${esc(HUBS[hub].label.toLowerCase())}</a></span>`;
-  const line = LINE_ORDER.map((key) => `<a href="${attr(hubHref(key))}" style="--dot:${HUBS[key].hue}"${key === hub ? ' aria-current="page"' : ''} title="${attr(HUBS[key].what)}">${glyph(key)}<span>${esc(key)}</span></a>`).join('');
+    : `<span class="mark"${dot}><a class="mark" href="${attr(home)}" aria-label="Hugs, the family">${MARK}<span class="word">Hugs</span></a><span class="slash">/</span><a class="hub" href="${attr(self)}">${esc(VIEWS[hub].label.toLowerCase())}</a></span>`;
+  const bar = line.map((entry) => `<a href="${attr(entry.href)}" style="--dot:${VIEWS[entry.view].hue}"${entry.current ? ' aria-current="page"' : ''} title="${attr(entry.what)}">${glyph(entry.view)}<span>${esc(entry.view)}</span></a>`).join('');
   const twinTabs = twins.map((twin, index) => `<button type="button" data-tab="${attr(twin.href)}" aria-selected="${index === 0}">${esc(twin.label)}</button>`).join('');
   const alt = alternates.map((item) => `<link rel="alternate" type="${attr(item.type)}" href="${attr(item.href)}" title="${attr(item.title)}">`).join('\n');
   const readers = twins.map((twin) => `<a href="${attr(twin.href)}">${esc(twin.label)}</a>`).join('');
@@ -103,8 +106,8 @@ ${canonical ? `<link rel="canonical" href="${attr(canonical)}">` : ''}
 <meta property="og:title" content="${attr(title)}">
 <meta property="og:description" content="${attr(description)}">
 <meta property="og:type" content="website">
-${alt}
-<link rel="icon" type="image/png" href="${root}kit/art/${HUBS[hub] ? hub : 'hugs'}.icon.png">
+${image ? `<meta property="og:image" content="${attr(image.url)}">\n<meta property="og:image:width" content="${image.width}">\n<meta property="og:image:height" content="${image.height}">\n<meta name="twitter:card" content="summary_large_image">\n` : ''}${alt}
+<link rel="icon" type="image/png" href="${root}kit/art/${VIEWS[hub] ? hub : 'hugs'}.icon.png">
 <script>(()=>{const d=document.documentElement;d.classList.add('js');setTimeout(()=>{if(!window.hugs)d.classList.remove('js')},4000);try{const t=localStorage.getItem('hugs:theme');if(t)d.dataset.theme=t}catch{}})()</script>
 <link rel="stylesheet" href="${root}kit/kit.css">
 <link rel="stylesheet" href="${root}kit/motion.css">
@@ -116,7 +119,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <header class="bar">
   <div class="wrap bar-in">
     ${crumb}
-    <nav class="hubs" aria-label="The catalogs of the line">${line}</nav>
+    <nav class="hubs" aria-label="The showcases of the family">${bar}</nav>
     <div class="bar-tools">
       <div class="seg" role="group" aria-label="Who reads this page">
         <button type="button" data-view-set="people" aria-pressed="true">People</button>
@@ -152,7 +155,7 @@ ${body}
       <a class="mark" href="${attr(home)}">${MARK}<span>Hugs</span></a>
       <p style="margin-top:12px;max-width:34ch">Every release, packed for the channels people install from. Static files, no tracking and no third-party requests.</p>
     </div>
-    <div><h4>The line</h4><ul>${LINE_ORDER.map((key) => `<li><a href="${attr(hubHref(key))}">${esc(HUBS[key].domain)}</a></li>`).join('')}</ul></div>
+    ${line.length ? `<div><h4>The family</h4><ul>${line.map((entry) => `<li><a href="${attr(entry.href)}">${esc(entry.host)}</a></li>`).join('')}</ul></div>` : ''}
     ${footLinks || ''}
     <p class="readers"><span>This page for agents:</span>${readers}<button type="button" data-theme-toggle>Switch theme</button></p>
   </div>
@@ -170,4 +173,23 @@ ${scripts.map((src) => `<script src="${attr(src)}" defer></script>`).join('\n')}
 </body>
 </html>
 `;
+}
+
+// The page a site answers an unknown address with: GitHub Pages serves 404.html for every path it does not hold, at
+// any depth, so the page names every file from the root of the site. assets: where the site keeps the kit ('' or
+// '_hub/'); host: the site as a reader sees it.
+export function notFound({ hub, assets = '', host, line = [], home }) {
+  const noun = VIEWS[hub]?.noun || 'products';
+  return page({
+    hub, root: `/${assets}`, line, self: '/', home: home || '/', headExtra: '<meta name="robots" content="noindex">',
+    title: `Not found · ${host}`, description: `No page answers at this address of ${host}.`,
+    twins: [{ label: 'index.md', href: '/index.md', kind: 'markdown' }, { label: 'index.json', href: '/index.json', kind: 'json' }],
+    body: `<section class="section hero">
+  <div class="wrap">
+    <p class="eyebrow">Not found</p>
+    <h1 class="display">Nothing here.</h1>
+    <p class="lead">No page answers at this address. The ${esc(noun)} and their addresses are on <a href="/">${esc(host)}</a>.</p>
+  </div>
+</section>`,
+  });
 }

@@ -20,7 +20,7 @@
     };
     const show = () => morph(() => {
       // the link under the list leads to the story of the project that is picked
-      if (whole) { whole.href = `${encodeURIComponent(project.value)}/`; whole.textContent = `The whole story of ${project.value}`; }
+      if (whole) { whole.href = `catalog/${encodeURIComponent(project.value)}/`; whole.textContent = `The whole story of ${project.value}`; }
       const known = version.selectedOptions[0];
       if (!known) { says.textContent = `${project.value} has no release yet.`; list.innerHTML = ''; return; }
       const items = story(project.value).filter((entry) => entry.d > known.value);

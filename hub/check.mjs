@@ -3,17 +3,16 @@
 // Every command a page offers says whose it is: the product, the channel, the way and the role; it must be that
 // very command of the record, and every command of a record must be offered. A twin names the same commands,
 // channel by channel. Outside a block to copy, a page of a product shows no other command: text set as code that has
-// more than one word is a command of the plan or a command the record quotes for a neighbouring catalog.
+// more than one word is a command of the plan or a command the twin quotes for a neighbouring showcase.
 // Each channel of a passport shows its own version and state, in its data and in its words. An index agrees with what it lists;
 // every local link of a page or a twin leads somewhere; and no page loads anything from another origin.
-// An announcement of the changelog is one record whatever edition shows it: its page, its twin and the index of
-// each edition name the same day, the same words of the maker and the same canonical address, and a feed names
-// the id the record carries. A passport warns of a version that was announced and not delivered, in all three forms.
+// An announcement of the changelog is one record: its page, its twin and the index name the same day, the same words
+// of the maker and the same address, and the feed names the id the record carries. A passport warns of a version
+// that was announced and not delivered, in all three forms.
 // A page about what comes next says its status and the status of each of its steps in all three forms too:
 // the page in plain sight, next to the words of the step, the twin in the line of the step, the record in its fields.
 
 import { posix } from 'node:path';
-import { HUBS } from './shell.mjs';
 
 const plain = (html) => html.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const text = (html) => plain(html.replace(/<[^>]+>/g, ''));
@@ -26,7 +25,6 @@ const shown = (html) => [...html.matchAll(/<code[^>]*>([\s\S]*?)<\/code>/g)].map
 const BLOCK = /<(?:div|span) class="cmd(?: [^"]*)?"([^>]*)><code[^>]*>([\s\S]*?)<\/code>/g;
 // text set as code or as preformatted text outside the blocks to copy
 const loose = (html) => { const rest = html.replace(BLOCK, ''); return [...rest.matchAll(/<(code|pre)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((match) => text(match[2]).trim()).filter(Boolean); };
-const hubOf = (domain) => Object.keys(HUBS).find((hub) => HUBS[hub].domain === domain);
 const WORDS = { 'in-step': 'in step', behind: 'behind the latest', unknown: 'no version recorded' };
 // a command a reader can copy, with what it says about itself
 const offers = (html) => [...html.matchAll(BLOCK)].map((match) => {
@@ -61,8 +59,8 @@ export function verify(texts, written = [...texts.keys()]) {
     if (!path.endsWith('index.json')) continue;
     let record;
     try { record = JSON.parse(body); } catch { say(path, 'is not JSON'); continue; }
-    const product = record.schema === 'hugs.product/v0';
-    if (!product && record.schema !== 'hugs.record/v0') continue;
+    const product = record.document === 'product';
+    if (!product && record.document !== 'record') continue;
     const dir = posix.dirname(path);
     const markdown = texts.get(posix.join(dir, 'index.md')); const html = texts.get(posix.join(dir, 'index.html'));
     if (!markdown || !html) { say(path, 'has no page or no Markdown twin next to it'); continue; }
@@ -91,8 +89,8 @@ export function verify(texts, written = [...texts.keys()]) {
     }
     const everything = new Set(plans.flatMap(([, , , plan]) => commandsOf(plan)));
     for (const command of inMarkdown) if (!everything.has(command)) say(path, `index.md has a command the record does not plan: ${command}`);
-    // text that reads as a command is a command: outside the plan it may only quote a neighbouring catalog, as the record does
-    const quoted = new Set(Object.values(record.record?.neighbors || {}).flatMap((neighbor) => (neighbor?.install || []).map((entry) => entry?.command)));
+    // text that reads as a command is a command: outside the plan it may only quote a neighbouring showcase, as the twin does
+    const quoted = new Set((record.neighbors || []).flatMap((neighbor) => (neighbor?.install || []).map((entry) => entry?.command)));
     for (const piece of loose(html)) if (/\s/.test(piece) && !everything.has(piece) && !quoted.has(piece)) say(posix.join(dir, 'index.html'), `the page shows a command the record does not plan: ${piece}`);
     if (product) {
       // each channel says its own version and state: in the words of its panel, in its attributes, and in the twin
@@ -127,14 +125,15 @@ export function verify(texts, written = [...texts.keys()]) {
   for (const [path, body] of texts) {
     if (!path.endsWith('index.json')) continue;
     let index; try { index = JSON.parse(body); } catch { continue; }
-    if (index.schema !== 'hugs.catalog/v0') continue;
+    if (index.document !== 'catalog') continue;
     const dir = posix.dirname(path);
     const markdown = texts.get(posix.join(dir, 'index.md')); const html = texts.get(posix.join(dir, 'index.html'));
     if (!markdown || !html) { say(path, 'has no page or no Markdown twin next to it'); continue; }
     for (const condition of index.stop_if || []) if (!markdown.includes(condition.text)) say(path, `index.md does not carry the condition to stop "${condition.id}"`);
     const inMarkdown = fenced(markdown); const inPage = shown(html);
     for (const item of index.items) {
-      const record = json(posix.join(dir, item.record));
+      // a card that stands on the index itself, as the root module of vanity does, brings its plan with it
+      const record = item.record ? json(posix.join(dir, item.record)) : { version: item.version, plan: item.plan };
       if (!record) { say(path, `${item.name} has no record at ${item.record}`); continue; }
       if ((record.version || null) !== (item.version || null)) say(path, `${item.name}: the index says ${item.version}, the record says ${record.version}`);
       const first = item.install?.[0]?.command;
@@ -145,14 +144,13 @@ export function verify(texts, written = [...texts.keys()]) {
     }
   }
 
-  // The changelog: one record, whatever edition shows it.
+  // The changelog: one record on its page, its twin, the index and the feed.
   const canonical = (html) => plain((html.match(/<link rel="canonical" href="([^"]*)"/) || [])[1] || '');
-  const sameEverywhere = new Map();
   for (const [path, body] of texts) {
     if (!path.endsWith('index.json')) continue;
     let record; try { record = JSON.parse(body); } catch { continue; }
     const dir = posix.dirname(path);
-    if (record.schema === 'hugs.announcement/v0') {
+    if (record.document === 'announcement') {
       const markdown = texts.get(posix.join(dir, 'index.md')); const html = texts.get(posix.join(dir, 'index.html'));
       if (!markdown || !html) { say(path, 'has no page or no Markdown twin next to it'); continue; }
       const visible = text(html);
@@ -161,25 +159,21 @@ export function verify(texts, written = [...texts.keys()]) {
       if (record.tag && !says(markdown, record.tag)) say(path, `version ${record.tag} is not in index.md`);
       if (record.tag && !says(visible, record.tag)) say(path, `version ${record.tag} is not in index.html`);
       if (!markdown.includes(record.published_at.slice(0, 10))) say(path, 'index.md does not name the day of the announcement');
-      if (canonical(html) !== record.canonical) say(path, `the page names the canonical address ${canonical(html)}, the record names ${record.canonical}`);
-      if (!markdown.includes(`Canonical address: ${record.canonical}`)) say(path, 'index.md does not name the canonical address of the record');
+      if (canonical(html) !== record.url) say(path, `the page names the address ${canonical(html)}, the record names ${record.url}`);
+      if (!markdown.includes(`Address: ${record.url}`)) say(path, 'index.md does not name the address of the record');
       if (record.sha && !markdown.includes(record.sha)) say(path, 'index.md does not name the commit of the release');
       for (const condition of record.stop_if || []) if (!markdown.includes(condition.text)) say(path, `index.md does not carry the condition to stop "${condition.id}"`);
     }
-    if (record.schema === 'hugs.changelog/v0') {
+    if (record.document === 'changelog') {
       const markdown = texts.get(posix.join(dir, 'index.md')) || ''; const feed = texts.get(posix.join(dir, 'feed.xml')) || '';
       const ids = new Set();
       for (const item of record.items) {
         if (ids.has(item.id)) say(path, `two announcements share the id ${item.id}`);
         ids.add(item.id);
         if (!markdown.includes(item.slogan.replace(/\s+/g, ' ').trim())) say(path, `index.md does not carry the line of ${item.id}`);
-        const known = sameEverywhere.get(item.id);
-        if (!known) sameEverywhere.set(item.id, { ...item, at: path });
-        else for (const field of ['canonical', 'published_at', 'slogan', 'tag']) if (known[field] !== item[field]) say(path, `${item.id}: this edition says ${field} is ${item[field]}, ${known.at} says ${known[field]}`);
-        if (!item.record) continue;
         const own = json(posix.join(dir, item.record));
         if (!own) { say(path, `${item.id} has no record at ${item.record}`); continue; }
-        for (const [field, value] of [['id', own.id], ['canonical', own.canonical], ['published_at', own.published_at], ['slogan', own.said?.slogan]]) if (value !== item[field]) say(path, `${item.id}: the index says ${field} is ${item[field]}, the record says ${value}`);
+        for (const [field, value] of [['id', own.id], ['url', own.url], ['published_at', own.published_at], ['slogan', own.said?.slogan]]) if (value !== item[field]) say(path, `${item.id}: the index says ${field} is ${item[field]}, the record says ${value}`);
       }
       const fed = [...feed.matchAll(/<entry><id>([^<]*)<\/id>/g)].map((match) => plain(match[1]));
       if (!fed.length) say(path, 'has no feed next to it, or the feed is empty');
@@ -190,7 +184,7 @@ export function verify(texts, written = [...texts.keys()]) {
 
   // The index of the line and the structured data of the landing name the same versions as the passports.
   const line = json('index.json');
-  if (line?.schema === 'hugs.line/v0') {
+  if (line?.document === 'line') {
     for (const condition of line.stop_if || []) if (!(texts.get('index.md') || '').includes(condition.text)) say('index.json', `index.md does not carry the condition to stop "${condition.id}"`);
     for (const product of line.products) {
       const passport = json(product.passport);
@@ -214,10 +208,10 @@ export function verify(texts, written = [...texts.keys()]) {
       for (const entry of offers(body)) {
         // a command names its product or its record; a record is the one of this page, or one the page lists
         const beside = json(posix.join(dir, 'index.json'));
-        // the index of a catalog says where the page of each record stands
-        const listed = beside?.schema === 'hugs.catalog/v0' ? beside.items.find((item) => item.name === entry.record)?.page : null;
-        const source = entry.product ? json(posix.join(entry.product, 'index.json')) : !entry.record ? null : beside?.schema === 'hugs.record/v0' && beside.name === entry.record ? beside : json(posix.join(dir, listed || entry.record, 'index.json'));
-        const plan = source?.schema === 'hugs.product/v0' ? source.channels.find((channel) => channel.id === entry.channel)?.plan : source?.schema === 'hugs.record/v0' && hubOf(source.catalog) === entry.channel ? source.plan : null;
+        // the index of a catalog says where the page of each record stands, or brings the plan of a card it stands for
+        const listed = beside?.document === 'catalog' ? beside.items.find((item) => item.name === entry.record) : null;
+        const source = entry.product ? json(posix.join(entry.product, 'index.json')) : !entry.record ? null : beside?.document === 'record' && beside.name === entry.record ? beside : listed && !listed.record ? { document: 'record', channel: entry.channel, plan: listed.plan } : json(posix.join(dir, listed?.page || entry.record, 'index.json'));
+        const plan = source?.document === 'product' ? source.channels.find((channel) => channel.id === entry.channel)?.plan : source?.document === 'record' && source.channel === entry.channel ? source.plan : null;
         const planned = plan?.ways?.[Number(entry.way)]?.[entry.role];
         if (entry.way === undefined || !ROLES.includes(entry.role) || planned !== entry.command) say(path, `the page offers a command the record does not plan: ${entry.command}`);
       }

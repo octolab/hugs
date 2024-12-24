@@ -1,23 +1,19 @@
 #!/usr/bin/env node
-// Serves a build as GitHub Pages would, on loopback and a free port, for a look before a release.
+// Serves a site that hugs.mjs built, as GitHub Pages would, on loopback and a free port, for a look before a release.
 //
-//   node hub/serve.mjs [--port 0] [--dir dist] [--no-build]
+//   node hub/serve.mjs --dir <folder> [--port 0]
 
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { dirname, extname, join, normalize, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { build } from './build.mjs';
+import { extname, join, normalize, resolve } from 'node:path';
 import { known } from './shell.mjs';
 
-const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
-known(args, { '--port': 1, '--dir': 1, '--no-build': 0 }, '--port <number>, --dir <folder>, --no-build');
+known(args, { '--port': 1, '--dir': 1 }, '--port <number>, --dir <folder>');
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
-const dir = resolve(value('--dir', join(repo, 'dist')));
+if (!value('--dir')) throw new Error('--dir names the folder of a built site');
+const dir = resolve(value('--dir'));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
-
-if (!args.includes('--no-build')) await build({ out: dir });
 
 const server = createServer(async (request, reply) => {
   try {
@@ -33,12 +29,13 @@ const server = createServer(async (request, reply) => {
     reply.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
     reply.end(body);
   } catch {
-    reply.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
-    reply.end('Not found\n');
+    // an unknown address gets the site's own 404.html, as on GitHub Pages; a site without one, a line of text
+    const page = await readFile(join(dir, '404.html')).catch(() => null);
+    reply.writeHead(404, { 'content-type': page ? TYPES['.html'] : 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
+    reply.end(page || 'Not found\n');
   }
 });
 server.listen(Number(value('--port', 0)), '127.0.0.1', () => {
   const { port } = server.address();
   console.log(`http://127.0.0.1:${port}/`);
-  console.log(`http://127.0.0.1:${port}/preview/install/  brew/  go/  skills/`);
 });

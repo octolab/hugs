@@ -1,56 +1,17 @@
-// Takes the copy of the public records the site is built from, into records/.
+// Reads what the public repositories of the products say about themselves, into family.facts.json next to family.json.
 //
-//   GH_TOKEN=<token> node hub/take.mjs            every catalog from its public repository
-//   node hub/take.mjs --from install=<folder>     a catalog from a folder that holds it, such as a checkout
-//   node hub/take.mjs --keep-facts                leave records/repositories.json as it is and ask GitHub nothing
+//   GH_TOKEN=<token> node hub/take.mjs [--family <family.json>] --from <owner/repo>=<folder> ...
 //
-// The copy holds what the build reads and nothing more: the records with the files they name, the history of
-// versions and, for Go, the entries of the modules. Pictures stay in the catalogs. Nothing in records/ is
-// written by hand: a release reaches the site when the copy is taken again.
+// The repositories are those of the cards and the announcements of the showcases named with --from, each checked as
+// the build checks it. The site shows a door of a product only when a fact read here stands behind it. The records
+// themselves are not copied: a site is built from the folders of its showcases.
 
-import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HUBS, HUB_ORDER, known } from './shell.mjs';
-import { PATTERNS } from './guard.mjs';
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-// What a catalog keeps for its readers: the folder in its repository, and the folder of the copy.
-export const FOLDERS = {
-  install: [['catalog', 'catalog'], ['history', 'history']],
-  brew: [['catalog', 'catalog'], ['history', 'history']],
-  go: [['cards', 'cards'], ['modules', 'modules'], ['history', 'history']],
-  skills: [['catalog', 'catalog'], ['history', 'history']],
-  changelog: [['changelog', '']],
-};
-const PICTURE = /\.(png|jpe?g|gif|webp|avif)$/i;
-
-const walk = (dir) => (existsSync(dir) ? readdirSync(dir).sort().flatMap((name) => { const path = join(dir, name); return statSync(path).isDirectory() ? walk(path) : [path]; }) : []);
-const git = (args, cwd) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-const commitOf = (folder) => { try { return git(['rev-parse', 'HEAD'], folder); } catch { return null; } };
-// A folder that is not a checkout of the catalog, or one with changes of its own, is not a commit of the catalog.
-const cleanCommit = (folder) => { try { return git(['rev-parse', '--show-toplevel'], folder) === resolve(folder) && git(['status', '--porcelain'], folder) === '' ? commitOf(folder) : null; } catch { return null; } };
-
-// One catalog into the copy. Returns how many records it holds and the commit they were read at.
-export function takeCatalog(hub, source, into) {
-  const target = join(into, hub);
-  rmSync(target, { recursive: true, force: true });
-  let records = 0;
-  for (const [from, to] of FOLDERS[hub]) {
-    const base = join(source, from);
-    for (const file of walk(base)) {
-      if (PICTURE.test(file)) continue;
-      const path = join(target, to, file.slice(base.length + 1));
-      mkdirSync(dirname(path), { recursive: true });
-      cpSync(file, path);
-      if (from === FOLDERS[hub][0][0] && file.endsWith('/index.json')) records += 1;
-    }
-  }
-  return records;
-}
+import { check, CheckError, REPOSITORY, vetter } from './showcase.mjs';
+import { known } from './shell.mjs';
+import { FACTS, FAMILY } from './family.mjs';
 
 // What the public repositories say about themselves, in one question to GitHub and one more per repository.
 export async function readFacts(repositories, token, ask = fetch) {
@@ -75,50 +36,39 @@ export async function readFacts(repositories, token, ask = fetch) {
   return out;
 }
 
-const repositoriesOf = (into) => [...new Set(HUB_ORDER.flatMap((hub) => walk(join(into, hub, FOLDERS[hub][0][1])).filter((file) => file.endsWith('/index.json')).map((file) => JSON.parse(readFileSync(file, 'utf8')).repository)))]
-  .filter((repository) => typeof repository === 'string' && PATTERNS.repository.test(repository)).sort();
-
-export async function take({ into = join(here, 'records'), from = {}, facts = true, token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN, today = new Date().toISOString().slice(0, 10), log = () => {} } = {}) {
-  if (facts && !token) throw new Error('the facts of the repositories are read from the GitHub API: set GH_TOKEN, or pass --keep-facts');
-  const work = mkdtempSync(join(tmpdir(), 'hugs-take-'));
-  const catalogs = {};
-  try {
-    for (const hub of [...HUB_ORDER, 'changelog']) {
-      let source = from[hub]; let commit = null;
-      if (source) commit = cleanCommit(source);
-      else {
-        source = join(work, hub);
-        git(['clone', '--quiet', '--depth', '1', `https://github.com/${HUBS[hub].repository}.git`, source]);
-        commit = commitOf(source);
-      }
-      const records = takeCatalog(hub, source, into);
-      catalogs[hub] = { repository: HUBS[hub].repository, commit, records };
-      log(`${hub}: ${records} records of ${HUBS[hub].repository}${commit ? ` at ${commit.slice(0, 7)}` : ', from a folder that is not a commit of it'}`);
-    }
-  } finally { rmSync(work, { recursive: true, force: true }); }
-  writeFileSync(join(into, 'snapshot.json'), `${JSON.stringify({
-    note: 'A copy of the public records of the catalogs, taken by hub/take.mjs. The build reads this copy and nothing else: a release reaches the site when the copy is taken again.',
-    taken_at: today, catalogs,
-  }, null, 2)}\n`);
-  if (facts) {
-    const repositories = repositoriesOf(into);
-    writeFileSync(join(into, 'repositories.json'), `${JSON.stringify({
-      note: 'What the public repositories say about themselves, read from the GitHub API by hub/take.mjs.',
-      read_at: today, repositories: await readFacts(repositories, token),
-    }, null, 2)}\n`);
-    log(`repositories: ${repositories.length}`);
+// The repositories of the products of showcases, as their checked records name them.
+export async function repositoriesOf(from) {
+  const vet = await vetter();
+  const found = new Set();
+  for (const [repository, folder] of Object.entries(from)) {
+    const show = await check(folder, repository, { vet });
+    for (const card of show.cards) found.add(card.record.repository);
+    for (const { record } of show.announcements) found.add(record.repository);
   }
-  return catalogs;
+  return [...found].sort();
+}
+
+export async function take({ from, family = FAMILY, out = join(dirname(resolve(family)), FACTS), token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN, today = new Date().toISOString().slice(0, 10), ask = fetch, log = () => {} } = {}) {
+  if (!Object.keys(from || {}).length) throw new CheckError('name the showcases to read with --from <owner/repo>=<folder>');
+  if (!token) throw new CheckError('the facts of the repositories are read from the GitHub API: set GH_TOKEN');
+  const repositories = await repositoriesOf(from);
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, `${JSON.stringify({
+    note: 'What the public repositories say about themselves, read from the GitHub API by hub/take.mjs.',
+    read_at: today, repositories: await readFacts(repositories, token, ask),
+  }, null, 2)}\n`);
+  log(`repositories: ${repositories.length}`);
+  return repositories;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2); const from = {};
-  known(args, { '--from': 1, '--keep-facts': 0 }, '--from <catalog>=<folder>, --keep-facts');
-  for (let index = 0; index < args.length; index += 1) {
-    if (args[index] !== '--from') continue;
-    const [hub, ...folder] = String(args[index + 1] || '').split('=');
-    if (!FOLDERS[hub] || !folder.join('=')) throw new Error(`--from takes <catalog>=<folder>, and the catalog is one of ${Object.keys(FOLDERS).join(', ')}`);
-    from[hub] = resolve(folder.join('='));
+  const args = process.argv.slice(2); const from = {}; let family = FAMILY;
+  known(args, { '--from': 1, '--family': 1 }, '--family <family.json>, --from <owner/repo>=<folder>');
+  for (let index = 0; index < args.length; index += 2) {
+    if (args[index] === '--family') { family = resolve(args[index + 1]); continue; }
+    const pair = args[index + 1]; const at = pair.indexOf('=');
+    if (at < 0 || !REPOSITORY.test(pair.slice(0, at)) || !pair.slice(at + 1)) throw new Error(`--from ${pair}: not <owner/repo>=<folder>`);
+    from[pair.slice(0, at)] = resolve(pair.slice(at + 1));
   }
-  await take({ from, facts: !args.includes('--keep-facts'), log: (line) => console.log(line) });
+  await take({ from, family, log: (line) => console.log(line) });
 }
