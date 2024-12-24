@@ -1,36 +1,57 @@
-name: Build a site of the line
-description: Builds a site of the OctoLab line from its release records with the build of Hugs.
+name: Check and build a showcase
+description: Checks a showcase of Hugs against its contract and builds its site.
 author: OctoLab
 
-# A catalog takes this action by the commit of a release tag, as it takes any
+# A showcase takes this action by the commit of a release tag, as it takes any
 # other action: `uses: octolab/hugs@<sha> # vX.Y.Z`. A change of the build
-# reaches the catalog as a pull request of Dependabot that moves the commit;
+# reaches the showcase as a pull request of Dependabot that moves the commit;
 # a build that fails leaves what is deployed.
-# The action runs the build from its own tree and needs Node 22 or newer on
-# the runner; it has no dependencies to install.
+# The action runs Hugs from its own tree and needs Node 22 or newer on the
+# runner; it has no dependencies to install. The cue it checks the records
+# with is downloaded at its pinned version and checked by its SHA-256.
+# The type and the site of the showcase come from its hugs.json; the sites of
+# its neighbours come from the lock of the family Hugs carries.
 
 inputs:
-  site:
-    description: The site to build. Today the action builds changelog only.
-    required: true
-  records:
-    description: The folder that holds the records, relative to the workspace.
-    required: true
-  out:
-    description: The folder to write the site into, relative to the workspace.
+  command:
+    description: check, to check the showcase, or build, to check it and build its site.
     required: false
-    default: dist
+    default: build
+  root:
+    description: The folder of the showcase, relative to the workspace.
+    required: false
+    default: .
+  out:
+    description: The folder to write the site into, relative to the workspace; build only.
+    required: false
+    default: _site
+  repository:
+    description: The repository of the showcase, owner/repo.
+    required: false
+    default: ${{ github.repository }}
+  manifest:
+    description: A file to write the SHA-256 of every file of the site into, by its address; build only.
+    required: false
+    default: ''
 
 runs:
   using: composite
   steps:
-    - name: Build the site
+    - name: Check and build
       shell: bash
       env:
-        SITE: ${{ inputs.site }}
-        RECORDS: ${{ inputs.records }}
+        COMMAND: ${{ inputs.command }}
+        ROOT: ${{ inputs.root }}
         OUT: ${{ inputs.out }}
+        REPOSITORY: ${{ inputs.repository }}
+        MANIFEST: ${{ inputs.manifest }}
       run: |
-        if [ "$SITE" != changelog ]; then echo "the action builds the site of the changelog, not $SITE" >&2; exit 1; fi
-        node -e 'const major = Number(process.versions.node.split(".")[0]); if (major < 22) { console.error(`the build needs Node 22 or newer, the runner has ${process.version}`); process.exit(1); }'
-        node "$GITHUB_ACTION_PATH/hub/build.mjs" --site "$SITE" --records "$RECORDS" --out "$OUT"
+        node -e 'const major = Number(process.versions.node.split(".")[0]); if (major < 22) { console.error(`Hugs needs Node 22 or newer, the runner has ${process.version}`); process.exit(1); }'
+        case "$COMMAND" in
+          check) node "$GITHUB_ACTION_PATH/hub/hugs.mjs" check --root "$ROOT" --repository "$REPOSITORY" ;;
+          build)
+            set -- build --root "$ROOT" --repository "$REPOSITORY" --out "$OUT"
+            if [ -n "$MANIFEST" ]; then set -- "$@" --manifest "$MANIFEST"; fi
+            node "$GITHUB_ACTION_PATH/hub/hugs.mjs" "$@" ;;
+          *) echo "the command is check or build, not $COMMAND" >&2; exit 1 ;;
+        esac

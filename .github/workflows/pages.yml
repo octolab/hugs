@@ -6,13 +6,21 @@ on:
     paths:
       - hub/**
       - kit/**
+      - schema/**
       - action.yml
+      - family.json
+      - family.lock.json
+      - family.facts.json
       - .github/workflows/pages.yml
   pull_request:
     paths:
       - hub/**
       - kit/**
+      - schema/**
       - action.yml
+      - family.json
+      - family.lock.json
+      - family.facts.json
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -24,9 +32,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The site is built from the copy of the catalogs' records under hub/records:
-  # a release reaches the site when that copy is taken again and pushed.
-  build:
+  # The name of this job is the check the branch asks for: it runs on every push and pull request.
+  test:
     name: Build
     runs-on: ubuntu-latest
     steps:
@@ -41,29 +48,60 @@ jobs:
           node-version: 24
 
       - name: Test
-        run: node --test 'hub/*.test.mjs'
+        run: node --test 'hub/*.test.mjs' 'schema/*.test.mjs'
 
-      # A catalog runs the build through the action: its first run is here, on the copy of the changelog.
-      - name: Build the changelog through the action
+      # A showcase runs Hugs through the action: its first run is here, on an example of the contract.
+      - name: Build an example through the action
         uses: ./
         with:
-          site: changelog
-          records: hub/records/changelog
+          root: schema/examples/example/changelog
+          repository: example/changelog
           out: ${{ runner.temp }}/changelog
 
-      # The catalogs live on their own domains: the site is built without their preview.
-      - name: Build the site
-        run: node hub/build.mjs --out dist --no-preview
+  # The site of the family is built from the showcases it names in family.json, each checked out at its default
+  # branch; it is deployed only when it is asked for.
+  build:
+    name: Build the site
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      # The showcases are those family.json names, in its order, each cloned at its default branch into
+      # family/<owner>/<repo> inside the workspace; the build takes the same list.
+      - name: Build the site of the family
+        run: |
+          set -euo pipefail
+          # every name is owner/repo, as #Family has it, before it becomes a path
+          mapfile -t showcases < <(jq -er '.showcases[] | select(test("^[A-Za-z0-9-]+/[A-Za-z0-9_-][A-Za-z0-9._-]*$"))' family.json)
+          if [ "${#showcases[@]}" -ne "$(jq -er '.showcases | length' family.json)" ]; then
+            echo "family.json names a showcase that is not owner/repo" >&2
+            exit 1
+          fi
+          from=()
+          for repository in "${showcases[@]}"; do
+            git clone --quiet --depth 1 "https://github.com/${repository}.git" "family/${repository}"
+            from+=(--from "${repository}=family/${repository}")
+          done
+          node hub/hugs.mjs site --out dist "${from[@]}"
 
       - name: Upload the site
-        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist
 
   deploy:
     name: Deploy
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-latest
     permissions:
