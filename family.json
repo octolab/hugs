@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "name": "OctoLab",
+  "site": "https://hugs.octolab.net",
+  "showcases": [
+    "octolab/install",
+    "octolab/homebrew-tap",
+    "octolab/vanity",
+    "octolab/skills",
+    "octolab/changelog"
+  ]
+}
