@@ -15,6 +15,7 @@ import { announcementsOf, changelogContext, buildChangelog } from './changelog.m
 import { installInventory, olderOf, vanityInventory } from './inventory.mjs';
 import { docsOf } from './types/vanity.mjs';
 import { buildLanding } from './landing.mjs';
+import { readNotes } from './notes.mjs';
 import { verify } from './check.mjs';
 import { VIEW_OF, VIEWS, hostOf, notFound } from './shell.mjs';
 
@@ -137,10 +138,13 @@ export async function buildShowcase({ root, repository, out, family = LOCK, mani
 }
 
 // The site of a family, from the folders of its showcases: from maps every showcase of the lock to its folder.
-export async function buildFamily({ out, from = {}, family = LOCK, facts, manifest = null, snapshot = today(), vet, upgrades } = {}) {
+// notes: the release notes of Hugs, { dir, repository, thumb }, or null for a site without them.
+export async function buildFamily({ out, from = {}, family = LOCK, facts, manifest = null, snapshot = today(), notes = null, vet, upgrades } = {}) {
   facts ??= factsNear(family);
-  vet ??= await vetter();
   if (!out) throw new CheckError('--out names no folder to build into');
+  // a note that would make a wrong page stops the build before any showcase is read
+  const told = notes ? readNotes(notes) : null;
+  vet ??= await vetter();
   const fam = await readFamily(family, { vet, upgrades });
   if (!fam.family) throw new CheckError(`${fam.file}: no family.json next to the lock: the site of a family takes its name and its site from there`);
   const folderOf = (repository) => Object.entries(from).find(([name]) => name.toLowerCase() === repository.toLowerCase())?.[1];
@@ -159,7 +163,7 @@ export async function buildFamily({ out, from = {}, family = LOCK, facts, manife
   const showcases = fam.lock.showcases.map((entry) => ({ repository: entry.repository, type: entry.config.type, view: VIEW_OF[entry.config.type], href: `${entry.config.site}/`, host: hostOf(entry.config.site), what: VIEWS[VIEW_OF[entry.config.type]].what }));
   const files = writer(out, [process.cwd(), HUGS, ...roots]);
   files.kit('');
-  const landing = buildLanding({ members, showcases, family: fam.family, facts, announcements, snapshot });
+  const landing = buildLanding({ members, showcases, family: fam.family, facts, announcements, snapshot, notes: told });
   for (const [path, text] of landing.files) files.write(path, text);
   files.write('404.html', notFound({ hub: 'hugs', host: hostOf(fam.family.site), line: showcases }));
   for (const [from_, path] of landing.copies) files.copy(from_, path);

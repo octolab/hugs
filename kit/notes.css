@@ -1,0 +1,22 @@
+/* Hugs kit, the release notes of Hugs on the site of a family: the stream of releases, and one column per note.
+   The pager comes from changelog.css. */
+
+.hn-head { padding-bottom: clamp(20px, 4vw, 40px); }
+.hn-head .lead { margin-top: 18px; }
+.hn-list { display: grid; gap: 14px; max-width: 76ch; }
+.hn-entry { display: grid; gap: 10px; justify-items: start; }
+.hn-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.hn-col { max-width: 76ch; }
+.hn-note .eyebrow a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.hn-note h1 { margin: 18px 0 14px; }
+.hn-note .lead { margin-top: 18px; max-width: 64ch; }
+.hn-prose { display: grid; gap: 14px; margin-top: clamp(28px, 5vw, 48px); color: var(--text-2); }
+.hn-prose h2, .hn-prose h3, .hn-prose h4, .hn-prose h5, .hn-prose h6 { margin-top: 18px; color: var(--text); font-size: 1.25rem; line-height: 1.25; letter-spacing: -0.02em; font-weight: 620; }
+.hn-prose h3, .hn-prose h4, .hn-prose h5, .hn-prose h6 { font-size: 1.05rem; }
+.hn-prose ul { display: grid; gap: 8px; padding-left: 1.2em; list-style: disc; }
+.hn-prose li::marker { color: var(--text-3); }
+.hn-prose strong { color: var(--text); font-weight: 600; }
+.hn-prose a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.hn-prose :not(pre) > code { padding: 1px 5px; border-radius: 5px; background: var(--bg-sunken); color: var(--text); overflow-wrap: anywhere; }
+.hn-prose pre { padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--r-1); background: var(--bg-sunken); color: var(--text); overflow-x: auto; font-size: 0.875rem; line-height: 1.6; }
+.hn-note .cl-pager { margin-top: clamp(36px, 6vw, 64px); }

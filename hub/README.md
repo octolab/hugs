@@ -6,7 +6,7 @@
 node hub/hugs.mjs check --root <dir> --repository <owner/repo>
 node hub/hugs.mjs build --root <dir> --repository <owner/repo> --out <dir> [--family <lock>] [--manifest <file>]
 node hub/hugs.mjs lock [--family <family.json>] [--from <owner/repo>=<dir> ...]
-node hub/hugs.mjs site --out <dir> --from <owner/repo>=<dir> ... [--family <lock>] [--manifest <file>]
+node hub/hugs.mjs site --out <dir> --from <owner/repo>=<dir> ... [--family <lock>] [--manifest <file>] [--notes <owner/repo>=<dir>]
 node hub/serve.mjs --dir <dir>   # serve a built site on a free loopback port
 node --test 'hub/*.test.mjs'     # the tests
 GH_TOKEN=<token> node hub/take.mjs [--family <family.json>] --from <owner/repo>=<dir> ...  # read the facts of the repositories again, into family.facts.json
@@ -67,6 +67,8 @@ An entry of a feed is named without an address, so it keeps its id when a site o
 
 `site` builds the site of a family from the folders of all its showcases: the landing, `schema/product.v1.json` and a front door per product at `<name>/`, where the name is the name of the repository of the product. It builds no showcase: the landing and the doors link to the showcases at their sites.
 
+The site of a family also carries the release notes of Hugs: the stream of releases at `changelog/`, the newest first by Semantic Versioning, and a page per release at `changelog/<tag>/` with the note, its release on GitHub and the notes before and after it, each page with its twins. The notes are `docs/content/changelog/<tag>.md` of this repository, and `docs/public/thumb.png` is their picture for the cards of social networks; the repository of their releases is `GITHUB_REPOSITORY`, else the remote origin of this repository. `--notes <owner/repo>=<dir>` names other notes and their repository. A note is optional front matter with a one-line `title` and `description`, the heading `# <tag> — <Slogan>.`, then Markdown, of which the build reads headings, paragraphs, lists of `-`, fenced code, `` `code` ``, `**bold**` and links to an absolute address; other Markdown stops the build, and nothing of a note reaches a page unescaped. The foot of every page of the family, its `index.md`, `index.json` and `llms.txt` lead to the stream.
+
 ## Where the facts come from
 
 - The records of the showcases, read from their folders as the check reads them.
@@ -74,7 +76,7 @@ An entry of a feed is named without an address, so it keeps its id when a site o
 
 A product is one repository. Its front door is the union of its cards in the showcases of the family: one channel per showcase, each with its own version and the place its record lives (`source`: a repository and a path). A channel is named by its type, and by its type and repository when two showcases of one type hold the product. When the channels hold different versions, the passport says which one is behind (`drift`, `behind`); a channel that records no version is not compared (`behind: null`, `version: null`). An announcement never sets the latest version of a product: when it names a version newer than every channel holds, the passport says "announced, not delivered", and an agent stops.
 
-Every twin carries `schema: 1` and `document`, which says what it is: `catalog`, `record`, `product`, `latest`, `line`, `changelog`, `changelog-project` or `announcement`. Every document tells an agent when to stop (`stop_if`), and each condition names a field that document has.
+Every twin carries `schema: 1` and `document`, which says what it is: `catalog`, `record`, `product`, `latest`, `line`, `changelog`, `changelog-project`, `announcement`, `release-notes` or `release-note`. Every document tells an agent when to stop (`stop_if`), and each condition names a field that document has.
 
 ## What the build refuses
 
@@ -82,9 +84,10 @@ Every twin carries `schema: 1` and `document`, which says what it is: `catalog`,
 - A maker's text that addresses an agent or carries markup (`guard.mjs`). This is a tripwire, not a defence. The defence is the split: facts and plan in their own fields, the maker's words quoted and labelled, and a person's consent before anything runs.
 - An icon that is not an SVG picture, or one that carries a script; a script of a card that is not for sh.
 - Two files of a site at one path, two announcements of one event, two products of one name in a family.
+- A release note named other than by its tag, without its heading `# <tag> — <Slogan>.`, with a heading of another tag or a title that is not its heading, with front matter it does not know or a front-matter value of more than one line, a block of code or a span of code left open, a second heading of level 1, Markdown outside its subset (numbered or nested lists, quotes, tables, rules, pictures, links with a title), or a link to anything but an absolute address.
 - An `--out` inside an input of the showcase (`catalog/`, `history/`, `dist/` and the rest), or one whose emptying would remove the working folder, this repository or the showcase.
 - An argument it does not know: a misspelt flag never builds another site without a word.
-- A build that does not agree with itself. `check.mjs` runs on what the build has just written. Every command a page offers to copy says whose it is (the product or the record, the channel, the way and its role), and must be that command of the plan. Outside those blocks a page shows no other command: text set as code with more than one word must be a command of the plan or one the twin quotes for a neighbour. The twin names the commands of each channel under that channel, and no others. A version is compared as a whole word, in the data of a panel, in its visible words and in the structured data of the page. The index of a showcase and the index of the family agree with what they list. Every local link of a page or a twin leads to a file; no page loads anything from another origin. An announcement's page, twin, index and feed name the same day, words and address.
+- A build that does not agree with itself. `check.mjs` runs on what the build has just written. Every command a page offers to copy says whose it is (the product or the record, the channel, the way and its role), and must be that command of the plan. Outside those blocks a page shows no other command: text set as code with more than one word must be a command of the plan or one the twin quotes for a neighbour. The twin names the commands of each channel under that channel, and no others. A version is compared as a whole word, in the data of a panel, in its visible words and in the structured data of the page. The index of a showcase and the index of the family agree with what they list. Every local link of a page or a twin leads to a file; no page loads anything from another origin. An announcement's page, twin, index and feed name the same day, words and address. The stream of the release notes lists them the newest first, and it and each note name the same tag, slogan, address and release on GitHub.
 
 ## The parts
 
@@ -100,6 +103,7 @@ Every twin carries `schema: 1` and `document`, which says what it is: `catalog`,
 | `inventory.mjs` | What install and vanity serve besides their cards. |
 | `changelog.mjs` | The site of a changelog. |
 | `passport.mjs`, `landing.mjs` | A product out of its cards, and the site of a family. |
+| `notes.mjs` | The release notes of Hugs on the site of a family: a small Markdown, read and escaped. |
 | `shell.mjs` | The head, the bar and the foot every site shares, the look of each type, the mark and the line drawings. |
 | `guard.mjs`, `check.mjs` | The tripwire on a maker's text, and what the build promises about itself. |
 | `cue.mjs` | The `cue` the check runs, at its pinned version. |

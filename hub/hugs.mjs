@@ -4,26 +4,30 @@
 //   node hub/hugs.mjs check --root <dir> --repository <owner/repo>
 //   node hub/hugs.mjs build --root <dir> --repository <owner/repo> --out <dir> [--family <lock>] [--manifest <file>]
 //   node hub/hugs.mjs lock [--family <family.json>] [--from <owner/repo>=<dir> ...]
-//   node hub/hugs.mjs site --out <dir> --from <owner/repo>=<dir> ... [--family <lock>] [--manifest <file>]
+//   node hub/hugs.mjs site --out <dir> --from <owner/repo>=<dir> ... [--family <lock>] [--manifest <file>] [--notes <owner/repo>=<dir>]
 //
 // check stops at the first error and names the file and the reason; past the six steps of the contract it also makes
 // the site in memory, so a showcase it passes is one build can build. build checks first. Without --family a showcase
 // is built with the lock of Hugs itself; a showcase that is not in the lock is built without its neighbours. lock
 // reads the hugs.json of every showcase of family.json from the folder --from names, or from GitHub. site builds the
-// landing and the front doors of a family from the folders of all its showcases.
+// landing and the front doors of a family from the folders of all its showcases, and the release notes of Hugs: those
+// --notes names, or those of this repository, docs/content/changelog/, with the repository of Hugs on GitHub taken from
+// GITHUB_REPOSITORY or from the remote origin of this repository.
 
-import { resolve } from 'node:path';
+import { existsSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { CheckError, REPOSITORY } from './showcase.mjs';
 import { buildShowcase, buildFamily } from './build.mjs';
-import { FAMILY, LOCK, lock } from './family.mjs';
+import { FAMILY, HUGS, LOCK, lock } from './family.mjs';
 import { known } from './shell.mjs';
 
 const USAGE = {
   check: [{ '--root': 1, '--repository': 1 }, '--root <dir>, --repository <owner/repo>'],
   build: [{ '--root': 1, '--repository': 1, '--out': 1, '--family': 1, '--manifest': 1 }, '--root <dir>, --repository <owner/repo>, --out <dir>, --family <lock>, --manifest <file>'],
   lock: [{ '--family': 1, '--from': 1 }, '--family <family.json>, --from <owner/repo>=<dir>'],
-  site: [{ '--out': 1, '--from': 1, '--family': 1, '--manifest': 1 }, '--out <dir>, --from <owner/repo>=<dir>, --family <lock>, --manifest <file>'],
+  site: [{ '--out': 1, '--from': 1, '--family': 1, '--manifest': 1, '--notes': 1 }, '--out <dir>, --from <owner/repo>=<dir>, --family <lock>, --manifest <file>, --notes <owner/repo>=<dir>'],
 };
 
 // The values of a flag, in order; a flag given once more than it may be is an error.
@@ -39,12 +43,35 @@ const repositoryOf = (args) => {
   if (!REPOSITORY.test(repository)) throw new CheckError(`--repository ${repository}: not owner/repo`);
   return repository;
 };
-const fromOf = (args) => Object.fromEntries(values(args, '--from').map((pair) => {
+const pairOf = (flag, pair) => {
   const at = pair.indexOf('=');
   const [repository, folder] = at < 0 ? [pair, ''] : [pair.slice(0, at), pair.slice(at + 1)];
-  if (!REPOSITORY.test(repository) || !folder) throw new CheckError(`--from ${pair}: not <owner/repo>=<dir>`);
+  if (!REPOSITORY.test(repository) || !folder) throw new CheckError(`${flag} ${pair}: not <owner/repo>=<dir>`);
   return [repository, resolve(folder)];
-}));
+};
+const fromOf = (args) => Object.fromEntries(values(args, '--from').map((pair) => pairOf('--from', pair)));
+
+// The release notes of Hugs and their picture: docs/content/changelog/ and docs/public/thumb.png of a repository.
+const NOTES = join('docs', 'content', 'changelog');
+const thumbOf = (dir) => { const file = resolve(dir, '..', '..', 'public', 'thumb.png'); return existsSync(file) ? file : null; };
+// The repository of Hugs on GitHub: the one of the workflow, or the remote origin of this repository.
+function hugsRepository() {
+  if (REPOSITORY.test(process.env.GITHUB_REPOSITORY || '')) return process.env.GITHUB_REPOSITORY;
+  const origin = spawnSync('git', ['-C', HUGS, 'remote', 'get-url', 'origin'], { encoding: 'utf8' });
+  const found = origin.status === 0 ? origin.stdout.trim().match(/github\.com[:/]([^/\s]+\/[^/\s]+?)(?:\.git)?\/?$/) : null;
+  if (!found || !REPOSITORY.test(found[1])) throw new CheckError(`${NOTES}: the release notes need the repository of Hugs on GitHub: set GITHUB_REPOSITORY, or name it with --notes <owner/repo>=<dir>`);
+  return found[1];
+}
+const notesOf = (args) => {
+  const pair = one(args, '--notes');
+  if (pair) {
+    const [repository, dir] = pairOf('--notes', pair);
+    if (!existsSync(dir) || !readdirSync(dir, { withFileTypes: true }).some((entry) => entry.isFile() && entry.name.endsWith('.md'))) throw new CheckError(`--notes ${pair}: no release note, <tag>.md, in that folder`);
+    return { dir, repository, thumb: thumbOf(dir) };
+  }
+  const dir = join(HUGS, NOTES);
+  return existsSync(dir) ? { dir, repository: hugsRepository(), thumb: thumbOf(dir) } : null;
+};
 
 // A warning does not stop a command: it names what the site leaves out, on stderr.
 export async function main(argv, { log = console.log, warn = (line) => console.error(`hugs: warning: ${line}`) } = {}) {
@@ -76,7 +103,7 @@ export async function main(argv, { log = console.log, warn = (line) => console.e
   }
   const out = resolve(need(args, '--out'));
   const manifest = one(args, '--manifest');
-  const built = await buildFamily({ out, from: fromOf(args), family: resolve(one(args, '--family') || LOCK), manifest: manifest && resolve(manifest) });
+  const built = await buildFamily({ out, from: fromOf(args), family: resolve(one(args, '--family') || LOCK), manifest: manifest && resolve(manifest), notes: notesOf(args) });
   for (const line of built.warnings) warn(line);
   log(`built ${built.written.length} files into ${out}`);
   return built;

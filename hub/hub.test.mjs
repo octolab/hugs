@@ -38,7 +38,9 @@ for (const repository of SHOWCASES) {
 }
 const members = SHOWCASES.filter((repository) => repository.startsWith('example/'));
 const familyOut = join(scratch, 'sites', 'family');
-const family = await buildFamily({ out: familyOut, from: Object.fromEntries(members.map((repository) => [repository, folderOf(repository)])), family: EXAMPLE_LOCK, facts: {}, snapshot: '2026-12-10', vet });
+// the release notes of a made-up Hugs, with a picture of the kit for the cards of social networks
+const NOTES = { dir: join(here, 'testdata', 'notes'), repository: 'example/hugs', thumb: join(repo, 'kit', 'art', 'hugs.icon.png') };
+const family = await buildFamily({ out: familyOut, from: Object.fromEntries(members.map((repository) => [repository, folderOf(repository)])), family: EXAMPLE_LOCK, facts: {}, snapshot: '2026-12-10', notes: NOTES, vet });
 const read = (repository, path) => readFileSync(join(repository === 'family' ? familyOut : built[repository].out, path), 'utf8');
 const json = (repository, path) => JSON.parse(read(repository, path));
 const writtenOf = (repository) => (repository === 'family' ? family.written : built[repository].written);
@@ -86,7 +88,7 @@ test('every twin of a page carries the schema of the contract, and says which do
   for (const repository of [...SHOWCASES, 'family']) for (const path of writtenOf(repository).filter((file) => file.endsWith('index.json') || file.endsWith('latest.json'))) {
     const document = json(repository, path);
     assert.equal(document.schema, 1, `${repository}: ${path}`);
-    assert.ok(['catalog', 'record', 'product', 'latest', 'line', 'changelog', 'changelog-project', 'announcement'].includes(document.document), `${repository}: ${path}`);
+    assert.ok(['catalog', 'record', 'product', 'latest', 'line', 'changelog', 'changelog-project', 'announcement', 'release-notes', 'release-note'].includes(document.document), `${repository}: ${path}`);
   }
   assert.equal(json('family', 'rocket/index.json').$schema, 'https://hugs.example.org/schema/product.v1.json');
   assert.deepEqual(json('family', 'schema/product.v1.json'), JSON.parse(JSON.stringify(productSchema('https://hugs.example.org'))));
@@ -228,6 +230,97 @@ test('the site of the family is the landing and a front door for every product, 
   assert.deepEqual(line.catalogs.map((entry) => entry.url), ['https://install.example.org/', 'https://brew.example.org/', 'https://go.example.org/', 'https://skills.example.org/', 'https://changelog.example.org/']);
   assert.ok(read('family', 'index.html').includes('by Example'));
   assert.deepEqual(verify(textsOf('family'), family.written), []);
+});
+
+// --- the release notes of Hugs on the site of a family
+
+test('the changelog lists every release of Hugs, the newest first by its version, and marks the latest', () => {
+  const stream = json('family', 'changelog/index.json');
+  assert.equal(stream.document, 'release-notes');
+  assert.deepEqual(stream.items.map((item) => item.tag), ['v0.10.0', 'v0.9.0', 'v0.2.0']);
+  assert.equal(stream.latest, 'v0.10.0');
+  assert.deepEqual(stream.items.map((item) => item.slogan), ['Ten is more than nine', 'No front matter', 'The second step']);
+  const html = read('family', 'changelog/index.html');
+  const order = ['v0.10.0', 'v0.9.0', 'v0.2.0'].map((tag) => html.indexOf(`href="${tag}/"`));
+  assert.ok(order.every((at, index) => at > 0 && (index === 0 || at > order[index - 1])), `the page lists them in order: ${order}`);
+  assert.ok(html.includes('<span class="chip mono">v0.10.0</span> <span class="chip on">latest</span>'), 'the newest is marked latest');
+  assert.equal((html.match(/>latest</g) || []).length, 1, 'and only the newest');
+  assert.ok(html.includes('The newest note, by its version and not by its name.') && html.includes('A release with a &quot;quoted&quot; word &amp; an ampersand.'), 'each entry shows its description');
+  assert.ok(html.includes('<link rel="canonical" href="https://hugs.example.org/changelog/">'));
+  const markdown = read('family', 'changelog/index.md');
+  assert.ok(markdown.includes('- [v0.10.0](v0.10.0/index.md) (latest): Ten is more than nine.'), markdown);
+  for (const item of stream.items) assert.equal(json('family', `changelog/${item.record}`).tag, item.tag);
+});
+
+test('every release of Hugs has its own page, with its note, its release on GitHub and the way to its neighbours', () => {
+  for (const [tag, newer, older] of [['v0.10.0', null, 'v0.9.0'], ['v0.9.0', 'v0.10.0', 'v0.2.0'], ['v0.2.0', 'v0.9.0', null]]) {
+    for (const file of ['index.html', 'index.md', 'index.json']) assert.ok(family.written.includes(`changelog/${tag}/${file}`), `${tag}/${file}`);
+    const note = json('family', `changelog/${tag}/index.json`);
+    assert.deepEqual([note.document, note.tag, note.newer, note.older, note.latest], ['release-note', tag, newer, older, tag === 'v0.10.0']);
+    assert.equal(note.release, `https://github.com/example/hugs/releases/tag/${tag}`);
+    const html = read('family', `changelog/${tag}/index.html`);
+    assert.ok(html.includes(`<a class="chip plain" href="${note.release}">`), `${tag}: the page links its release on GitHub`);
+    assert.ok(html.includes(`<h1 class="title" id="top">${note.slogan}</h1>`), `${tag}: the slogan is the title, the tag stays in the trail above it`);
+    assert.equal(html.includes('← older'), Boolean(older), `${tag}: older`);
+    assert.equal(html.includes('newer →'), Boolean(newer), `${tag}: newer`);
+    if (older) assert.ok(html.includes(`href="../${older}/"`));
+    if (newer) assert.ok(html.includes(`href="../${newer}/"`));
+    assert.ok(html.includes('<meta property="og:image" content="https://hugs.example.org/changelog/thumb.png">'), `${tag}: the picture of the notes`);
+    const markdown = read('family', `changelog/${tag}/index.md`);
+    assert.ok(markdown.includes(`- Release: ${note.release}`) && markdown.includes(`- Address: https://hugs.example.org/changelog/${tag}/`), markdown);
+  }
+  assert.ok(family.written.includes('changelog/thumb.png'));
+  const two = read('family', 'changelog/v0.2.0/index.html');
+  assert.ok(two.includes('<p>A paragraph that wraps onto a second line, with <code>code</code>, <strong>bold words</strong> and <a href="https://example.org/a?b=1&amp;c=2">a link</a>.</p>'), 'the note is rendered');
+  assert.ok(two.includes('<li>An item with &lt;script&gt;alert(1)&lt;/script&gt; in it.</li>') && !/<script>alert/.test(two), 'and escaped');
+  assert.ok(two.includes('<pre tabindex="0"><code>echo [a](relative/) &amp;&amp;\necho &quot;&lt;b&gt;not bold&lt;/b&gt;&quot; &amp;&amp; echo \'&amp;amp;\'</code></pre>'), 'code keeps its text');
+  assert.ok(!read('family', 'changelog/v0.10.0/index.html').includes('<img src=x'), 'a tag in a note is text');
+  assert.ok(read('family', 'changelog/v0.2.0/index.md').includes('## The note\n\nA paragraph that wraps onto a second line'));
+  assert.ok(two.includes('<li>A link set as code is text: <code>[the docs](docs/x.md)</code>.</li>'), 'a link set as code is text, on the page and in the twin');
+});
+
+test('the landing leads to the changelog of Hugs: in its foot, its twins and llms.txt', () => {
+  for (const path of ['index.html', 'rocket/index.html']) assert.ok(read('family', path).includes(`<li><a href="${path === 'index.html' ? '' : '../'}changelog/">Changelog</a></li>`), path);
+  assert.ok(read('family', 'changelog/v0.2.0/index.html').includes('<li><a href="../../changelog/">Changelog</a></li>'));
+  assert.ok(read('family', 'llms.txt').includes('- [The changelog of Hugs](changelog/index.md)'));
+  assert.ok(read('family', 'index.md').includes('- [The changelog of Hugs](changelog/index.md): its releases, newest first; the latest is v0.10.0'));
+  assert.deepEqual(json('family', 'index.json').changelog, { latest: 'v0.10.0', page: 'changelog/', record: 'changelog/index.json' });
+});
+
+test('the check sees release notes that drift from each other', () => {
+  const texts = textsOf('family');
+  const stream = JSON.parse(texts.get('changelog/index.json'));
+  [stream.items[0], stream.items[1]] = [stream.items[1], stream.items[0]];
+  texts.set('changelog/index.json', JSON.stringify(stream));
+  texts.set('changelog/v0.2.0/index.html', texts.get('changelog/v0.2.0/index.html').replaceAll('releases/tag/v0.2.0', 'releases'));
+  const note = JSON.parse(texts.get('changelog/v0.9.0/index.json'));
+  texts.set('changelog/v0.9.0/index.json', JSON.stringify({ ...note, description: 'Another description.' }, null, 2));
+  texts.set('changelog/index.html', texts.get('changelog/index.html').replace('<span class="chip mono">v0.2.0</span>', '<span class="chip mono">v0.2.0</span> <span class="chip on">latest</span>'));
+  const found = verify(texts, family.written);
+  assert.ok(found.some((line) => /v0\.9\.0: the stream says description is null, the note says Another description\./.test(line)), found.join('\n'));
+  assert.ok(found.some((line) => /the page does not mark v0\.10\.0, and only it, as the latest/.test(line)), found.join('\n'));
+  assert.ok(found.some((line) => /v0\.9\.0 stands before v0\.10\.0: the newest comes first/.test(line)), found.join('\n'));
+  assert.ok(found.some((line) => /changelog\/v0\.2\.0\/index\.json: the page does not link the release on GitHub/.test(line)), found.join('\n'));
+});
+
+test('the check reads a link set as code as text, and still sees a dead link next to it', () => {
+  const twin = '# x\n\n```md\n[a](nowhere/)\n```\n\nSee `[b](nowhere/)` and [c](missing/).\n';
+  const found = verify(new Map([['index.md', twin]]), ['index.md']);
+  assert.deepEqual(found, ['index.md: links to missing/, which the build does not write']);
+});
+
+test('a family site without release notes has no changelog', async () => {
+  const out = join(scratch, 'sites', 'no-notes');
+  const site = await buildFamily({ out, from: Object.fromEntries(members.map((repository) => [repository, folderOf(repository)])), family: EXAMPLE_LOCK, facts: {}, snapshot: '2026-12-10', vet });
+  assert.ok(!site.written.some((path) => path.startsWith('changelog/')));
+  assert.ok(!readFileSync(join(out, 'index.html'), 'utf8').includes('href="changelog/"'));
+  assert.equal(JSON.parse(readFileSync(join(out, 'index.json'), 'utf8')).changelog, null);
+});
+
+test('a bad note stops the site of a family before it reads a showcase', async () => {
+  const dir = mkdtempSync(join(scratch, 'bad-notes-'));
+  writeFileSync(join(dir, 'v1.0.0.md'), 'No heading here.\n');
+  await assert.rejects(buildFamily({ out: join(scratch, 'sites', 'bad-notes'), from: {}, family: EXAMPLE_LOCK, facts: {}, notes: { dir, repository: 'example/hugs' }, vet }), /v1\.0\.0\.md: a note starts with its heading/);
 });
 
 test('the site of a family needs the folder of every showcase it names', async () => {
@@ -411,8 +504,19 @@ test('lock and site run from the command line', async () => {
   const lines = [];
   await main(['lock', '--family', join(dir, 'family.json'), ...from], { log: (line) => lines.push(line) });
   assert.deepEqual(JSON.parse(readFileSync(join(dir, 'family.lock.json'), 'utf8')), JSON.parse(readFileSync(EXAMPLE_LOCK, 'utf8')));
-  await main(['site', '--out', join(dir, 'site'), '--family', join(dir, 'family.lock.json'), '--manifest', join(dir, 'site.json'), ...from], { log: (line) => lines.push(line) });
+  // without --notes, the site carries the notes of this repository, released in the repository of the workflow
+  const workflow = process.env.GITHUB_REPOSITORY;
+  process.env.GITHUB_REPOSITORY = 'example/hugs';
+  try {
+    await main(['site', '--out', join(dir, 'site'), '--family', join(dir, 'family.lock.json'), '--manifest', join(dir, 'site.json'), ...from], { log: (line) => lines.push(line) });
+  } finally { if (workflow === undefined) delete process.env.GITHUB_REPOSITORY; else process.env.GITHUB_REPOSITORY = workflow; }
   assert.ok(existsSync(join(dir, 'site', 'rocket', 'index.html')));
+  const own = JSON.parse(readFileSync(join(dir, 'site', 'changelog', 'index.json'), 'utf8'));
+  assert.deepEqual(own.items.map((item) => item.tag), readdirSync(join(repo, 'docs', 'content', 'changelog')).map((name) => name.replace(/\.md$/, '')).sort((a, b) => newer(b, a)));
+  assert.ok(own.items.every((item) => item.release === `https://github.com/example/hugs/releases/tag/${item.tag}`));
+  assert.ok(existsSync(join(dir, 'site', 'changelog', 'thumb.png')));
+  await assert.rejects(main(['site', '--out', join(dir, 'bad'), '--notes', 'example/hugs', ...from]), /--notes example\/hugs: not <owner\/repo>=<dir>/);
+  await assert.rejects(main(['site', '--out', join(dir, 'bad'), '--notes', `example/hugs=${mkdtempSync(join(scratch, 'empty-'))}`, ...from]), /no release note, <tag>\.md, in that folder/);
   assert.ok(Object.keys(JSON.parse(readFileSync(join(dir, 'site.json'), 'utf8'))).every((address) => address.startsWith('https://hugs.example.org/')));
   await main(['build', '--root', folderOf('example/install'), '--repository', 'example/install', '--out', join(dir, 'install'), '--family', join(dir, 'family.lock.json')], { log: (line) => lines.push(line) });
   assert.equal(JSON.parse(readFileSync(join(dir, 'install', 'catalog/rocket/index.json'), 'utf8')).neighbors.length, 4);

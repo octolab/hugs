@@ -6,8 +6,9 @@ import { esc, attr, words, page, statusChip, VIEWS, VIEW_OF, TYPE_ORDER, relief 
 import { CHARACTER, HOW_TO_READ, said, stopIf, stopMarkdown, releaseId } from './catalogs.mjs';
 import { passports, passportJson, passportMarkdown, passportPage, latestJson, doorPanel, productSchema, DOORS, day } from './passport.mjs';
 import { CheckError } from './showcase.mjs';
+import { NOTES_PATH, buildNotes } from './notes.mjs';
 
-const RESERVED = new Set(['kit', 'schema', '404.html', 'index.html', 'index.md', 'index.json', 'feed.xml', 'llms.txt', 'CNAME', '.nojekyll']);
+const RESERVED = new Set(['kit', 'schema', 'changelog', '404.html', 'index.html', 'index.md', 'index.json', 'feed.xml', 'llms.txt', 'CNAME', '.nojekyll']);
 
 // How far the work has come, as the twins of the page say it. A status is one of two words and neither is a promise
 // of a date: live is in this build and checked by it, building has a part in this build. The status of delivery is
@@ -200,7 +201,7 @@ function landingBody({ products, shown, featured, members, showcases, json, mark
 
 const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 
-function landingMarkdown(products, asOf, { members, showcases, ctx }) {
+function landingMarkdown(products, asOf, { members, showcases, ctx, notes }) {
   const lines = ['# Hugs', '', `Open source distribution, by ${ctx.name}. Hugs packs each release of a tool for every channel its users install from, and gives them one way back to its makers. Each release becomes a front door: one page where people and their agents find how to install it, upgrade it and reach its makers. Static files, no application server.`, '', ...HOW_TO_READ,
     `This site is built from the records of the showcases of the family as they were on ${asOf.snapshot}; the newest release in them is of ${asOf.records}. Repository settings behind the doors were read on ${asOf.doors}. A release made after the build is not here. A product's passport says which channels hold which version.`, '',
     '## Status', '', ...Object.entries(STATUS_WORD).map(([word, means]) => `- ${word}: ${means}`), '', ...flowsOf(members).map((flow) => `- ${flow.name}: ${flow.status}. ${flow.line}${flow.id === 'deliver' ? ` ${delivered(members)}` : ''} ${flow.gate}`), '', `Hugs runs the tools of ${ctx.name} today and is not open to other makers yet.`, '',
@@ -211,14 +212,15 @@ function landingMarkdown(products, asOf, { members, showcases, ctx }) {
     lines.push(`### ${product.name}`, '', `- Id: ${product.id}`, `- Latest: ${product.latest ? `${product.latest.version}${product.latest.published_at ? ` (${product.latest.published_at.slice(0, 10)})` : ''}` : 'not released through the showcases'}`, `- Kind: ${product.kind}; status: ${product.status}`,
       `- Channels: ${product.channels.map((channel) => `${channel.id} ${channel.version || 'no version (not compared)'}${channel.behind ? ' (behind the latest)' : ''}`).join(', ')}`, `- Passport: [${product.name}/index.md](${product.name}/index.md); as data: [${product.name}/index.json](${product.name}/index.json)`, '', ...said(product.title, product.about, product.description), '');
   }
-  lines.push(...stopMarkdown('line'), '## Machine-readable', '', '- [The family as JSON](index.json)', '- [The schema of a passport](schema/product.v1.json)', '- [Releases as an Atom feed](feed.xml)', '- [llms.txt](llms.txt)', '');
+  lines.push(...stopMarkdown('line'), '## Machine-readable', '', '- [The family as JSON](index.json)', '- [The schema of a passport](schema/product.v1.json)', '- [Releases as an Atom feed](feed.xml)', ...(notes.length ? [`- [The changelog of Hugs](${NOTES_PATH}index.md): its releases, newest first; the latest is ${notes[0].tag}`] : []), '- [llms.txt](llms.txt)', '');
   return lines.join('\n');
 }
 
-const landingJson = (products, asOf, { members, showcases, ctx }) => ({
+const landingJson = (products, asOf, { members, showcases, ctx, notes }) => ({
   schema: 1, document: 'line', line: ctx.name, site: `${ctx.site}/`, as_of: asOf,
   how_to_read: HOW_TO_READ.filter((line) => line.startsWith('- ')).map((line) => line.slice(2).replaceAll('**', '')),
   stop_if: stopIf('line'),
+  changelog: notes.length ? { latest: notes[0].tag, page: NOTES_PATH, record: `${NOTES_PATH}index.json` } : null,
   flows: flowsOf(members).map((flow) => ({ id: flow.id, status: flow.status })),
   records: Object.fromEntries(members.map((member) => [member.repository, { type: member.type, total: member.items.length, written_by_release: count(member) }])),
   catalogs: showcases.map((entry) => ({ id: entry.type, repository: entry.repository, domain: entry.host, url: entry.href, what: entry.what })),
@@ -239,11 +241,13 @@ function landingFeed(products, ctx) {
   return `<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom"><id>${esc(SITE)}</id><title>Hugs: releases of the family</title><updated>${esc(fresh[0]?.latest.published_at || new Date(0).toISOString())}</updated><link href="${attr(SITE)}"/><link rel="self" href="${attr(SITE)}feed.xml"/><author><name>${esc(ctx.name)}</name></author>\n${entries}\n</feed>\n`;
 }
 
-const landingLlms = (products, ctx) => ['# Hugs', '', `> Open source distribution, by ${ctx.name}: the front doors of its tools. Every page has a Markdown twin at index.md and a record at index.json in the same folder.`, '', '## Start here', '', '- [The family](index.md): how to read these pages, the status, every product', '- [The family as JSON](index.json)', '- [The schema of a passport](schema/product.v1.json)', '- [Releases](feed.xml): Atom', '', '## Products', '', ...products.map((product) => `- [${product.name}](${product.name}/index.md): ${product.kind}${product.latest ? `, ${product.latest.version}` : ''}`), ''].join('\n');
+const landingLlms = (products, ctx, notes) => ['# Hugs', '', `> Open source distribution, by ${ctx.name}: the front doors of its tools. Every page has a Markdown twin at index.md and a record at index.json in the same folder.`, '', '## Start here', '', '- [The family](index.md): how to read these pages, the status, every product', '- [The family as JSON](index.json)', '- [The schema of a passport](schema/product.v1.json)', '- [Releases](feed.xml): Atom', ...(notes.length ? [`- [The changelog of Hugs](${NOTES_PATH}index.md): what each release of Hugs changed, newest first`] : []), '', '## Products', '', ...products.map((product) => `- [${product.name}](${product.name}/index.md): ${product.kind}${product.latest ? `, ${product.latest.version}` : ''}`), ''].join('\n');
 
 // members: the showcases of cards of the family, each { repository, type, view, site, host, items }; showcases: every
-// showcase of the lock, as the bar names it; announcements: those of the changelogs of the family; family: { name, site }.
-export function buildLanding({ members, showcases, family, facts = {}, announcements = [], snapshot = null }) {
+// showcase of the lock, as the bar names it; announcements: those of the changelogs of the family; family: { name, site };
+// notes: the release notes of Hugs as readNotes gives them, or null.
+export function buildLanding({ members, showcases, family, facts = {}, announcements = [], snapshot = null, notes = null }) {
+  const told = notes?.notes || [];
   const ctx = { name: family.name, site: family.site };
   const products = passports(members, facts.repositories || {}, announcements);
   for (const product of products) if (RESERVED.has(product.name)) throw new CheckError(`the product name ${product.name} is taken by the site itself`);
@@ -261,12 +265,14 @@ export function buildLanding({ members, showcases, family, facts = {}, announcem
   const palette = [
     ...products.map((product) => ({ title: product.title, hint: `${product.name} ${product.about}`, more: `${product.description || ''} ${product.theme || ''} ${product.kind || ''}`.trim(), group: product.latest?.version || product.kind, href: `${product.name}/`, icon: product.emoji })),
     ...showcases.map((entry) => ({ title: entry.host, hint: entry.what, group: 'showcase', href: entry.href, icon: '◐' })),
+    ...(told.length ? [{ title: 'Changelog of Hugs', hint: 'What each release of Hugs changed', group: told[0].tag, href: NOTES_PATH, icon: '◷' }] : []),
     { title: 'Read this page as an agent', group: 'view', href: '#agents', view: 'agents', icon: '◇' },
   ];
-  const footLinks = (prefix) => `<div><h4>Readers</h4><ul><li><a href="${prefix}index.md">Markdown</a></li><li><a href="${prefix}index.json">JSON</a></li><li><a href="${prefix}feed.xml">Atom feed</a></li><li><a href="${prefix}schema/product.v1.json">Passport schema</a></li></ul></div>`;
+  const hugsLinks = (prefix) => (told.length ? `<div><h4>Hugs</h4><ul><li><a href="${prefix}${NOTES_PATH}">Changelog</a></li><li><a href="https://github.com/${attr(notes.repository)}">Source</a></li></ul></div>` : '');
+  const footLinks = (prefix) => `${hugsLinks(prefix)}<div><h4>Readers</h4><ul><li><a href="${prefix}index.md">Markdown</a></li><li><a href="${prefix}index.json">JSON</a></li><li><a href="${prefix}feed.xml">Atom feed</a></li><li><a href="${prefix}schema/product.v1.json">Passport schema</a></li></ul></div>`;
   const files = new Map(); const copies = [];
   const site = `${ctx.site}/`;
-  const about = { members, showcases, ctx };
+  const about = { members, showcases, ctx, notes: told };
   files.set('index.html', page({
     hub: 'hugs', root: '', title: 'Hugs · You release. People and agents install.', description: 'Hugs turns each release of an open source tool into a front door: one page where people and their agents find how to install it, upgrade it and reach its makers.', canonical: site,
     body: landingBody({ products, shown, featured, members, showcases, json, markdown, channelHref, asOf, announcements, ctx }),
@@ -282,7 +288,7 @@ export function buildLanding({ members, showcases, family, facts = {}, announcem
   files.set('index.md', landingMarkdown(products, asOf, about));
   files.set('index.json', `${JSON.stringify(landingJson(products, asOf, about), null, 2)}\n`);
   files.set('feed.xml', landingFeed(products, ctx));
-  files.set('llms.txt', landingLlms(products, ctx));
+  files.set('llms.txt', landingLlms(products, ctx, told));
   files.set('schema/product.v1.json', `${JSON.stringify(productSchema(ctx.site), null, 2)}\n`);
   const pageCtx = { palette, line, footLinks, channelHref: (channel) => channel.page, asOf, site: ctx.site };
   for (const product of products) {
@@ -291,6 +297,11 @@ export function buildLanding({ members, showcases, family, facts = {}, announcem
     files.set(`${product.name}/index.json`, `${JSON.stringify(json.get(product.name), null, 2)}\n`);
     files.set(`${product.name}/latest.json`, `${JSON.stringify(latestJson(product), null, 2)}\n`);
     if (product.icon) copies.push([product.icon, `${product.name}/icon.svg`]);
+  }
+  if (told.length) {
+    const built = buildNotes(notes, { site: ctx.site, line, palette, footLinks });
+    for (const [path, text] of built.files) files.set(path, text);
+    copies.push(...built.copies);
   }
   return { files, copies, products, asOf };
 }

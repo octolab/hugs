@@ -11,8 +11,11 @@
 // that was announced and not delivered, in all three forms.
 // A page about what comes next says its status and the status of each of its steps in all three forms too:
 // the page in plain sight, next to the words of the step, the twin in the line of the step, the record in its fields.
+// The release notes of Hugs list every note, the newest first by its version, and each note says its tag, its slogan,
+// its address and its release on GitHub on its page and in its twin.
 
 import { posix } from 'node:path';
+import { compare } from './version.mjs';
 
 const plain = (html) => html.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const text = (html) => plain(html.replace(/<[^>]+>/g, ''));
@@ -182,10 +185,50 @@ export function verify(texts, written = [...texts.keys()]) {
     }
   }
 
+  // The release notes: the stream and every note name the same tag, slogan and address, the newest first.
+  for (const [path, body] of texts) {
+    if (!path.endsWith('index.json')) continue;
+    let record; try { record = JSON.parse(body); } catch { continue; }
+    if (record.document !== 'release-notes' && record.document !== 'release-note') continue;
+    const dir = posix.dirname(path);
+    const markdown = texts.get(posix.join(dir, 'index.md')); const html = texts.get(posix.join(dir, 'index.html'));
+    if (!markdown || !html) { say(path, 'has no page or no Markdown twin next to it'); continue; }
+    for (const condition of record.stop_if || []) if (!markdown.includes(condition.text)) say(path, `index.md does not carry the condition to stop "${condition.id}"`);
+    const visible = text(html);
+    if (record.document === 'release-notes') {
+      if (!record.items?.length) { say(path, 'lists no release'); continue; }
+      if (record.latest !== record.items[0].tag) say(path, `the latest is ${record.latest}, and the first in the list is ${record.items[0].tag}`);
+      const listed = new Set(record.items.map((item) => posix.join(dir, item.record)));
+      for (const other of texts.keys()) if (other.endsWith('index.json') && !listed.has(other) && other.startsWith(`${dir}/`) && json(other)?.document === 'release-note') say(path, `${other} is a note the stream does not list`);
+      record.items.forEach((item, index) => {
+        const next = record.items[index + 1];
+        if (next && compare(item.tag, next.tag) <= 0) say(path, `${item.tag} stands before ${next.tag}: the newest comes first`);
+        if (!says(visible, item.tag) || !visible.includes(item.slogan)) say(path, `the page does not name ${item.tag} and its slogan`);
+        if (!says(markdown, item.tag) || !markdown.includes(item.slogan)) say(path, `index.md does not name ${item.tag} and its slogan`);
+        const own = json(posix.join(dir, item.record));
+        if (own?.document !== 'release-note') { say(path, `${item.tag} has no note at ${item.record}`); return; }
+        for (const field of ['tag', 'slogan', 'description', 'url', 'release']) if (own[field] !== item[field]) say(path, `${item.tag}: the stream says ${field} is ${item[field]}, the note says ${own[field]}`);
+        if (own.latest !== (index === 0)) say(path, `${item.tag}: the note and the stream disagree about the latest`);
+        if (own.newer !== (record.items[index - 1]?.tag || null) || own.older !== (next?.tag || null)) say(path, `${item.tag}: the note names other neighbours than the stream`);
+      });
+      if (!html.includes(`<span class="chip mono">${record.latest}</span> <span class="chip on">latest</span>`) || (html.match(/<span class="chip on">latest<\/span>/g) || []).length !== 1) say(path, `the page does not mark ${record.latest}, and only it, as the latest`);
+    } else {
+      if (!says(visible, record.tag) || !visible.includes(record.slogan)) say(path, 'the page does not name the tag and the slogan of the note');
+      if (record.description && (!visible.includes(record.description) || !markdown.includes(record.description))) say(path, 'the page or index.md does not carry the description of the note');
+      if (!says(markdown, record.tag) || !markdown.includes(record.slogan)) say(path, 'index.md does not name the tag and the slogan of the note');
+      if (canonical(html) !== record.url) say(path, `the page names the address ${canonical(html)}, the note names ${record.url}`);
+      if (!markdown.includes(`Address: ${record.url}`)) say(path, 'index.md does not name the address of the note');
+      if (!html.includes(`href="${record.release}"`)) say(path, 'the page does not link the release on GitHub');
+      if (!markdown.includes(`Release: ${record.release}`)) say(path, 'index.md does not name the release on GitHub');
+      for (const [side, tag] of [['newer', record.newer], ['older', record.older]]) if (tag && !html.includes(`href="../${tag}/"`)) say(path, `the page does not lead to the ${side} note ${tag}`);
+    }
+  }
+
   // The index of the line and the structured data of the landing name the same versions as the passports.
   const line = json('index.json');
   if (line?.document === 'line') {
     for (const condition of line.stop_if || []) if (!(texts.get('index.md') || '').includes(condition.text)) say('index.json', `index.md does not carry the condition to stop "${condition.id}"`);
+    if (line.changelog && json(line.changelog.record)?.latest !== line.changelog.latest) say('index.json', `the changelog of Hugs at ${line.changelog.record} does not name ${line.changelog.latest} as its latest`);
     for (const product of line.products) {
       const passport = json(product.passport);
       if (!passport) { say('index.json', `${product.name} has no passport at ${product.passport}`); continue; }
@@ -227,7 +270,9 @@ export function verify(texts, written = [...texts.keys()]) {
     }
     if (path.endsWith('.md')) {
       const dir = posix.dirname(path);
-      for (const match of body.matchAll(/\]\(([^)\s]+)\)/g)) {
+      // a link set as code is text, not a link
+      const prose = body.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, '').replace(/(`+)[^\n]*?\1/g, '');
+      for (const match of prose.matchAll(/\]\(([^)\s]+)\)/g)) {
         const target = match[1];
         if (/^(https?:|mailto:|#)/.test(target)) continue;
         let file = posix.normalize(posix.join(dir, target.replace(/[?#].*$/, '')));
