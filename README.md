@@ -1,6 +1,6 @@
 # 👐 Hugs
 
-> You release. People and agents install.
+> You build. Hugs distributes.
 
 A release is not yet a delivery: the people who use a tool need a way to get it that fits them. Hugs packs every release of an open-source tool for the channels its users already install from, and gives them one way back to its makers. Each product gets a front door: one page where people and their agents find how to install the tool, upgrade it and reach its makers. Everything is static files on the maker's own domain; there is no application server to maintain.
 

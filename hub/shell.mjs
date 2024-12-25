@@ -153,7 +153,7 @@ ${body}
   <div class="wrap foot-in">
     <div>
       <a class="mark" href="${attr(home)}">${MARK}<span>Hugs</span></a>
-      <p style="margin-top:12px;max-width:34ch">Every release, packed for the channels people install from. Static files, no tracking and no third-party requests.</p>
+      <p style="margin-top:12px;max-width:34ch">Helping open source makers deliver value in the AI age.</p>
     </div>
     ${line.length ? `<div><h4>The family</h4><ul>${line.map((entry) => `<li><a href="${attr(entry.href)}">${esc(entry.host)}</a></li>`).join('')}</ul></div>` : ''}
     ${footLinks || ''}

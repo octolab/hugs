@@ -158,8 +158,8 @@ function landingBody({ products, shown, featured, members, showcases, json, mark
   <div class="wrap lp-hero-in">
     <div class="lp-hero-copy">
       <p class="eyebrow rise">Open source distribution · by ${esc(ctx.name)}</p>
-      <h1 class="display words" id="top"><span class="line">You release.</span> <span class="line">People and agents <span class="spectrum-line">install.</span></span></h1>
-      <p class="lead rise" style="--i:2">Hugs packs every release for the channels your users already install from, and gives them one way back to you.</p>
+      <h1 class="display words" id="top"><span class="line">You build.</span> <span class="line">Hugs <span class="spectrum-line">distributes.</span></span></h1>
+      <p class="lead rise" style="--i:2">Tag a release and it shows up wherever people and their agents install.</p>
       <p class="hero-actions rise" style="--i:3"><a class="btn primary" href="#door">Open a front door <span class="arr">↓</span></a><a class="btn" href="#tools" data-palette-open>Find a tool <span class="kbd" data-needs-js>⌘K</span></a></p>
     </div>
     <div class="lp-hero-mark rise" style="--i:1">${relief('logo', '', { lazy: false })}</div>
@@ -274,7 +274,7 @@ export function buildLanding({ members, showcases, family, facts = {}, announcem
   const site = `${ctx.site}/`;
   const about = { members, showcases, ctx, notes: told };
   files.set('index.html', page({
-    hub: 'hugs', root: '', title: 'Hugs · You release. People and agents install.', description: 'Hugs turns each release of an open source tool into a front door: one page where people and their agents find how to install it, upgrade it and reach its makers.', canonical: site,
+    hub: 'hugs', root: '', title: 'Hugs · You build. Hugs distributes.', description: 'Hugs turns each release of an open source tool into a front door: one page where people and their agents find how to install it, upgrade it and reach its makers.', canonical: site,
     body: landingBody({ products, shown, featured, members, showcases, json, markdown, channelHref, asOf, announcements, ctx }),
     twins: [{ label: 'index.md', href: 'index.md', kind: 'markdown' }, { label: 'index.json', href: 'index.json', kind: 'json' }, { label: 'llms.txt', href: 'llms.txt', kind: 'markdown' }, { label: 'feed.xml', href: 'feed.xml', kind: 'xml' }, { label: 'schema', href: 'schema/product.v1.json', kind: 'json' }],
     palette, line, self: './', home: './',
