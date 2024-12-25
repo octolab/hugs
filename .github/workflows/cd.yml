@@ -78,7 +78,7 @@ jobs:
       - name: Check the note and the picture
         if: steps.released.outputs.released != 'true'
         id: note
-        uses: octomation/changelog-action@4fe6f9b7e97656bedf9697887005613a8283a9db # v0.2.2
+        uses: octomation/changelog-action@1f8ba5c97e89b0266649750baf43c991204ce99f # v0.2.2
         with:
           command: check
           source-tag: ${{ inputs.tag || github.ref_name }}
@@ -197,7 +197,7 @@ jobs:
           repositories: kamil.samigullin.info
       - name: Announce the release
         if: steps.preflight.outputs.ready == 'true'
-        uses: octomation/changelog-action@4fe6f9b7e97656bedf9697887005613a8283a9db # v0.2.2
+        uses: octomation/changelog-action@1f8ba5c97e89b0266649750baf43c991204ce99f # v0.2.2
         with:
           token: ${{ steps.changelog.outputs.token }}
           catalog-repository: octopot/kamil.samigullin.info
@@ -216,7 +216,7 @@ jobs:
           repositories: changelog
       - name: Announce the release in the changelog of the line
         if: steps.preflight.outputs.ready == 'true'
-        uses: octomation/changelog-action@4fe6f9b7e97656bedf9697887005613a8283a9db # v0.2.2
+        uses: octomation/changelog-action@1f8ba5c97e89b0266649750baf43c991204ce99f # v0.2.2
         with:
           token: ${{ steps.line.outputs.token }}
           catalog-repository: octolab/changelog
