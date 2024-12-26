@@ -16,7 +16,7 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-12-09T17:47:10Z
-updatedAt: 2026-12-09T17:47:10Z
+updatedAt: 2026-12-14T15:40:12Z
 lastEditedAt: null
 closedAt: null
 ---
@@ -50,3 +50,18 @@ The workflows of the hub actions and of the catalogs of the line that run on mac
 ## Out of scope
 
 Dropping macOS support of the products; Linux and Windows jobs; self-hosted runners.
+
+<!-- 2026-12-14T15:28Z https://github.com/octolab/hugs/issues/92#issuecomment-7704186794
+Decision of 2026-12-14: macOS jobs run only when a workflow is dispatched by hand with the new boolean input `macos` (default false). Pushes, pull requests, schedules and a release (`cd` runs `ci` on the tag as a reusable workflow) never wait for a macOS runner.
+
+- octomation/brew-action `ci.yml`: the job "Installing a real Formula" runs on `ubuntu-24.04` with the Homebrew of the image, on `macos-15` when dispatched with `macos`. It passed on Linux in the run of 0a5df22.
+- octomation/install-action `ci.yml`: the real install runs on `ubuntu-24.04`, `ubuntu-24.04-arm` and Alpine; `macos-15` and `macos-15-intel` join the matrix when dispatched with `macos`.
+- octolab/install `ci.vendor.yml`: the same matrix rule for the vendored tools.
+- octolab/homebrew-tap `ci.maintainer.yml`, `ci.sparkle.yml`: the Formula installs on Linux with the Homebrew of the image, on `macos-latest` when dispatched with `macos`.
+
+AGENTS.md of each says that macOS is hygiene and how to run it. Still open here: a bounded wait for a runner when macOS is dispatched, and where a macOS failure is reported beyond the run itself.
+-->
+
+<!-- 2026-12-14T15:40Z https://github.com/octolab/hugs/issues/92#issuecomment-7704552798
+Correction: octolab/install keeps no macOS job at all. Its vendored tools (atlas, gh, gum, jq) are in homebrew-core now, so `dist/vendor/` and `ci.vendor.yml` are removed instead of being made manual. The arm64 Linux runner gets no brew job: Homebrew is omitted from the `ubuntu-24.04-arm` image ("no packages for Arm Linux").
+-->
