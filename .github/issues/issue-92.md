@@ -12,13 +12,13 @@ assignees:
 milestone: null
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-09T17:47:10Z
-updatedAt: 2026-12-14T15:40:12Z
+updatedAt: 2026-12-15T09:37:12Z
 lastEditedAt: null
-closedAt: null
+closedAt: 2026-12-15T09:37:12Z
 ---
 
 # line: macOS jobs must not block CI on main
@@ -64,4 +64,9 @@ AGENTS.md of each says that macOS is hygiene and how to run it. Still open here:
 
 <!-- 2026-12-14T15:40Z https://github.com/octolab/hugs/issues/92#issuecomment-7704552798
 Correction: octolab/install keeps no macOS job at all. Its vendored tools (atlas, gh, gum, jq) are in homebrew-core now, so `dist/vendor/` and `ci.vendor.yml` are removed instead of being made manual. The arm64 Linux runner gets no brew job: Homebrew is omitted from the `ubuntu-24.04-arm` image ("no packages for Arm Linux").
+-->
+
+<!-- 2026-12-15T09:37Z https://github.com/octolab/hugs/issues/92#issuecomment-7730298104
+State of 2026-12-15: no workflow of the line waits for a macOS runner unless a person asks for it. brew-action and install-action run macOS only when `ci` is dispatched with `macos`; octolab/install has no macOS job since its vendored tools are gone; octolab/homebrew-tap no longer has `ci.maintainer.yml` and `ci.sparkle.yml` (a076456), so it has no macOS job either.
+A bounded wait for a runner is not needed any more: a dispatched macOS run blocks no push, release or publication, and its result is the run the person started. AGENTS.md of each repository says that macOS is hygiene and how to run it. Closing.
 -->

@@ -12,13 +12,13 @@ assignees:
 milestone: null
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-14T15:27:39Z
-updatedAt: 2026-12-14T15:27:39Z
+updatedAt: 2026-12-15T09:16:03Z
 lastEditedAt: null
-closedAt: null
+closedAt: 2026-12-15T09:16:02Z
 ---
 
 # line: one deploy guard for every showcase, in Hugs
