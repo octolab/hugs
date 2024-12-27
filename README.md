@@ -10,7 +10,7 @@ Today Hugs runs the tools of OctoLab and is not open to other makers yet.
 
 1. A maker pushes a tag.
 2. The release workflow of the repository runs the actions it is set up for. Each action writes one record into its showcase: a repository with a `hugs.json` that says its type and its site.
-3. Each showcase checks its records against the contract and rebuilds its site with the action of this repository.
+3. Each showcase checks its records against the contract and rebuilds its site with the action of this repository; the same action guards the deploy, so a re-run of an old run does not put an old build over a newer site ([what it holds on](hub/README.md#the-guard-of-a-deploy)).
 4. Hugs joins the records of one product in the showcases of a family into its passport: the front door of the product, for a person, for an agent and for the installed program.
 
 The family of this repository is [`family.json`](family.json), and [`family.lock.json`](family.lock.json) holds the `hugs.json` of each of its showcases: a showcase finds the sites of its neighbours there.
@@ -50,7 +50,7 @@ Every page has a twin for an agent in the same folder: `index.md` and `index.jso
 | [`hub/`](hub/README.md) | The check and the build of any showcase, the site of a family, and the tests. |
 | [`schema/`](schema/) | The contract: one CUE package for `hugs.json`, the records of each type, a family and its lock, with examples. |
 | [`kit/`](kit/README.md) | The shared styles, scripts and pictures of the sites. |
-| [`action.yml`](action.yml) | The check and the build as an action, for a showcase that builds its own site with it. |
+| [`action.yml`](action.yml) | The check, the build and the guard of the deploy as an action, for a showcase that builds its own site with it. |
 | `family.json`, `family.lock.json` | The family of this repository and the `hugs.json` of its showcases. |
 | `.github/workflows/pages.yml` | Tests on every change; builds the site of the family from its showcases and deploys it to GitHub Pages when asked. |
 

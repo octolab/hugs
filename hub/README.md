@@ -1,12 +1,13 @@
 # The build of Hugs
 
-`hub/` checks a showcase against its contract and builds its site, for any showcase of the five types: install, brew, vanity, skills and changelog. It also builds the site of a family: the landing and the front door of every product, at hugs.octolab.net for the family of this repository. Everything is static and comes from the records of the showcases. There are no dependencies: Node 22 or newer is enough, and the build downloads the `cue` it checks records with, at a pinned version and by its SHA-256 (`cue.mjs`; `CUE_BIN` names one already there).
+`hub/` checks a showcase against its contract, builds its site and guards its deploy, for any showcase of the five types: install, brew, vanity, skills and changelog. It also builds the site of a family: the landing and the front door of every product, at hugs.octolab.net for the family of this repository. Everything is static and comes from the records of the showcases. There are no dependencies: Node 22 or newer is enough, and the build downloads the `cue` it checks records with, at a pinned version and by its SHA-256 (`cue.mjs`; `CUE_BIN` names one already there).
 
 ```sh
 node hub/hugs.mjs check --root <dir> --repository <owner/repo>
 node hub/hugs.mjs build --root <dir> --repository <owner/repo> --out <dir> [--family <lock>] [--manifest <file>]
 node hub/hugs.mjs lock [--family <family.json>] [--from <owner/repo>=<dir> ...]
 node hub/hugs.mjs site --out <dir> --from <owner/repo>=<dir> ... [--family <lock>] [--manifest <file>] [--notes <owner/repo>=<dir>]
+GH_TOKEN=<token> node hub/hugs.mjs guard --repository <owner/repo> --sha <commit> --started <UTC time> --attempt <n>  # may this build go live?
 node hub/serve.mjs --dir <dir>   # serve a built site on a free loopback port
 node --test 'hub/*.test.mjs'     # the tests
 GH_TOKEN=<token> node hub/take.mjs [--family <family.json>] --from <owner/repo>=<dir> ...  # read the facts of the repositories again, into family.facts.json
@@ -22,6 +23,19 @@ A showcase builds its own site with the action at the root of this repository, t
     out: _site
     # repository: owner/repo, the repository of the workflow by default
     # manifest: a file for the SHA-256 of every file of the site
+```
+
+The same action guards the deploy (below), in the job that deploys:
+
+```yaml
+- uses: octolab/hugs@<sha> # vX.Y.Z
+  with:
+    command: guard
+    sha: <the commit the site was built from>   # github.sha by default
+    started: <the start of the run, UTC>        # noted before the run read its commit
+    attempt: <github.run_attempt of the build job>
+    # token: the workflow token by default; the job needs deployments: read and contents: read
+    # the last step before actions/deploy-pages
 ```
 
 Dependabot of the showcase moves the commit with a pull request; a build that fails leaves what is deployed, and a change of this repository never reaches a showcase by itself. A release tag is set on a change of `hub/`, `kit/`, `schema/` or of the lock of the family.
@@ -89,6 +103,27 @@ Every twin carries `schema: 1` and `document`, which says what it is: `catalog`,
 - An argument it does not know: a misspelt flag never builds another site without a word.
 - A build that does not agree with itself. `check.mjs` runs on what the build has just written. Every command a page offers to copy says whose it is (the product or the record, the channel, the way and its role), and must be that command of the plan. Outside those blocks a page shows no other command: text set as code with more than one word must be a command of the plan or one the twin quotes for a neighbour. The twin names the commands of each channel under that channel, and no others. A version is compared as a whole word, in the data of a panel, in its visible words and in the structured data of the page. The index of a showcase and the index of the family agree with what they list. Every local link of a page or a twin leads to a file; no page loads anything from another origin. An announcement's page, twin, index and feed name the same day, words and address. The stream of the release notes lists them the newest first, and it and each note name the same tag, slogan, address and release on GitHub.
 
+## The guard of a deploy
+
+GitHub lets anyone with write access re-run the deploy job of an old run: it skips the checks and puts an old build over a newer site, and nothing is red. So every showcase runs `guard` in the job that deploys to GitHub Pages, as the last step before `actions/deploy-pages`: a re-run of that job runs the guard again. A guard in an earlier job would be skipped by such a re-run.
+
+`actions/deploy-pages` records the commit of the event, `GITHUB_SHA`, so a run builds and guards that commit; it deploys the artifact of its run, and a re-run of the deploy job alone takes the one of an earlier attempt, which may hold older data at the same commit (a site built from other repositories, or a daily build). The build uploads the artifact of Pages as `github-pages-<attempt>` and the deploy names it (`artifact_name` of `actions/deploy-pages`), so a re-run never leaves two artifacts for deploy-pages to choose from; a build that uploads through an action without a name for its artifact (`withastro/action`) keeps the default one, and the attempt rule still refuses a re-run of its deploy job alone. The live site is the commit of the last deployment of the environment `github-pages` whose latest status is success; a check of the live site after the deploy runs in a job of its own, since the deployment takes the result of the job that deploys. Every newer deployment of another commit, in any state, may be live too: Pages may have served its build before its job was cancelled or failed. The guard walks the deployments down to the live one, reads the API (`GITHUB_API_URL`, `deploy.mjs`) and, in order:
+
+1. refuses a commit other than `GITHUB_SHA`, when that is set;
+2. refuses an artifact built in another attempt of the run than `GITHUB_RUN_ATTEMPT`, when that is set (`--attempt`, the attempt of the build job): re-run all jobs, and the build makes a fresh one; so after a deploy job failed, re-running the failed jobs is refused too, and re-running all jobs is the way;
+3. refuses when a successful deployment was created after the run started (`--started`, noted before the run read its commit): it may hold a newer commit, or the same one with newer data. When it is this commit's own, it says so: a re-run of all jobs deploys it again;
+4. refuses a commit that is not in the history of the head of the default branch, whatever the rule of the environment allows;
+5. lets the first deploy go, with a notice, when nothing is or may be live;
+6. holds the commit to the live one and to every one that may be live. Identical to or ahead of each, it goes. Behind one, diverged from it, or compared with a commit GitHub no longer knows (404), it goes only when it is the head of the default branch: the branch was rewound or rewritten since (a reworded commit pushed with force), with a warning that names both commits. Otherwise it refuses.
+
+Every refusal from step 3 on, a roll back and an event commit lost to a rewrite included, names the way out: dispatch the delivery workflow on the default branch, and that run builds its head, which goes. A re-run of the refused run does not help, as it builds its own commit again. A failed deployment of a commit that is not in the history of the default branch refuses every run but that of the head until the next success: the head, or a dispatch on the default branch, clears it.
+
+A re-run of a run's check of the live site (its smoke test) after a newer run deployed checks the newer site against the older manifest and can fail: only the checks of the newest run are worth re-running.
+
+Every refusal and every takeover is an annotation of the run (`::error::`, `::warning::`, `::notice::`); a refusal exits with 1. Any other answer of the API fails the guard, after one retry of a 5xx or of a request or body that timed out: a 422 of a comparison is no proof of a rewrite.
+
+The guard holds while the deploys of a showcase take turns in one concurrency group that cancels nothing and keeps the pending runs (`queue: max`): with one pending run per group, a re-run of an old run would cancel the newest run waiting. `queue: max` keeps at most 100 pending runs and orders them by when they began waiting, which GitHub does not guarantee; when a newer run overtakes an older one, the older one is refused as behind, red, and the site stays right. GitHub re-runs a run with its own workflow file for 30 days, so a run made before a showcase took the guard can still deploy without it until those runs are deleted. A dispatch at an old tag runs that tag's workflow, without the guard, so the environment `github-pages` of every showcase must allow deployments from the default branch only.
+
 ## The parts
 
 | File | What it does |
@@ -109,4 +144,5 @@ Every twin carries `schema: 1` and `document`, which says what it is: `catalog`,
 | `cue.mjs` | The `cue` the check runs, at its pinned version. |
 | `version.mjs` | One order of versions, by the rules of Semantic Versioning. |
 | `take.mjs` | Reads the facts of the repositories. |
+| `deploy.mjs` | The guard of a deploy to GitHub Pages. |
 | `serve.mjs` | A local server that answers like GitHub Pages: an unknown address gets the `404.html` of the site, with status 404. |

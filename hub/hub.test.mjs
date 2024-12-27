@@ -639,7 +639,7 @@ test('the command line checks, builds and stops at what it does not know', async
   await assert.rejects(main(['check', '--root', folderOf('example/skills'), '--repository', 'not a repository']), /not owner\/repo/);
   await assert.rejects(main(['build', '--root', folderOf('example/skills'), '--repository', 'example/skills']), /--out is required/);
   await assert.rejects(main(['build', '--root', folderOf('example/skills'), '--repository', 'example/skills', '--out', join(scratch, 'x'), '--site', 'skills']), /the argument --site is not one of/);
-  await assert.rejects(main(['publish']), /the command publish is not one of check, build, lock, site/);
+  await assert.rejects(main(['publish']), /the command publish is not one of check, build, lock, site, guard/);
   const cli = spawnSync(process.execPath, [join(here, 'hugs.mjs'), 'check', '--root', join(scratch, 'nowhere'), '--repository', 'example/skills'], { encoding: 'utf8' });
   assert.equal(cli.status, 1);
   assert.match(cli.stderr, /^hugs: /);

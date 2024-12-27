@@ -1,5 +1,5 @@
-name: Check and build a showcase
-description: Checks a showcase of Hugs against its contract and builds its site.
+name: Check, build and guard a showcase
+description: Checks a showcase of Hugs against its contract, builds its site, and guards its deploy to GitHub Pages.
 author: OctoLab
 
 # A showcase takes this action by the commit of a release tag, as it takes any
@@ -11,10 +11,20 @@ author: OctoLab
 # with is downloaded at its pinned version and checked by its SHA-256.
 # The type and the site of the showcase come from its hugs.json; the sites of
 # its neighbours come from the lock of the family Hugs carries.
+# guard is the last step of the deploy job before actions/deploy-pages, where
+# a re-run of an old run's deploy job runs it again: it refuses a commit
+# other than the one of the event, an artifact of an earlier attempt (re-run
+# all jobs), a commit not on the default branch, one behind or diverged from
+# the live site or a newer deployment that may be live unless it is the head
+# of that branch, and any build once a successful deployment was created
+# after the run started. It holds while the deploys take turns in a
+# concurrency group that cancels nothing and keeps the pending runs (queue:
+# max). That job needs deployments: read and contents: read; hub/README.md
+# has the rules and the way out.
 
 inputs:
   command:
-    description: check, to check the showcase, or build, to check it and build its site.
+    description: check, to check the showcase, build, to check it and build its site, or guard, to refuse a deploy that would put an older site over the live one.
     required: false
     default: build
   root:
@@ -33,11 +43,27 @@ inputs:
     description: A file to write the SHA-256 of every file of the site into, by its address; build only.
     required: false
     default: ''
+  sha:
+    description: The commit the site was built from, the commit of the event that deploy-pages records; guard only.
+    required: false
+    default: ${{ github.sha }}
+  started:
+    description: When the run started, in UTC (YYYY-MM-DDTHH:MM:SSZ), noted before it read its commit; guard only, required there.
+    required: false
+    default: ''
+  attempt:
+    description: The attempt of the run that built the site, github.run_attempt of the build job; guard only, required there. A re-run of the deploy job alone deploys the artifact of that attempt, so the guard refuses it.
+    required: false
+    default: ''
+  token:
+    description: The token that reads the deployments, the commits and the comparison of two commits; guard only.
+    required: false
+    default: ${{ github.token }}
 
 runs:
   using: composite
   steps:
-    - name: Check and build
+    - name: Check, build or guard
       shell: bash
       env:
         COMMAND: ${{ inputs.command }}
@@ -45,6 +71,10 @@ runs:
         OUT: ${{ inputs.out }}
         REPOSITORY: ${{ inputs.repository }}
         MANIFEST: ${{ inputs.manifest }}
+        SHA: ${{ inputs.sha }}
+        STARTED: ${{ inputs.started }}
+        ATTEMPT: ${{ inputs.attempt }}
+        TOKEN: ${{ inputs.token }}
       run: |
         node -e 'const major = Number(process.versions.node.split(".")[0]); if (major < 22) { console.error(`Hugs needs Node 22 or newer, the runner has ${process.version}`); process.exit(1); }'
         case "$COMMAND" in
@@ -53,5 +83,6 @@ runs:
             set -- build --root "$ROOT" --repository "$REPOSITORY" --out "$OUT"
             if [ -n "$MANIFEST" ]; then set -- "$@" --manifest "$MANIFEST"; fi
             node "$GITHUB_ACTION_PATH/hub/hugs.mjs" "$@" ;;
-          *) echo "the command is check or build, not $COMMAND" >&2; exit 1 ;;
+          guard) GH_TOKEN="$TOKEN" node "$GITHUB_ACTION_PATH/hub/hugs.mjs" guard --repository "$REPOSITORY" --sha "$SHA" --started "$STARTED" --attempt "$ATTEMPT" ;;
+          *) echo "the command is check, build or guard, not $COMMAND" >&2; exit 1 ;;
         esac

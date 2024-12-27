@@ -27,9 +27,15 @@ on:
 permissions:
   contents: read
 
+# Runs of main and by hand take turns and none is cancelled: with one pending run per group, a re-run of an old run
+# would cancel the newest one waiting, and the guard then refuses the old one, so nothing deploys. queue: max keeps up
+# to 100 runs waiting, by when each began waiting, an order GitHub does not guarantee: an older run that a newer one
+# overtakes is refused as behind, and the site stays right. It cannot go with cancel-in-progress, so a pull request
+# queues its pushes too.
 concurrency:
   group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
+  queue: max
 
 jobs:
   # The name of this job is the check the branch asks for: it runs on every push and pull request.
@@ -65,7 +71,17 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     needs: test
     runs-on: ubuntu-latest
+    outputs:
+      started: ${{ steps.started.outputs.at }}
+      # the attempt that built the artifact the deploy takes
+      attempt: ${{ github.run_attempt }}
     steps:
+      # before the commit is read: a deployment created after this moment may be newer, and the guard of the
+      # deploy does not go over it
+      - name: Note the start of the run
+        id: started
+        run: echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "${GITHUB_OUTPUT}"
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -97,6 +113,8 @@ jobs:
       - name: Upload the site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
+          # one artifact per attempt: a re-run of the build never leaves deploy-pages two
+          name: github-pages-${{ github.run_attempt }}
           path: dist
 
   deploy:
@@ -105,15 +123,38 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     permissions:
+      contents: read
+      deployments: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      # The last step before the deploy, so a re-run of an old run's deploy job runs it again: the guard every
+      # showcase runs, from this commit.
+      - name: Guard the live site
+        uses: ./
+        with:
+          command: guard
+          started: ${{ needs.build.outputs.started }}
+          attempt: ${{ needs.build.outputs.attempt }}
 
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: github-pages-${{ needs.build.outputs.attempt }}
