@@ -1,0 +1,22 @@
+# the marketplace of hugs.json is the name of .claude-plugin/marketplace.json:
+# the commands of the site name it
+- name: Check the name of the marketplace
+  run: |
+    want="$(jq -r .marketplace hugs.json)"
+    have="$(jq -r .name .claude-plugin/marketplace.json)"
+    if [ "${want}" != "${have}" ]; then
+      echo "::error::hugs.json names the marketplace ${want}, and .claude-plugin/marketplace.json names ${have}"
+      exit 1
+    fi
+# the cards and the files of versions with the plugins, provenance.json, the
+# digests of the skill folders, the <tool>--v* tags (fetch-depth: 0),
+# plugin.json, marketplace.json and ownership.yml. In the mode of the
+# transition, as the OctoLab showcase runs it, a tag of a published version
+# not in the checkout yet is a warning: a publication sets its tag right after
+# its commit, and this run may read main in between. The README says when to
+# turn strict on.
+- name: Check the records of the showcase
+  uses: octomation/skills-action@59518b4be55050f7b8e7e92fcb1a104b022c54d8 # v0.4.0
+  with:
+    command: vet
+    mode: transition

@@ -1,0 +1,118 @@
+# Roll out a version
+
+The order is Hugs, then the showcases, then the actions, then the
+publishers. A reader goes before a writer: every definition of the contract
+is closed, so a reader older than a field refuses a document that carries
+it. Run the survey before and after.
+
+## A release of Hugs
+
+1. Hugs is tagged and released (`cd.yml`).
+2. Each showcase moves every pin of `octolab/hugs` to the commit of the tag,
+   in one commit: its CI checks that the workflows pin one version.
+3. The pull request builds the site with the new version before anything is
+   deployed. Merge it when it is green; a build that fails deploys nothing.
+
+Dependabot proposes the move once a week, as a pull request of its own:
+the starter keeps `octolab/hugs` out of the group of the other actions.
+Move the pin by hand when the rollout cannot wait for it, or when the
+showcase has no Dependabot:
+
+```sh
+git ls-remote https://github.com/octolab/hugs 'refs/tags/vX.Y.Z^{}'   # the commit, not the tag object
+```
+
+Then replace `octolab/hugs@<old sha> # vA.B.C` with `octolab/hugs@<sha> # vX.Y.Z`
+in every workflow of the showcase.
+
+A release that only changes the lock reaches a showcase the same way: the
+lock travels inside Hugs. A family other than OctoLab copies its new lock
+into each showcase instead.
+
+## From v0.1.x to v0.2.0
+
+v0.2.0 adds `command: guard` to the action. A pin moved by Dependabot
+builds as before; the guard needs a change of the deploy workflow, by hand,
+in the same pull request or the next:
+
+1. The job that builds notes the start of the run before it checks out the
+   commit, `echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"` into an output, and
+   passes `github.run_attempt` as an output too.
+2. The artifact of the site is `github-pages-${{ github.run_attempt }}` on
+   upload, and `artifact_name: github-pages-<attempt of the build>` of
+   `actions/deploy-pages`, so a re-run never finds two.
+3. The deploy job gets `deployments: read` and `contents: read`, sets up
+   Node 22 or newer, and runs the guard as its last step before
+   `actions/deploy-pages`, with `started` and `attempt` from the build.
+4. The deploys wait in one concurrency group, `cancel-in-progress: false`
+   and `queue: max`; `.github/actionlint.yaml` ignores
+   `unexpected key "queue" for "concurrency" section`, which actionlint
+   does not know yet.
+5. The environment `github-pages` deploys from the default branch only.
+6. Runs made before the guard can still be re-run with their own workflow
+   for 30 days: delete them once the guard is in.
+
+`cd.docs.yml` of the starter, `scripts/showcase.mjs`, is the whole form; the
+survey names a workflow that deploys to Pages without the guard.
+
+## A release of an action
+
+The action keeps the CUE files of `schema/` byte for byte, and skills-action
+also the example of skills: a change of the contract reaches the actions
+after Hugs has it.
+
+1. The showcase of its type moves the pin of the action's check. How it
+   moves depends on the form:
+
+   | Form | Where | Who moves it |
+   | --- | --- | --- |
+   | `uses: octomation/<action>@<sha> # vX.Y.Z` | skills | Dependabot |
+   | `"changelog-action": "github:octomation/changelog-action#<sha>"` in `package.json` | changelog | Dependabot of npm, with `package-lock.json` |
+   | `npx … github:octomation/<action>#<sha> … # vX.Y.Z` | install, vanity | by hand |
+   | a checkout of `octomation/<action>` at `ref: <sha> # vX.Y.Z` | brew | by hand |
+
+   A showcase that pins the action in several workflows moves them in one
+   commit; the CI of the skills showcase refuses two versions.
+
+2. The publishers move their pins of the action. The skill of the channel
+   rewrites the areas of `cd.hub.yml` and the blocks of `AGENTS.md` when the
+   form changed; a plain bump is a pull request of Dependabot in the project.
+   For the changelog, the skill of changelog-action rewrites its link region.
+3. A card changes only with the next publication of its project. To publish
+   again without a release, the project runs its `Hubs` workflow
+   (`cd.hub.yml`) by hand; an empty tag means its latest stable release.
+
+The survey lists the cards each version of an action wrote. A derived card
+stays as `describe` wrote it until its project publishes for the first time.
+
+## A new optional field
+
+1. Hugs reads it and is released.
+2. The showcases pin that Hugs, and the check of the channel that knows it.
+3. The action writes it and is released.
+4. The publishers move to that action.
+
+A showcase that a writer reaches before its reader refuses the record: the
+survey names it as records written by a newer action than the showcase
+checks with. Move the showcase first; the publication runs again.
+
+## A new number of the contract
+
+1. Hugs adds the step from the number before in `hub/contract.mjs`, so it
+   reads both, and is released.
+2. Each showcase pins it, then raises `schema` of its `hugs.json`.
+3. The actions write the new number. Each refuses a showcase whose `schema`
+   is lower: `the showcase accepts contract N, and this action writes
+   contract M`.
+4. The publishers move and publish again. A record of the number before is
+   read with a warning that names it, until its project publishes again.
+
+## What never happens
+
+- A tag never moves, of Hugs, of an action, or of a showcase. A wrong
+  release is followed by the next one.
+- An action never checks the showcases that take its records: its own CI
+  holds it to the contract with fixtures, and when a new version reaches a
+  showcase, the red CI of that showcase is the signal.
+- A red `main` is fixed forward: undo the bump in a commit, or fix the data.
+  No force-push and no side branch around it.

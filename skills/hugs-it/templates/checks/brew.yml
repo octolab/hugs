@@ -1,0 +1,12 @@
+# the cards and the files of history against the package files, #BrewRecord
+# of the pinned brew-action and ownership.yml; cue is downloaded at its
+# pinned version and checked by its SHA-256
+- name: Checkout brew-action
+  uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+  with:
+    repository: octomation/brew-action
+    ref: 0a5df22ca9608a76a20a15f7a73294629a96e519 # v0.3.0
+    path: .brew-action
+    persist-credentials: false
+- name: Check the records
+  run: node .brew-action/scripts/catalog-check.mjs .

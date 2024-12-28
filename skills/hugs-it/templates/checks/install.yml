@@ -1,0 +1,8 @@
+# the records by the check of install-action: each a whole pair of a card and
+# its installer, valid by the schema, and each record of the repository the
+# line of its name in ownership.yml gives; it reads no gate
+- name: Check the records
+  env:
+    GH_TOKEN: ${{ github.token }}
+  run: |
+    npx -y github:octomation/install-action#c6dd7d69429b2f4bfb6d6397e24e17f6bab6e5d8 check --root . # v0.4.0

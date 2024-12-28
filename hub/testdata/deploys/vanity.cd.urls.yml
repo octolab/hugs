@@ -1,0 +1,346 @@
+name: Continuous delivery
+
+# The delivery of the site, which Hugs builds from hugs.json and the records:
+# on a push to main (a publication of vanity-action pushes with the token of
+# the Releaser App, and that push starts this workflow) and by hand. Like
+# every showcase, this one trusts the publish of vanity-action, which admits
+# a publisher by PUB_VANITY and keeps the names of the records, and checks
+# the records of the tree after the fact: it judges no push and reads no
+# PUB_VANITY. The build reads this repository and the lock of the family
+# Hugs carries: no neighbour's repository, no schedule, no event between
+# showcases. It builds the commit of its event, the one deploy-pages records
+# and the guard of the deploy holds to the live site.
+
+on:
+  push:
+    branches: [ main ]
+    paths: # hub: what rebuilds the site
+      - '.github/actions/**'
+      - '.github/settings.json'
+      - '.github/workflows/cd.urls.yml'
+      - 'bin/**'
+      - 'catalog/**'
+      - 'history/**'
+      - 'hugs.json'
+      - 'modules/**'
+      - 'ownership.yml'
+      - 'revoked/**'
+      - 'Makefile'
+      - 'Taskfile'
+
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: The reason for dispatching it manually.
+        type: string
+        default: manual healthcheck
+        required: true
+
+# No waiting run replaces another, they take turns (queue: max): with one
+# pending run per group, a re-run of an old run would cancel the newest one
+# waiting, and the guard then refuses the old one, so nothing deploys.
+# queue: max keeps up to 100 runs waiting, by when each began waiting, an
+# order GitHub does not guarantee: an older run that a newer one overtakes is
+# refused as behind, and the site stays right. The deploys take turns in the
+# job-level group pages-deploy below, which the guard needs. actionlint
+# 1.7.12 does not know queue: .github/actionlint.yaml lets it pass
+concurrency:
+  group: pages
+  cancel-in-progress: false
+  queue: max
+
+permissions:
+  contents: read
+
+# bin/ needs only the standard library of Python 3.9+: every job runs the
+# python3 of the runner image (3.12 on ubuntu-24.04); vanity-action vet and
+# Hugs need Node.js 22 or newer
+
+jobs:
+  check:
+    name: Checking
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      deployments: read
+    outputs:
+      base: ${{ steps.deployed.outputs.base }}
+      sha: ${{ steps.head.outputs.sha }}
+      started: ${{ steps.started.outputs.at }}
+
+    steps:
+      # before the commit is read: a deployment created after this moment
+      # may be newer, and the guard of the deploy does not go over it
+      - name: Note the start of the run
+        id: started
+        run: echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "${GITHUB_OUTPUT}"
+      # the commit of the event, once: the checks, the build, the deploy and
+      # the live check all take this commit, the one deploy-pages records
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Name the commit of the run
+        id: head
+        run: echo "sha=$(git rev-parse HEAD)" >> "${GITHUB_OUTPUT}"
+      # the commit of the last successful github-pages deployment when the
+      # head descends from it, or none: the live check expects a 404 for every
+      # page of it this build dropped. Who pushed what since is not asked
+      - name: Name the last deployment
+        id: deployed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          HEAD_SHA: ${{ steps.head.outputs.sha }}
+        run: |
+          set -euo pipefail
+          # every page of deployments, newest first; an API failure fails here
+          gh api --paginate "repos/${REPOSITORY}/deployments?environment=github-pages&per_page=100" \
+            --jq '.[] | "\(.id) \(.sha)"' > "${RUNNER_TEMP}/deployments"
+          base=
+          while read -r id sha; do
+            state=$(gh api "repos/${REPOSITORY}/deployments/${id}/statuses?per_page=1" --jq '.[0].state // ""')
+            if [[ ${state} == success ]]; then base=${sha}; break; fi
+          done < "${RUNNER_TEMP}/deployments"
+          if [[ -n ${base} ]] && ! git merge-base --is-ancestor "${base}" "${HEAD_SHA}"; then
+            echo "::warning::The last deployment ${base} is no ancestor of ${HEAD_SHA}: no page of it is checked to be gone."
+            base=
+          fi
+          echo "base=${base}" >> "${GITHUB_OUTPUT}"
+          echo "Last deployed: ${base:-none}"
+
+      # the check of the catalog by vanity-action at the version this file
+      # pins: hugs.json, every record against the contract, its bytes, the
+      # invariants of modules/ and the agreement of the records, one module
+      # name to one repository_id among them, on the whole tree
+      - name: Set up Node.js environment
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - name: Check the catalog
+        run: npx --yes github:octomation/vanity-action#45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d vet . # v0.3.0
+
+      # releases displace the seeds (version null) dumped from the submodules
+      - name: Report the self-publishing progress
+        run: python3 -I bin/catalog.py --root . progress --summary "${GITHUB_STEP_SUMMARY}"
+      # the rule of this showcase for the paths of modules: lengths a file
+      # system takes, and names kept free at the root of the site, without
+      # regard to case; the build checks them again against its manifest
+      - name: Check the paths of the modules
+        run: python3 -I bin/catalog.py --root . paths
+      # the check of Hugs: hugs.json, no data of the previous contract, every
+      # record against the contract, the files they name, the agreement of a
+      # card and its version, and no card or module on a path of the site
+      - name: Check the showcase with Hugs
+        uses: octolab/hugs@8b2f49e5819c21d09d7facca72006fb3dbee5464 # v0.2.0
+        with:
+          command: check
+          root: .
+
+  build:
+    name: Building
+    needs: [ check ]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      # the attempt that built the artifact the deploy takes
+      attempt: ${{ github.run_attempt }}
+
+    steps:
+      # the site reads the files of this commit only: the day of each version
+      # is in its file of version, not in the tags of the hub
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.check.outputs.sha }}
+          persist-credentials: false
+      - name: Set up GitHub Pages
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Check the custom domain
+        env:
+          PAGES_HOST: ${{ steps.pages.outputs.host }}
+        run: |
+          if [ "${PAGES_HOST}" != go.octolab.org ]; then
+            echo '::error::Set go.octolab.org as the custom domain in Settings > Pages before deploying.'
+            exit 1
+          fi
+      # the source, the domain and Enforce HTTPS, as .github/settings.json declares
+      - name: Check the Pages settings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 bin/pages.py settings
+
+      # Hugs builds the site from hugs.json, modules/, catalog/, history/ and
+      # revoked/: an import page per package and directory of every module, a
+      # card on the page of each public module, the index at / with the card
+      # of the root module, modules.yml and its own files under _hub/; the
+      # manifest holds the SHA-256 of every file it wrote, by its address
+      - name: Set up Node.js environment
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - name: Build the site with Hugs
+        uses: octolab/hugs@8b2f49e5819c21d09d7facca72006fb3dbee5464 # v0.2.0
+        with:
+          command: build
+          root: .
+          out: _site
+          manifest: _site.manifest.json
+      # every file of the manifest and no other, every import page of the
+      # entries against them (go-import and go-source first in the head), and
+      # no module path on a name the build keeps at its root
+      - name: Verify the build
+        run: make verify
+      # the go command against this build, before it is deployed
+      - name: Set up Go environment
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version: 1.27.4, cache: false }
+      # modules the maintainer chose, which sum.golang.org already knows
+      - name: Resolve modules through this build
+        timeout-minutes: 10
+        run: ./Taskfile resolve
+      # every released public module: what a publisher wrote, so a warning only
+      - name: Resolve every released module through this build
+        id: all
+        continue-on-error: true
+        # repositories a publisher names: a stalled clone must not hold the queue
+        timeout-minutes: 10
+        run: ./Taskfile resolve --all
+      - name: Warn about modules that do not resolve
+        if: steps.all.outcome == 'failure'
+        run: echo '::warning title=Resolve::A released module does not resolve through this build; see the step above. The deploy goes on.'
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        # one artifact per attempt: a re-run of the build never leaves deploy-pages two
+        with: { name: 'github-pages-${{ github.run_attempt }}', path: _site }
+      # the live check holds the site to this manifest, not to a build of its own
+      - name: Upload the manifest of the build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: manifest, path: _site.manifest.json, retention-days: 7 }
+
+  deploy:
+    name: Deploying
+    needs: [ check, build ]
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      deployments: read
+      id-token: write
+      pages: write
+
+    steps:
+      - name: Set up Node.js environment
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      # the guard every showcase runs, the last step before the deploy, where
+      # a re-run of an old run's deploy job runs it again (it skips the
+      # checks): it refuses a commit other than the one of the event, one not
+      # on main, any build once a successful deployment was created after this run
+      # started (a newer one may have, while this one waited for its turn in
+      # pages-deploy: then this job fails and never ends successfully without
+      # a deploy), and a commit behind the live one or diverged from it; a
+      # live commit that main lost to a rewind or a rewrite gives way to the
+      # head of main, with a warning
+      - name: Guard the live site
+        uses: octolab/hugs@8b2f49e5819c21d09d7facca72006fb3dbee5464 # v0.2.0
+        with:
+          command: guard
+          sha: ${{ needs.check.outputs.sha }}
+          started: ${{ needs.check.outputs.started }}
+          attempt: ${{ needs.build.outputs.attempt }}
+      - name: Deploy it to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: github-pages-${{ needs.build.outputs.attempt }}
+
+  # Pages answers from a CDN with a 10-minute cache: retry, do not ignore
+  live:
+    name: Verifying the live site
+    needs: [ check, deploy ]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.check.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      # the manifest of the build that went live, from the job that built it
+      - name: Download the manifest of the build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: manifest }
+      # this build's modules.yml, every import page of its manifest, and a 404
+      # for every page of the previous deployment this one dropped; no other
+      # run deploys while this one checks: the runs take turns in the group
+      # pages
+      - name: Verify every published package
+        env:
+          BASE: ${{ needs.check.outputs.base }}
+        run: |
+          python3 bin/verify.py --url https://go.octolab.org --packages --manifest _site.manifest.json \
+            ${BASE:+--previous "${BASE}"} --attempts 24 --delay 30
+      # the index, modules.yml and every file the index loads, byte for byte
+      # those of this build, a 404 for a missing path, and http:// redirecting
+      # to https:// (Enforce HTTPS); Pages caches / for 10 minutes: 48 tries
+      # 15 s apart outlast it
+      - name: Smoke-test the catalog page
+        run: python3 bin/pages.py smoke https://go.octolab.org/ --manifest _site.manifest.json --retries 48
+      # actions.sha_pinning_required of .github/settings.json against GitHub,
+      # after the deploy, so it never holds the site back: a difference fails
+      # with the gh command that aligns them; the workflow token may not read
+      # the permissions of actions (Administration read): on HTTP 403 it only
+      # warns and names pages.py doctor; any other error fails
+      - name: Check the SHA pinning of actions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 bin/pages.py pinning
+
+  # inline, not a local action: main may hold a change the checks rejected,
+  # and this job holds the Slack webhook
+  notify:
+    name: Notifying
+    needs: [ check, build, deploy, live ]
+    runs-on: ubuntu-24.04
+    if: ${{ !cancelled() }}
+    env:
+      SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+
+    steps:
+      - name: Define notification message
+        id: message
+        env:
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          DISPATCH_REASON: ${{ github.event.inputs.reason }}
+        run: |
+          if [[ -n "${COMMIT_MESSAGE}" ]]; then
+            message="${COMMIT_MESSAGE}"
+          elif [[ -n "${DISPATCH_REASON}" ]]; then
+            message="${DISPATCH_REASON}"
+          else
+            message='regular healthcheck'
+          fi
+          printf 'txt=%s\n' "${message%%$'\n'*}" >> "${GITHUB_OUTPUT}"
+      - name: Send Slack notification
+        if: ${{ env.SLACK_WEBHOOK != '' }}
+        continue-on-error: true
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
+        env:
+          SLACK_COLOR: ${{ contains(needs.*.result, 'failure') && 'failure' || 'success' }}
+          SLACK_FOOTER: made with ❤️ for everyone by <https://www.octolab.org/|OctoLab>
+          SLACK_ICON: https://cdn.octolab.org/geek/octolab.png
+          SLACK_MESSAGE: ${{ steps.message.outputs.txt }}
+          SLACK_TITLE: '🤴 ${{ github.repository }}: ${{ github.workflow }}'
+          SLACK_USERNAME: Notifier

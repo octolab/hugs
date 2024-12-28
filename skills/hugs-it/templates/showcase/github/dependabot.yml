@@ -1,0 +1,16 @@
+version: 2
+
+updates:
+  # every uses: is pinned by a commit SHA with its version in a comment
+  # (`@<sha> # vX.Y.Z`); Dependabot moves both
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: [ '*' ]
+        # Hugs comes alone: its pull request builds the site with the new
+        # version before anything is deployed
+        exclude-patterns: [ 'octolab/hugs' ]
+  {{NPM}}

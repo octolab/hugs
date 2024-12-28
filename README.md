@@ -2,7 +2,7 @@
 
 > You build. Hugs distributes.
 
-A release is not yet a delivery: the people who use a tool need a way to get it that fits them. Hugs packs every release of an open-source tool for the channels its users already install from, and gives them one way back to its makers. Each product gets a front door: one page where people and their agents find how to install the tool, upgrade it and reach its makers. Everything is static files on the maker's own domain; there is no application server to maintain.
+A release is not yet a delivery. Hugs packs every release of an open-source tool for the channels its users already install from, and gives each product a front door: one page where people and their agents find how to install the tool, upgrade it and reach its makers. Everything is static files on the maker's own domain, with no application server to maintain.
 
 Today Hugs runs the tools of OctoLab and is not open to other makers yet.
 
@@ -50,6 +50,7 @@ Every page has a twin for an agent in the same folder: `index.md` and `index.jso
 | [`hub/`](hub/README.md) | The check and the build of any showcase, the site of a family, and the tests. |
 | [`schema/`](schema/) | The contract: one CUE package for `hugs.json`, the records of each type, a family and its lock, with examples. |
 | [`kit/`](kit/README.md) | The shared styles, scripts and pictures of the sites. |
+| [`skills/hugs-it/`](skills/hugs-it/SKILL.md) | The agent skill of Hugs: deploy a family of showcases, keep it moving, read its refusals, and send each project to the skill of its channel. |
 | [`action.yml`](action.yml) | The check, the build and the guard of the deploy as an action, for a showcase that builds its own site with it. |
 | `family.json`, `family.lock.json` | The family of this repository and the `hugs.json` of its showcases. |
 | `.github/workflows/pages.yml` | Tests on every change; builds the site of the family from its showcases and deploys it to GitHub Pages when asked. |

@@ -1,0 +1,16 @@
+# vanity-action refuses a catalog without its root module,
+# modules/{{HOST}}.json: until the first publication, which is the module of
+# the host itself, modules/ does not exist and there is nothing to check
+- name: Look for the modules
+  id: modules
+  run: |
+    if [ -d modules ]; then
+      echo 'present=true' >>"${GITHUB_OUTPUT}"
+    else
+      echo '::notice::modules/ holds no module yet: the first publication is the root module, {{HOST}}'
+    fi
+# hugs.json, the records against the contract, the invariants of modules/,
+# ownership.yml and the agreement of the records
+- name: Check the catalog
+  if: steps.modules.outputs.present == 'true'
+  run: npx --yes github:octomation/vanity-action#45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d vet . # v0.3.0

@@ -1,0 +1,7 @@
+# actionlint 1.7.12 does not know the key queue of concurrency, which GitHub
+# documents (queue: max keeps up to 100 runs of a group waiting, in an order
+# GitHub does not guarantee)
+paths:
+  .github/workflows/**/*.yml:
+    ignore:
+      - 'unexpected key "queue" for "concurrency" section'

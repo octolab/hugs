@@ -1,0 +1,153 @@
+name: Documentation delivery
+
+# The site of the showcase, built by Hugs (octolab/hugs) from hugs.json and the
+# records the action of the channel writes. A publication pushes with the
+# token of the GitHub App, and such a push starts workflows: the site follows
+# the showcase without anyone touching it. The check of the channel and the
+# check of Hugs come first; a refusal deploys nothing, and the site keeps its
+# last deployment.
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'hugs.json'
+      - 'ownership.yml'
+      # the lock of a family other than OctoLab, with its family.json
+      - 'family.json'
+      - 'family.lock.json'
+      {{PATHS}}
+      - '.github/workflows/cd.docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Deploys take turns and none is cancelled: with one pending run per group, a
+# re-run of an old run would cancel the newest one waiting, and the guard then
+# refuses the old one, so nothing deploys. queue: max keeps up to 100 runs
+# waiting, in an order GitHub does not guarantee: an older run that a newer
+# one overtakes is refused as behind, and the site stays right.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  # The check of the channel runs the code of its action: in a job of its
+  # own, with a read-only token, whose workspace never reaches the artifact
+  # of Pages. It fixes the commit every later job builds, guards and deploys.
+  check:
+    name: Checking the records
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.checkout.outputs.sha }}
+      started: ${{ steps.started.outputs.at }}
+      {{CHECK_OUTPUTS}}
+
+    steps:
+      # before the commit is read: a deployment created after this moment
+      # may be newer, and the guard of the deploy does not go over it
+      - name: Note the start of the run
+        id: started
+        run: echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >>"${GITHUB_OUTPUT}"
+      # the commit of the event, which deploy-pages records: the guard holds
+      # that one to the live site, and refuses any other
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          {{FETCH}}
+          persist-credentials: false
+      - name: Fix the commit of this run
+        id: checkout
+        run: echo "sha=$(git rev-parse HEAD)" >>"${GITHUB_OUTPUT}"
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      {{CHANNEL}}
+
+  build:
+    name: Building
+    needs: [ check ]
+    {{BUILD_IF}}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ needs.check.outputs.sha }}
+      started: ${{ needs.check.outputs.started }}
+      # the attempt that built the artifact the deploy takes
+      attempt: ${{ github.run_attempt }}
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.check.outputs.sha }}
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Check the showcase
+        uses: octolab/hugs@{{HUGS_SHA}} # {{HUGS_TAG}}
+        with:
+          command: check
+          root: .
+      # offline: hugs.json, the records and the sites of the neighbours from
+      # the lock of the family; the SHA-256 of every file goes to the manifest
+      - name: Build the site
+        uses: octolab/hugs@{{HUGS_SHA}} # {{HUGS_TAG}}
+        with:
+          command: build
+          root: .
+          out: _site
+          manifest: ${{ runner.temp }}/site.manifest.json
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          # one artifact per attempt: a re-run of the build never leaves deploy-pages two
+          name: github-pages-${{ github.run_attempt }}
+          path: _site
+
+  deploy:
+    name: Deploying
+    needs: [ build ]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      deployments: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      # The last step before the deploy: a re-run of this job alone skips the
+      # build and its checks, and runs this again. The guard of Hugs refuses
+      # the artifact of an earlier attempt (re-run all jobs), a commit other
+      # than the one the build read, one not on main, one behind the live
+      # site or diverged from it unless it is the head of main, and any build
+      # once a successful deployment was created after this run started.
+      - name: Guard the live site
+        uses: octolab/hugs@{{HUGS_SHA}} # {{HUGS_TAG}}
+        with:
+          command: guard
+          sha: ${{ needs.build.outputs.sha }}
+          started: ${{ needs.build.outputs.started }}
+          attempt: ${{ needs.build.outputs.attempt }}
+      - name: Deploy it to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: github-pages-${{ needs.build.outputs.attempt }}

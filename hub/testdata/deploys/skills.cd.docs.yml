@@ -1,0 +1,277 @@
+name: Documentation delivery
+
+# Builds the catalog site with Hugs (octolab/hugs) from hugs.json, the cards
+# catalog/<tool>/index.json and the files of versions history/<tool>/<tag>.json,
+# and deploys it to GitHub Pages at the domain of .github/settings.json. A
+# pull request builds it only.
+#
+# First vet of skills-action checks the records against the plugins, then
+# check of Hugs checks the showcase against its contract; a refusal stops the
+# run, and the site keeps its last good deployment. The build writes the
+# SHA-256 of every file into a manifest: the build and the deployment are
+# checked against it.
+#
+# It runs on a publication in the showcase (a push to main that touches
+# plugins/, catalog/, history/ or ownership.yml; skills-action commits with
+# the token of the App, and that push starts workflows) and by hand. It keeps
+# no schedule: the neighbours of a card are the links its publisher passed,
+# and their sites come from the lock of the family the pinned Hugs carries.
+
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - '.github/actions/**'
+      - '.github/scripts/**'
+      - '.github/settings.json'
+      - '.github/workflows/cd.docs.yml'
+      - 'catalog/**'
+      - 'history/**'
+      - 'hugs.json'
+      - 'ownership.yml'
+      - 'plugins/**'
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/actions/**'
+      - '.github/scripts/**'
+      - '.github/settings.json'
+      - '.github/workflows/cd.docs.yml'
+      - 'catalog/**'
+      - 'history/**'
+      - 'hugs.json'
+      - 'ownership.yml'
+      - 'plugins/**'
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: The reason for dispatching it manually.
+        type: string
+        default: manual healthcheck
+        required: true
+
+# No waiting run replaces another, they take turns (queue: max), so a
+# deployment and its smoke test are never cut off halfway, and the deploys of
+# main take turns, which the guard needs. With one pending run per group, a
+# re-run of an old run would cancel the newest one waiting, and the guard
+# then refuses the old one, so nothing deploys.
+# queue: max keeps up to 100 runs waiting, by when each began waiting, an
+# order GitHub does not guarantee: an older run that a newer one overtakes is
+# refused as behind, and the site stays right. It cannot
+# go with cancel-in-progress, so the pushes to a pull request queue too.
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: false
+  queue: max
+
+permissions:
+  contents: read
+
+jobs:
+  # vet runs the code of skills-action: in a job of its own, with a
+  # read-only token, whose workspace never reaches the artifact of Pages. It
+  # fixes the commit every later job builds, deploys and checks
+  check:
+    name: Checking the records
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.checkout.outputs.sha }}
+      started: ${{ steps.started.outputs.at }}
+
+    steps:
+      # before the commit is read: a deployment created after this moment
+      # may be newer, and the guard of the deploy does not go over it
+      - name: Note the start of the run
+        id: started
+        run: echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >>"${GITHUB_OUTPUT}"
+      # The commit of the event, which deploy-pages records: the guard of the
+      # deploy holds that one to the live site, and refuses any other.
+      # fetch-depth: 0 for the <tool>--v* tags vet checks
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fix the commit of this run
+        id: checkout
+        run: echo "sha=$(git rev-parse HEAD)" >>"${GITHUB_OUTPUT}"
+      # the cards and the files of versions with the plugins, provenance.json,
+      # the digests of the skill folders and the <tool>--v* tags, as ci.yml
+      # checks them; a refusal stops the build and the deployment
+      - name: Check the records of the showcase
+        uses: octomation/skills-action@59518b4be55050f7b8e7e92fcb1a104b022c54d8 # v0.4.0
+        with:
+          command: vet
+          mode: transition
+
+  build:
+    name: Building
+    needs: [ check ]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      sha: ${{ needs.check.outputs.sha }}
+      started: ${{ needs.check.outputs.started }}
+      # the attempt that built the artifact the deploy takes
+      attempt: ${{ github.run_attempt }}
+      manifest: ${{ steps.built.outputs.manifest }}
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.check.outputs.sha }}
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - name: Test the Pages checks
+        run: node --test --test-concurrency=1 .github/scripts/*.test.mjs
+      # hugs.json, the layout, every card and file of a version against
+      # contract 1 of Hugs, and the files the records name
+      - name: Check the showcase
+        uses: octolab/hugs@8b2f49e5819c21d09d7facca72006fb3dbee5464 # v0.2.0
+        with:
+          command: check
+          root: .
+      - name: Set up GitHub Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      # the build bakes the site of hugs.json in: refuse a domain that
+      # .github/settings.json and hugs.json do not expect
+      - name: Check the Pages domain
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: node .github/scripts/pages.mjs pages "${BASE_URL}"
+      # the source, the domain and Enforce HTTPS, as .github/settings.json declares
+      - name: Check the Pages settings
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/pages.mjs settings
+
+      # hugs.json, the cards and the files of versions, the sites of the
+      # neighbours from the lock of Hugs; no other showcase and no API, only
+      # the pinned cue is downloaded. The SHA-256 of every file it writes
+      # goes to the manifest
+      - name: Build the site
+        uses: octolab/hugs@8b2f49e5819c21d09d7facca72006fb3dbee5464 # v0.2.0
+        with:
+          command: build
+          root: .
+          out: _site
+          manifest: ${{ runner.temp }}/site.manifest.json
+      # the folder is the build of the manifest, and its index shows every
+      # card at its version, with its page; the deployment gets the manifest
+      - name: Check the build
+        id: built
+        env:
+          MANIFEST: ${{ runner.temp }}/site.manifest.json
+        run: |
+          node .github/scripts/pages.mjs built _site "${MANIFEST}"
+          echo "manifest=$(jq -c . "${MANIFEST}")" >>"${GITHUB_OUTPUT}"
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        # one artifact per attempt: a re-run of the build never leaves deploy-pages two
+        with: { name: 'github-pages-${{ github.run_attempt }}', path: _site }
+
+  deploy:
+    name: Deploying
+    needs: [ build ]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      deployments: read
+      id-token: write
+      pages: write
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      # The last step before the deploy: a re-run of this job alone skips
+      # the checks and would deploy the artifact of an earlier attempt, and
+      # runs this again. The guard of Hugs refuses that artifact (re-run all
+      # jobs), a commit other than the one of the event, one not on main,
+      # one behind the live site or a newer deployment that may be live, or
+      # diverged from it, unless it is the head of main (a rewound or
+      # rewritten main deploys with a warning), and any build once a
+      # successful deployment was created after this run started. A newer
+      # commit has a run of its own waiting in the group; this job never
+      # skips the deploy and ends green, which would leave a successful
+      # deployment the guard takes for the live site
+      - name: Guard the live site
+        uses: octolab/hugs@8b2f49e5819c21d09d7facca72006fb3dbee5464 # v0.2.0
+        with:
+          command: guard
+          sha: ${{ needs.build.outputs.sha }}
+          started: ${{ needs.build.outputs.started }}
+          attempt: ${{ needs.build.outputs.attempt }}
+      - name: Deploy it to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: github-pages-${{ needs.build.outputs.attempt }}
+
+  # in a job of its own: the github-pages deployment takes the result of the
+  # deploy job, and a failed smoke test there would mark a site that is
+  # served as failed, so the guard would take an older commit for the live one
+  smoke:
+    name: Smoke-testing
+    needs: [ build, deploy ]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+
+    steps:
+      # the commit the build read tells which cards the site must show
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      # Pages may serve the previous deployment for a few minutes: retries
+      # 20×15s, until every card is at its version and every file of the
+      # manifest is the one of this build
+      - name: Smoke-test the site
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+          MANIFEST: ${{ needs.build.outputs.manifest }}
+        run: |
+          printf '%s' "${MANIFEST}" >"${RUNNER_TEMP}/site.manifest.json"
+          node .github/scripts/pages.mjs smoke "${PAGE_URL}" --manifest "${RUNNER_TEMP}/site.manifest.json"
+
+  notify:
+    name: Notifying
+    needs: [ check, build, deploy, smoke ]
+    runs-on: ubuntu-24.04
+    # every run but a pull request speaks, a failed one included
+    if: github.event_name != 'pull_request' && !cancelled()
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Send notification
+        uses: ./.github/actions/notify
+        with:
+          emoji: 📚
+          channel: ${{ secrets.SLACK_WEBHOOK }}
+          success: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}

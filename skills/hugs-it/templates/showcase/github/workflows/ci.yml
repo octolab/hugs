@@ -1,0 +1,59 @@
+name: Continuous integration
+
+# Checks the showcase on every change: the pins of the workflows, the check of
+# the action of the channel and the contract of Hugs, each taken by the commit
+# of its release tag, the same ones as in cd.docs.yml.
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check the showcase
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          {{FETCH}}
+          persist-credentials: false
+      # every uses: by the SHA of a release with its version in a comment
+      - name: Check that every action is pinned by its SHA
+        run: |
+          bad="$(grep -rnE '^[[:space:]-]*uses:[[:space:]]*[^.[:space:]][^[:space:]]*@' .github/workflows \
+            | grep -vE '@[0-9a-f]{40} # v[0-9]+\.[0-9]+\.[0-9]+$' || true)"
+          if [ -n "${bad}" ]; then
+            echo "${bad}"
+            echo '::error::pin every action of .github/workflows as @<sha> # vX.Y.Z'
+            exit 1
+          fi
+      # cd.docs.yml and this workflow build with one version of Hugs
+      - name: Check that the workflows pin one version of Hugs
+        run: |
+          pins="$(grep -rhoE 'uses:[[:space:]]*octolab/hugs@[^[:space:]]+' .github/workflows | sed -E 's/^uses:[[:space:]]*//' | sort -u)"
+          echo "${pins}"
+          if [ "$(grep -c . <<<"${pins}")" -ne 1 ]; then
+            echo '::error::.github/workflows must pin exactly one version of octolab/hugs'
+            exit 1
+          fi
+      {{CHECKS}}
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      {{CHANNEL}}
+      {{CI_EXTRA}}
+      # hugs.json, the layout and every record against the contract of Hugs
+      - name: Check the showcase
+        uses: octolab/hugs@{{HUGS_SHA}} # {{HUGS_TAG}}
+        with:
+          command: check
+          root: .

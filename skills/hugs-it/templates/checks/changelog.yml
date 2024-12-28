@@ -1,0 +1,19 @@
+# history/ comes with the first announcement: until then there is nothing to
+# check, build or deploy, since Hugs builds no changelog without one
+- name: Look for an announcement
+  id: history
+  run: |
+    if [ -d history ]; then
+      echo 'present=true' >>"${GITHUB_OUTPUT}"
+    else
+      echo '::notice::history/ holds no announcement yet: nothing to build until the first one'
+    fi
+# the check of the action that writes the announcements, at the commit
+# package.json pins: every announcement against the contract, its place
+# under history/, its picture, and ownership.yml
+- name: Install the check
+  if: steps.history.outputs.present == 'true'
+  run: npm ci
+- name: Check the announcements
+  if: steps.history.outputs.present == 'true'
+  run: npm run check
