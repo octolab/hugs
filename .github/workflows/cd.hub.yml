@@ -59,7 +59,7 @@ jobs:
       # hub:link:skills v1
       - name: Link skills
         continue-on-error: true
-        uses: octomation/skills-action@59518b4be55050f7b8e7e92fcb1a104b022c54d8 # v0.4.0
+        uses: octomation/skills-action@bbe682300faf47a2935ca8533b16f7a150233f26 # v0.4.1
         with:
           command: link
           tag: ${{ needs.tag.outputs.tag }}
@@ -100,7 +100,7 @@ jobs:
           owner: octolab
           repositories: skills
       - name: Publish skills
-        uses: octomation/skills-action@59518b4be55050f7b8e7e92fcb1a104b022c54d8 # v0.4.0
+        uses: octomation/skills-action@bbe682300faf47a2935ca8533b16f7a150233f26 # v0.4.1
         with:
           command: publish
           tag: ${{ needs.tag.outputs.tag }}

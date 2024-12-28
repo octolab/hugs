@@ -67,7 +67,7 @@ jobs:
           fi
       - name: Check the skill
         if: steps.skill.outputs.present == 'true'
-        uses: octomation/skills-action@59518b4be55050f7b8e7e92fcb1a104b022c54d8 # v0.4.0
+        uses: octomation/skills-action@bbe682300faf47a2935ca8533b16f7a150233f26 # v0.4.1
         with:
           command: check
           tool: hugs-it
@@ -257,8 +257,8 @@ jobs:
 
   hub:
     needs: [ release ]
-    if: ${{ !cancelled() && needs.release.result == 'success' && startsWith(github.ref, 'refs/tags/') }}
+    if: ${{ !cancelled() && needs.release.result == 'success' && (startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.tag != '')) }}
     uses: ./.github/workflows/cd.hub.yml
     with:
-      tag: ${{ github.ref_name }}
+      tag: ${{ inputs.tag || github.ref_name }}
     secrets: inherit
