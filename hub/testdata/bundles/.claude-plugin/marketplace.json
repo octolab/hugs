@@ -1,0 +1,23 @@
+{
+  "name": "octolab",
+  "description": "Skills to use OctoLab products",
+  "owner": {
+    "name": "OctoLab",
+    "url": "https://www.octolab.org/"
+  },
+  "plugins": [
+    {
+      "name": "reminders",
+      "description": "Teach your coding agent to read and change Markdown reminders with the Tact Reminders CLI and MCP tools",
+      "source": "./plugins/reminders"
+    },
+    {
+      "name": "elsewhere",
+      "description": "A plugin of another repository",
+      "source": {
+        "source": "github",
+        "repo": "acme/elsewhere"
+      }
+    }
+  ]
+}

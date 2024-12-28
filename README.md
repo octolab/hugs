@@ -25,6 +25,8 @@ The family of this repository is [`family.json`](family.json), and [`family.lock
 
 The changelog is a showcase too: one announcement per release, a page for each, under the page of its project.
 
+A showcase of skills may also serve several tools as one plugin, a bundle: it declares the bundle in its `hugs.json`, and Hugs builds the plugin from the skills the tools already published ([how](hub/README.md#bundles)).
+
 ## Where it stands
 
 A state is one of two words: **live** is in the build and checked by it, **building** has a part in the build. The state of delivery is counted from the records: delivery is live when, in every showcase of cards, two releases in a row of one product wrote their own records; a record the action of a showcase wrote of its own repository does not count. The build checks that a page, its Markdown twin and its record say the same word.
@@ -51,13 +53,14 @@ Every page has a twin for an agent in the same folder: `index.md` and `index.jso
 | [`schema/`](schema/) | The contract: one CUE package for `hugs.json`, the records of each type, a family and its lock, with examples. |
 | [`kit/`](kit/README.md) | The shared styles, scripts and pictures of the sites. |
 | [`skills/hugs-it/`](skills/hugs-it/SKILL.md) | The agent skill of Hugs: deploy a family of showcases, keep it moving, read its refusals, and send each project to the skill of its channel. |
-| [`action.yml`](action.yml) | The check, the build and the guard of the deploy as an action, for a showcase that builds its own site with it. |
+| [`action.yml`](action.yml) | The check, the build and the guard of the deploy as an action, for a showcase that builds its own site with it, and the bundles of a showcase of skills. |
 | `family.json`, `family.lock.json` | The family of this repository and the `hugs.json` of its showcases. |
 | `.github/workflows/pages.yml` | Tests on every change; builds the site of the family from its showcases and deploys it to GitHub Pages when asked. |
 
 ```sh
 node hub/hugs.mjs check --root <dir> --repository <owner/repo>   # check a showcase
 node hub/hugs.mjs build --root <dir> --repository <owner/repo> --out <dir>   # build its site
+node hub/hugs.mjs bundle --root <dir> --repository <owner/repo>   # build the bundles of a showcase of skills
 node hub/serve.mjs --dir <dir>   # serve a built site on a free loopback port
 node --test 'hub/*.test.mjs'     # the tests
 ```

@@ -643,7 +643,7 @@ test('the command line checks, builds and stops at what it does not know', async
   await assert.rejects(main(['check', '--root', folderOf('example/skills'), '--repository', 'not a repository']), /not owner\/repo/);
   await assert.rejects(main(['build', '--root', folderOf('example/skills'), '--repository', 'example/skills']), /--out is required/);
   await assert.rejects(main(['build', '--root', folderOf('example/skills'), '--repository', 'example/skills', '--out', join(scratch, 'x'), '--site', 'skills']), /the argument --site is not one of/);
-  await assert.rejects(main(['publish']), /the command publish is not one of check, build, lock, site, guard/);
+  await assert.rejects(main(['publish']), /the command publish is not one of check, build, bundle, lock, site, guard/);
   const cli = spawnSync(process.execPath, [join(here, 'hugs.mjs'), 'check', '--root', join(scratch, 'nowhere'), '--repository', 'example/skills'], { encoding: 'utf8' });
   assert.equal(cli.status, 1);
   assert.match(cli.stderr, /^hugs: /);
@@ -774,7 +774,9 @@ test('the code of Hugs names no host and no repository of a family', () => {
   for (const dir of [here, join(here, 'types')]) for (const file of readdirSync(dir).filter((name) => name.endsWith('.mjs') && !name.endsWith('.test.mjs'))) {
     const text = readFileSync(join(dir, file), 'utf8')
       // the shared file of the cue CLI names the actions it ships with and its cache, and no host
-      .replace(/octolab-cue-/g, '').replace(/OctoLab hub actions/g, '');
+      .replace(/octolab-cue-/g, '').replace(/OctoLab hub actions/g, '')
+      // the name of the digest of a skill, and Hugs naming itself as the builder of a bundle
+      .replace(/octolab-skill-sha256-v1/g, '').replace(/`octolab\/hugs@v\$\{VERSION\}`/g, '');
     assert.ok(!/octolab/i.test(text), `${file} names octolab`);
   }
 });

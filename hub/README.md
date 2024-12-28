@@ -1,10 +1,11 @@
 # The build of Hugs
 
-`hub/` checks a showcase against its contract, builds its site and guards its deploy, for any showcase of the five types: install, brew, vanity, skills and changelog. It also builds the site of a family: the landing and the front door of every product, at hugs.octolab.net for the family of this repository. Everything is static and comes from the records of the showcases. There are no dependencies: Node 22 or newer is enough, and the build downloads the `cue` it checks records with, at a pinned version and by its SHA-256 (`cue.mjs`; `CUE_BIN` names one already there).
+`hub/` checks a showcase against its contract, builds its site and guards its deploy, for any showcase of the five types: install, brew, vanity, skills and changelog; it also builds the bundles of a showcase of skills. It also builds the site of a family: the landing and the front door of every product, at hugs.octolab.net for the family of this repository. Everything is static and comes from the records of the showcases. There are no dependencies: Node 22 or newer is enough, and the build downloads the `cue` it checks records with, at a pinned version and by its SHA-256 (`cue.mjs`; `CUE_BIN` names one already there).
 
 ```sh
 node hub/hugs.mjs check --root <dir> --repository <owner/repo>
 node hub/hugs.mjs build --root <dir> --repository <owner/repo> --out <dir> [--family <lock>] [--manifest <file>]
+node hub/hugs.mjs bundle --root <dir> --repository <owner/repo> [--mode write|check|plan] [--plan <file>]
 node hub/hugs.mjs lock [--family <family.json>] [--from <owner/repo>=<dir> ...]
 node hub/hugs.mjs site --out <dir> --from <owner/repo>=<dir> ... [--family <lock>] [--manifest <file>] [--notes <owner/repo>=<dir>]
 GH_TOKEN=<token> node hub/hugs.mjs guard --repository <owner/repo> --sha <commit> --started <UTC time> --attempt <n>  # may this build go live?
@@ -38,13 +39,51 @@ The same action guards the deploy (below), in the job that deploys:
     # the last step before actions/deploy-pages
 ```
 
-Dependabot of the showcase moves the commit with a pull request; a build that fails leaves what is deployed, and a change of this repository never reaches a showcase by itself. A release tag is set on a change of `hub/`, `kit/`, `schema/` or of the lock of the family.
+A showcase of skills builds its bundles with the same action (below):
+
+```yaml
+- uses: octolab/hugs@<sha> # vX.Y.Z
+  with:
+    command: bundle
+    mode: write      # or check, or plan
+    root: .
+    # plan: the file of the plan, a new one outside the showcase; $RUNNER_TEMP/bundles-plan.json by default
+    # outputs: changed and removed, the bundles write wrote and removed; marketplace, true when it wrote the marketplace; plan, the file of the plan
+```
+
+Dependabot of the showcase moves the commit with a pull request; a build that fails leaves what is deployed, and a change of this repository never reaches a showcase by itself. A release tag is set on a change of `hub/`, `kit/`, `schema/` or of the lock of the family, and `hub/release.mjs` holds its version.
 
 ## A showcase and its family
 
 A showcase is a repository with a `hugs.json` at its root: the contract it follows (`schema: 1`), its type and its site, and for skills the name of its marketplace. Its repository is not written there: the build is given it (`--repository`, the repository of the workflow in the action). The contract is the package `schema/`.
 
-A family is a list of showcases, `family.json`: its name, the site of its front doors and the repositories of its showcases. `family.lock.json` next to it is the `hugs.json` of each, in the order of `family.json`, as `lock` took them from the folders `--from` names or from GitHub. A showcase knows only its own site; it finds the sites of its neighbours in the lock. `build` takes the lock of this repository unless `--family` names another. A showcase that is not in the lock builds without the bar of the family and without its neighbours, and a link of a record to a showcase that is not in the lock is not drawn. A link that names its showcase with another type than the lock gives it is not drawn either.
+A family is a list of showcases, `family.json`: its name, the site of its front doors and the repositories of its showcases. `family.lock.json` next to it is the `hugs.json` of each, without its `bundles`, in the order of `family.json`, as `lock` took them from the folders `--from` names or from GitHub. A showcase knows only its own site; it finds the sites of its neighbours in the lock. `build` takes the lock of this repository unless `--family` names another. A showcase that is not in the lock builds without the bar of the family and without its neighbours, and a link of a record to a showcase that is not in the lock is not drawn. A link that names its showcase with another type than the lock gives it is not drawn either.
+
+## Bundles
+
+A showcase of skills may declare bundles in its `hugs.json`: plugins it builds from the skills its tools published, which serve several tools as one plugin. The tools know nothing of them.
+
+```json
+"bundles": { "crew": { "description": "…", "skills": { "review": "pilot:pilot-review", "rocket": "rocket:rocket" } } }
+```
+
+A bundle and each skill in it are named as a skill (1 to 64 of `a-z0-9` and single hyphens), not by digits alone, and no skill of a bundle is named as the bundle: that name is its index. `bundle` reads `hugs.json`, `plugins/` and `.claude-plugin/marketplace.json`, and one function computes what every bundle should hold:
+
+| File | What it holds |
+| --- | --- |
+| `.claude-plugin/plugin.json` | The name, the description and the `owner` of the marketplace as `author`; no version. |
+| `skills/<name>/` | A byte copy of `plugins/<plugin>/skills/<skill>/`. When the name is not the skill's, the value of `name` in the frontmatter of `SKILL.md` is replaced by its bytes, in any form `publish` of skills-action accepts (plain, quoted, a block scalar), and every other byte stays, one that is no UTF-8 too. |
+| `skills/<bundle>/SKILL.md` | The index: the bundle's own skill, which only tells what it holds, a row per skill with the first sentence of its source. |
+| `README.md` | How to install it with Claude Code, Codex and the skills CLI, what it holds, the rule of names, and why it has an index and no version. |
+| `bundle.json` | `{"schema": 1, "bundle", "builder": "octolab/hugs@vX.Y.Z", "skills": {"<name>": {"from": "<plugin>:<skill>", "source", "copy"}}}`: the digests (octolab-skill-sha256-v1) of the source, the one its `provenance.json` records, and of the copy. |
+
+A generated name or description is in double quotes. A bundle holds no date, no version of a source and no commit: it changes with the bytes of a source, the declaration or the texts of Hugs, and a difference only in `builder` is no difference. Its entry in the marketplace, `{name, description, source: "./plugins/<bundle>"}`, stands after every other entry; the other entries stay as they are.
+
+- `--mode write` (the default) writes a bundle whole when its bytes differ, removes a bundle no longer declared (a folder with `bundle.json` and without `provenance.json`) with its entry, the very name and folder of the bundle, and names what it wrote and removed; with `GITHUB_OUTPUT` set it writes the outputs `changed`, `removed` and `marketplace` there. It writes into fresh folders of its own beside what it replaces, creates every file anew, and leaves nothing of them.
+- `--mode check` writes nothing and fails on any difference.
+- `--mode plan`, after `write`, gives the difference from the commit of the checkout as one JSON (`--plan <file>`, a new file outside the showcase, never one that is there already; or the standard output): `base`, the commit; `builder`; `bundles`, those it touches; `additions`, each a path and its contents in base64; `deletions`, each a path. It refuses a declared bundle whose folder the commit holds as anything but a bundle (a tool, a link, another folder): what a bundle owns is one rule for the working tree and the commit, a plain folder with `bundle.json` as a plain file and no `provenance.json`. Its paths are only inside `plugins/<bundle>/` of the declared bundles and of the bundles the commit holds, and `.claude-plugin/marketplace.json`. The additions are the files of the bundles as `write` left them and as the desired state verifies them, and the deletions come from the tree of the commit, whatever the ignore rules of the repository say; a folder whose name starts with a dot is no bundle there, as in the working tree. The marketplace of the plan is the one of the commit with the entries of the declared and removed bundles, and nothing else: a working file that differs from it otherwise is refused.
+
+`bundle` refuses a folder of `plugins/` whose name differs from a bundle or a source of `hugs.json` only in case, as a file system that ignores case takes one for the other, and asks what stands at a folder again right before it replaces or removes it. It refuses, before it computes anything, a symbolic link at `plugins/`, `.claude-plugin/`, the marketplace or the folder of a bundle. It refuses a bundle, declared or to remove, whose name or folder an entry of the marketplace takes otherwise, a bundle named as a tool (`plugins/<name>/provenance.json`), a folder in its place that is no bundle, a source that is a bundle, a link or anything but a plain file in a source, and a source whose digest is not the one its `provenance.json` records. A tool that is gone, revoked or without its `provenance.json`, is refused, and so is a skill its record lists and the showcase lacks: a skill leaves the bundle before its tool is revoked. A skill its tool no longer publishes, by a record that no longer lists it, keeps the copy built before while its digest is the `copy` of `bundle.json`, with a warning, and the other skills are built again; with no such copy it is refused.
 
 ## The check
 
@@ -133,6 +172,8 @@ The guard holds while the deploys of a showcase take turns in one concurrency gr
 | `family.mjs` | The family, its lock, and the neighbours and front door of a record. |
 | `types/` | One rule per type: where a card stands, the paths its site keeps, and the commands of a card, a version and a neighbour. |
 | `contract.mjs` | The number of the contract this Hugs reads, and the steps from earlier numbers. |
+| `release.mjs` | The version of this Hugs, the builder a bundle names. |
+| `bundle.mjs` | The bundles of a showcase of skills. |
 | `build.mjs` | The build of a showcase and of the site of a family, and the manifest. |
 | `catalogs.mjs` | A showcase of cards: its index, its pages and their twins. |
 | `inventory.mjs` | What install and vanity serve besides their cards. |

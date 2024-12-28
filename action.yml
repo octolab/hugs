@@ -1,5 +1,5 @@
 name: Check, build and guard a showcase
-description: Checks a showcase of Hugs against its contract, builds its site, and guards its deploy to GitHub Pages.
+description: Checks a showcase of Hugs against its contract, builds its site, builds the bundles of a showcase of skills, and guards its deploy to GitHub Pages.
 author: OctoLab
 
 # A showcase takes this action by the commit of a release tag, as it takes any
@@ -21,10 +21,16 @@ author: OctoLab
 # concurrency group that cancels nothing and keeps the pending runs (queue:
 # max). That job needs deployments: read and contents: read; hub/README.md
 # has the rules and the way out.
+# bundle builds the bundles hugs.json of a showcase of skills declares:
+# mode write writes plugins/<bundle>/ and the marketplace and gives the
+# outputs changed, removed and marketplace, check fails when they are not
+# built, and plan, after write, writes the difference from the commit of the
+# checkout into the file plan names, a new one outside the showcase (in the
+# temporary folder of the runner by default), for a commit made elsewhere.
 
 inputs:
   command:
-    description: check, to check the showcase, build, to check it and build its site, or guard, to refuse a deploy that would put an older site over the live one.
+    description: check, to check the showcase, build, to check it and build its site, bundle, to build the bundles of a showcase of skills, or guard, to refuse a deploy that would put an older site over the live one.
     required: false
     default: build
   root:
@@ -59,11 +65,34 @@ inputs:
     description: The token that reads the deployments, the commits and the comparison of two commits; guard only.
     required: false
     default: ${{ github.token }}
+  mode:
+    description: write, to build the bundles into the showcase, check, to fail when they are not built, or plan, to write the difference of the written bundles from the commit of the checkout into plan; bundle only.
+    required: false
+    default: write
+  plan:
+    description: The file to write the plan into, a new one outside the showcase; bundles-plan.json in the temporary folder of the runner by default; bundle with mode plan only.
+    required: false
+    default: ''
+
+outputs:
+  changed:
+    description: The bundles write wrote, separated by spaces; bundle only.
+    value: ${{ steps.run.outputs.changed }}
+  removed:
+    description: The bundles write removed, no longer declared, separated by spaces; bundle only.
+    value: ${{ steps.run.outputs.removed }}
+  marketplace:
+    description: true when write wrote .claude-plugin/marketplace.json, else false; bundle only.
+    value: ${{ steps.run.outputs.marketplace }}
+  plan:
+    description: The file plan wrote; bundle with mode plan only.
+    value: ${{ steps.run.outputs.plan }}
 
 runs:
   using: composite
   steps:
-    - name: Check, build or guard
+    - name: Check, build, bundle or guard
+      id: run
       shell: bash
       env:
         COMMAND: ${{ inputs.command }}
@@ -75,6 +104,8 @@ runs:
         STARTED: ${{ inputs.started }}
         ATTEMPT: ${{ inputs.attempt }}
         TOKEN: ${{ inputs.token }}
+        MODE: ${{ inputs.mode }}
+        PLAN: ${{ inputs.plan }}
       run: |
         node -e 'const major = Number(process.versions.node.split(".")[0]); if (major < 22) { console.error(`Hugs needs Node 22 or newer, the runner has ${process.version}`); process.exit(1); }'
         case "$COMMAND" in
@@ -83,6 +114,14 @@ runs:
             set -- build --root "$ROOT" --repository "$REPOSITORY" --out "$OUT"
             if [ -n "$MANIFEST" ]; then set -- "$@" --manifest "$MANIFEST"; fi
             node "$GITHUB_ACTION_PATH/hub/hugs.mjs" "$@" ;;
+          bundle)
+            set -- bundle --root "$ROOT" --repository "$REPOSITORY" --mode "$MODE"
+            if [ "$MODE" = plan ]; then
+              PLAN="${PLAN:-$RUNNER_TEMP/bundles-plan.json}"
+              set -- "$@" --plan "$PLAN"
+            fi
+            node "$GITHUB_ACTION_PATH/hub/hugs.mjs" "$@"
+            if [ "$MODE" = plan ]; then echo "plan=$PLAN" >> "$GITHUB_OUTPUT"; fi ;;
           guard) GH_TOKEN="$TOKEN" node "$GITHUB_ACTION_PATH/hub/hugs.mjs" guard --repository "$REPOSITORY" --sha "$SHA" --started "$STARTED" --attempt "$ATTEMPT" ;;
-          *) echo "the command is check, build or guard, not $COMMAND" >&2; exit 1 ;;
+          *) echo "the command is check, build, bundle or guard, not $COMMAND" >&2; exit 1 ;;
         esac

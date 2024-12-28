@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Hugs on the command line: check a showcase, build its site, take the lock of a family, build the site of a family,
-// guard the deploy of a site.
+// Hugs on the command line: check a showcase, build its site, build the bundles of a showcase of skills, take the
+// lock of a family, build the site of a family, guard the deploy of a site.
 //
 //   node hub/hugs.mjs check --root <dir> --repository <owner/repo>
 //   node hub/hugs.mjs build --root <dir> --repository <owner/repo> --out <dir> [--family <lock>] [--manifest <file>]
+//   node hub/hugs.mjs bundle --root <dir> --repository <owner/repo> [--mode write|check|plan] [--plan <file>]
 //   node hub/hugs.mjs lock [--family <family.json>] [--from <owner/repo>=<dir> ...]
 //   node hub/hugs.mjs site --out <dir> --from <owner/repo>=<dir> ... [--family <lock>] [--manifest <file>] [--notes <owner/repo>=<dir>]
 //   GH_TOKEN=<token> node hub/hugs.mjs guard --repository <owner/repo> --sha <commit> --started <UTC time> --attempt <n>
@@ -18,8 +19,8 @@
 // over the site of GitHub Pages live now (deploy.mjs), with the API at GITHUB_API_URL, the commit of the event in
 // GITHUB_SHA and the attempt of the run in GITHUB_RUN_ATTEMPT when they are set; a refusal exits with 1.
 
-import { existsSync, readdirSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { appendFileSync, existsSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { CheckError, REPOSITORY } from './showcase.mjs';
@@ -27,10 +28,12 @@ import { buildShowcase, buildFamily } from './build.mjs';
 import { FAMILY, HUGS, LOCK, lock } from './family.mjs';
 import { known } from './shell.mjs';
 import { ATTEMPT, guard, SHA, timeOf } from './deploy.mjs';
+import { bundle } from './bundle.mjs';
 
 const USAGE = {
   check: [{ '--root': 1, '--repository': 1 }, '--root <dir>, --repository <owner/repo>'],
   build: [{ '--root': 1, '--repository': 1, '--out': 1, '--family': 1, '--manifest': 1 }, '--root <dir>, --repository <owner/repo>, --out <dir>, --family <lock>, --manifest <file>'],
+  bundle: [{ '--root': 1, '--repository': 1, '--mode': 1, '--plan': 1 }, '--root <dir>, --repository <owner/repo>, --mode write|check|plan, --plan <file>'],
   lock: [{ '--family': 1, '--from': 1 }, '--family <family.json>, --from <owner/repo>=<dir>'],
   site: [{ '--out': 1, '--from': 1, '--family': 1, '--manifest': 1, '--notes': 1 }, '--out <dir>, --from <owner/repo>=<dir>, --family <lock>, --manifest <file>, --notes <owner/repo>=<dir>'],
   guard: [{ '--repository': 1, '--sha': 1, '--started': 1, '--attempt': 1 }, '--repository <owner/repo>, --sha <commit>, --started <UTC time>, --attempt <attempt of the build>'],
@@ -121,6 +124,36 @@ export async function main(argv, { log = console.log, warn = (line) => console.e
     }
     for (const line of verdict.lines) log(line);
     return verdict;
+  }
+  if (command === 'bundle') {
+    const mode = one(args, '--mode') || 'write';
+    const plan = one(args, '--plan');
+    if (plan && mode !== 'plan') throw new CheckError('--plan names the file of the plan: --mode plan only');
+    // the plan leaves the showcase: a file of its own outside it, created anew, never one a link leads to
+    const planFile = plan ? resolve(plan) : null;
+    if (planFile) {
+      let dir;
+      try { dir = realpathSync(dirname(planFile)); } catch { throw new CheckError(`--plan ${plan}: its folder is not there`); }
+      const inside = relative(realpathSync(resolve(need(args, '--root'))), join(dir, basename(planFile)));
+      // inside when the way from the root does not climb out of it: a first part .. whole, not ..plan.json
+      if (!isAbsolute(inside) && inside.split(sep)[0] !== '..') throw new CheckError(`--plan ${plan}: inside the showcase; the plan is written outside it, as into the temporary folder of the runner`);
+    }
+    const done = await bundle({ root: resolve(need(args, '--root')), repository: repositoryOf(args), mode });
+    for (const line of done.warnings) warn(line);
+    if (mode === 'plan') {
+      const text = `${JSON.stringify(done.plan, null, 2)}\n`;
+      if (planFile) {
+        try { writeFileSync(planFile, text, { flag: 'wx' }); } catch (error) { throw new CheckError(`--plan ${plan}: ${error.code === 'EEXIST' ? 'something is there already; the plan is a file of its own' : error.message}`); }
+        log(`planned ${done.plan.additions.length} additions and ${done.plan.deletions.length} deletions on ${done.plan.base} into ${planFile}`);
+      } else log(text.trimEnd());
+    } else if (mode === 'write') {
+      for (const name of done.changed) log(`wrote plugins/${name}/`);
+      for (const name of done.removed) log(`removed plugins/${name}/`);
+      if (done.marketplace) log('wrote .claude-plugin/marketplace.json');
+      if (!done.changed.length && !done.removed.length && !done.marketplace) log(`the bundles are built: ${done.bundles.join(', ') || 'none declared'}`);
+    } else log(`the bundles are built: ${done.bundles.join(', ') || 'none declared'}`);
+    if (env.GITHUB_OUTPUT && mode !== 'plan') appendFileSync(env.GITHUB_OUTPUT, `changed=${done.changed.join(' ')}\nremoved=${done.removed.join(' ')}\nmarketplace=${done.marketplace}\n`);
+    return done;
   }
   if (command === 'lock') {
     const taken = await lock({ family: resolve(one(args, '--family') || FAMILY), from: fromOf(args) });

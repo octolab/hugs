@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "tool": "reminders",
+  "version": "0.1.0",
+  "source": {
+    "repository": "tact-app/reminders",
+    "tag": "v0.1.0",
+    "commit": "b1034fd9a389f9a48db64c31f5d280efd118d1a4",
+    "path": "skills/reminders"
+  },
+  "digest": {
+    "algorithm": "octolab-skill-sha256-v1",
+    "value": "sha256:67b9fc7d36843d2d4ed56163e09b40f08f2203977cf64560a9fe0300b711b041"
+  },
+  "skills": {
+    "reminders": {
+      "path": "skills/reminders",
+      "digest": "sha256:67b9fc7d36843d2d4ed56163e09b40f08f2203977cf64560a9fe0300b711b041"
+    },
+    "sync": {
+      "path": "skills/sync",
+      "digest": "sha256:572d50f354e03aad059b925a8b79ea0b6e239b000ec86903589f8d6f4bdf9af9"
+    }
+  },
+  "publisher": "octomation/skills-action@v0.2.1"
+}

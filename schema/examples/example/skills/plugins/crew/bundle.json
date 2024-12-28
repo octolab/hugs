@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "bundle": "crew",
+  "builder": "octolab/hugs@v0.2.2",
+  "skills": {
+    "review": {
+      "from": "pilot:pilot-review",
+      "source": "sha256:eddfb29367c7f41f6ced1bf15d328a2cd6d11be6810abcc5fe9351942a97a508",
+      "copy": "sha256:01e35bbb82fec31960006d92a97ad5e99fd57a6167cb87ee1b5a20ec100aa0ac"
+    },
+    "rocket": {
+      "from": "rocket:rocket",
+      "source": "sha256:0752d6848d948476e993d94c3571bbe075fece0bd48a02dbceb75f20cd22b3dc",
+      "copy": "sha256:0752d6848d948476e993d94c3571bbe075fece0bd48a02dbceb75f20cd22b3dc"
+    }
+  }
+}

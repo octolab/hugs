@@ -1,0 +1,19 @@
+{
+  "name": "reminders",
+  "version": "0.1.0",
+  "description": "Teach your coding agent to read and change Markdown reminders with the Tact Reminders CLI and MCP tools",
+  "author": {
+    "name": "OctoLab",
+    "url": "https://www.octolab.org/"
+  },
+  "homepage": "https://reminders.octolab.org/",
+  "repository": "https://github.com/tact-app/reminders",
+  "license": "MIT",
+  "keywords": [
+    "reminders",
+    "markdown",
+    "obsidian",
+    "deadlines",
+    "cli"
+  ]
+}
