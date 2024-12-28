@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "site": "https://skills.example.org",
+  "marketplace": "example",
+  "bundles": {
+    "2024": {
+      "description": "The skills of the crew.",
+      "skills": { "review": "pilot:pilot-review" }
+    }
+  }
+}

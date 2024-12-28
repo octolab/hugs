@@ -128,13 +128,16 @@ export async function lock({ family = FAMILY, from = {}, out = join(dirname(reso
       if (!answer.ok) throw new CheckError(`${repository}: GitHub gives no hugs.json (${answer.status})`);
       text = await answer.text();
     }
-    let config;
-    try { config = JSON.parse(text); } catch (error) { throw new CheckError(`${repository}: hugs.json is not JSON: ${error.message}`); }
+    let parsed;
+    try { parsed = JSON.parse(text); } catch (error) { throw new CheckError(`${repository}: hugs.json is not JSON: ${error.message}`); }
     // the lock holds each hugs.json as this contract reads it
-    const read = admit(config, '#Showcase', { upgrades });
+    const read = admit(parsed, '#Showcase', { upgrades });
     if (read.refusal) throw new CheckError(`${repository}: hugs.json ${read.refusal}`);
     if (read.warning) warnings.push(`${repository}: hugs.json ${read.warning}`);
-    taken.push({ repository, config: read.document });
+    // the bundles of a showcase of skills are its own business: its neighbours need only its type and site; any
+    // other config is taken as it is, and #Lock refuses what it should not hold
+    const { bundles, ...config } = read.document;
+    taken.push({ repository, config: read.document?.type === 'skills' ? config : read.document });
   }
   const body = `${JSON.stringify({ schema: CONTRACT, showcases: taken }, null, 2)}\n`;
   const work = mkdtempSync(join(tmpdir(), 'hugs-lock-'));

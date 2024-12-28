@@ -2,5 +2,14 @@
   "schema": 1,
   "type": "skills",
   "site": "https://skills.example.org",
-  "marketplace": "example"
+  "marketplace": "example",
+  "bundles": {
+    "crew": {
+      "description": "The skills of the crew of a release: review a change, then start and stop the services of a project.",
+      "skills": {
+        "review": "pilot:pilot-review",
+        "rocket": "rocket:rocket"
+      }
+    }
+  }
 }

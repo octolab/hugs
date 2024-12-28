@@ -338,6 +338,10 @@ test('lock takes the hugs.json of every showcase of the family, in its order', a
   const asked = [];
   await lock({ family: join(dir, 'family.json'), from: { 'example/install': folderOf('example/install') }, out: join(dir, 'other.json'), vet, fetcher: async (url) => { asked.push(url); const repository = url.split('/').slice(3, 5).join('/'); return { ok: true, text: async () => readFileSync(join(folderOf(repository), 'hugs.json'), 'utf8') }; } });
   assert.deepEqual(asked, members.slice(1).map((repository) => `https://raw.githubusercontent.com/${repository}/HEAD/hugs.json`));
+  // bundles are left out of a showcase of skills only: on any other type the lock refuses them
+  const install = copyOf('example/install');
+  edit(join(install, 'hugs.json'), (config) => { config.bundles = { crew: { description: 'x', skills: { a: 'pilot:pilot' } } }; });
+  await assert.rejects(lock({ family: join(dir, 'family.json'), from: { ...from, 'example/install': install }, out: join(dir, 'third.json'), vet }), /does not pass #Lock/);
   // a lock that no longer follows family.json is refused
   edit(join(dir, 'family.json'), (said) => { said.showcases.reverse(); });
   await assert.rejects(readFamily(join(dir, 'family.lock.json'), { vet }), /take the lock again with lock/);

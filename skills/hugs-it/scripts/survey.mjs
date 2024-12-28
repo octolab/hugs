@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The survey of a family, read-only: for every showcase of family.json, its hugs.json against the lock of the
-// family, its ownership.yml and the guard of its deploy, the pins of octolab/hugs and of the actions in its
-// workflows, its cards by profile and by written_by, and the publishers whose records an older action wrote. It
-// writes nothing and changes nothing on GitHub.
+// family (bundles aside: the lock does not hold them), its ownership.yml and the guard of its deploy, the pins of
+// octolab/hugs and of the actions in its workflows, its cards by profile and by written_by, and the publishers whose
+// records an older action wrote. It writes nothing and changes nothing on GitHub.
 //
 //   node survey.mjs [--family <family.json>] [--from <owner/repo>=<dir> ...] [--offline] [--json]
 //
@@ -424,7 +424,9 @@ const AUXILIARY = /^\.[a-z0-9][a-z0-9-]*$/;
 const NEEDS_OUTPUT = (name) => ({ form: new RegExp(`^\\$\\{\\{ needs\\.[a-z_][a-z0-9_-]*\\.outputs\\.${name} \\}\\}$`), says: `\${{ needs.<job>.outputs.${name} }}` });
 const VALUES = new Map([
   ['hugs', {
-    command: ['check', 'build', 'guard'],
+    command: ['check', 'build', 'guard', 'bundle'],
+    // the mode of bundle, which builds the bundles of a showcase of skills
+    mode: ['write', 'check', 'plan'],
     root: ['.'],
     out: ['_site'],
     // outside _site: a manifest inside it would be uploaded over the files it lists
@@ -1123,6 +1125,8 @@ async function familyOf({ family, net, offline, cwd }) {
   return { where: `github.com/${HUGS}/family.json`, family: json(text, `${HUGS}/family.json`), lock: lock === null ? null : json(lock, `${HUGS}/family.lock.json`) };
 }
 
+// a lock holds the hugs.json of a showcase of skills without its bundles: a change of a bundle needs no new lock
+const unbundled = (config) => { if (!config || typeof config !== 'object' || Array.isArray(config) || config.type !== 'skills') return config; const { bundles, ...rest } = config; return rest; };
 const canonical = (value) => JSON.stringify(value, (_, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
 
 export async function survey({ family, from = {}, offline = false, net = null, cwd = process.cwd() } = {}) {
@@ -1225,7 +1229,7 @@ export async function survey({ family, from = {}, offline = false, net = null, c
     }
     if (fam.lock) {
       const entry = (fam.lock.showcases ?? []).find((item) => same(item.repository, repository));
-      if (entry && canonical(entry.config) !== canonical(shown.config)) say(repository, 'its hugs.json differs from the lock of the family: take the lock again and release Hugs, so its neighbours see it');
+      if (entry && canonical(unbundled(entry.config)) !== canonical(unbundled(shown.config))) say(repository, 'its hugs.json differs from the lock of the family: take the lock again and release Hugs, so its neighbours see it');
     }
     const hugs = shown.pins.filter((pin) => same(pin.repository, HUGS));
     const versions = [...new Set(hugs.map((pin) => pin.tag ?? pin.ref))];

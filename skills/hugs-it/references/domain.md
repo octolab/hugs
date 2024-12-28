@@ -42,6 +42,10 @@ and the check a showcase runs on its records. Each keeps the CUE files of
 
 `schema` is the highest contract it accepts; `site` is https and a host,
 with no path; `marketplace` is only for skills, the name its commands use.
+A showcase of skills may also declare `bundles`, from Hugs v0.2.2: each a
+plugin `plugins/<bundle>/` that `hugs bundle` builds from the skills its
+tools published, `{"<bundle>": {"description": "…", "skills": {"<name in the
+bundle>": "<plugin>:<skill>"}}}`. A showcase without bundles writes no key.
 The repository is not written there: the build is given it. A showcase holds
 data, its `ownership.yml` and its workflows; Hugs draws every page.
 
@@ -57,8 +61,9 @@ names.
 
 **Hugs.** octolab/hugs: the contract in `schema/`, the check, the build and
 the guard in `hub/`, the action in `action.yml`, and the lock of the
-OctoLab family. `node hub/hugs.mjs` has five commands: `check`, `build`,
-`lock`, `site`, `guard`; the action runs `check`, `build` and `guard`.
+OctoLab family. `node hub/hugs.mjs` has six commands: `check`, `build`,
+`bundle`, `lock`, `site`, `guard`; the action runs `check`, `build`,
+`bundle` (with `mode`: `write`, `check` or `plan`) and `guard`.
 
 **Family.** `family.json`, written by its owner:
 
@@ -67,8 +72,8 @@ OctoLab family. `node hub/hugs.mjs` has five commands: `check`, `build`,
 ```
 
 **Lock.** `family.lock.json` next to it: the `hugs.json` of every showcase,
-in the order of `family.json`, as `node hub/hugs.mjs lock` took them.
-Nobody edits it. A showcase knows only its own site and reads the sites of
+in the order of `family.json`, as `node hub/hugs.mjs lock` took them,
+without `bundles`: a change of a bundle needs no new lock. Nobody edits it. A showcase knows only its own site and reads the sites of
 its neighbours from the lock; a showcase outside the lock builds without the
 bar of the family and without neighbours.
 

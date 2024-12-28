@@ -159,7 +159,8 @@ for (const type of Object.keys(TYPES)) {
   test(`the starter of ${type}: hugs.json of the example, pinned workflows, and the check passes it empty`, async () => {
     const files = showcase(options(type));
     const byPath = Object.fromEntries(files.map((file) => [file.path, file.content]));
-    const example = readJson(join(EXAMPLES, 'example', FOLDER[type], 'hugs.json'));
+    // the starter declares no bundles: a showcase builds them once it has tools
+    const { bundles, ...example } = readJson(join(EXAMPLES, 'example', FOLDER[type], 'hugs.json'));
     assert.deepEqual(JSON.parse(byPath['hugs.json']), example);
     assert.deepEqual(Object.keys(byPath).sort(), ['.github/actionlint.yaml', '.github/dependabot.yml', '.github/workflows/cd.docs.yml', '.github/workflows/ci.yml', '.gitignore', 'README.md', 'hugs.json', 'ownership.yml', ...(type === 'skills' ? ['.claude-plugin/marketplace.json'] : []), ...(type === 'changelog' ? ['package-lock.json', 'package.json'] : [])].sort());
     assert.equal(byPath['ownership.yml'], '', 'ownership.yml: empty, no name claimed yet');
@@ -229,7 +230,7 @@ for (const type of Object.keys(TYPES)) {
       cpSync(join(source, rel), join(dir, rel));
     }
     const show = await main(['check', '--root', dir, '--repository', `example/${FOLDER[type]}`], quiet);
-    const expected = readJson(join(source, 'hugs.json'));
+    const { bundles, ...expected } = readJson(join(source, 'hugs.json'));
     assert.deepEqual(show.config, expected);
     if (type !== 'changelog') assert.ok(show.cards.length > 0, 'the cards of the example are read');
   });
@@ -459,6 +460,9 @@ test('the survey, offline: pins, cards, writers and findings of the example fami
   assert.ok(has(result, 'example/skills', /pins example\/skills-action by main, not by the commit of a release tag/));
   assert.ok(has(result, 'example/changelog', /no workflow pins octolab\/hugs/));
   assert.ok(!has(result, 'example/install', /differs from the lock/));
+  // the lock holds no bundles: a hugs.json that declares them is the one locked
+  assert.ok(readJson(join(from['example/skills'], 'hugs.json')).bundles);
+  assert.ok(!has(result, 'example/skills', /differs from the lock/));
   assert.ok(has(result, 'example/vanity', /\.github\/workflows\/cd\.docs\.yml:9 deploys to Pages without the guard of Hugs right before it/));
   assert.ok(!has(result, 'example/skills', /without the guard/));
   assert.ok(has(result, 'example/install', /has no ownership\.yml/));
@@ -1120,6 +1124,15 @@ test('the survey: npx pins need npx as the command, after any spaces before the 
   assert.deepEqual(pins(['      - run: |', `          GH_TOKEN=x ${npx(SHA_A)}`]), [['octomation/install-action', SHA_A]]);
 });
 
+test('the survey: bundles are left aside only in a showcase of skills', async () => {
+  const { family, from } = surveyed();
+  const path = join(from['example/install'], 'hugs.json');
+  writeFileSync(path, `${JSON.stringify({ ...readJson(path), bundles: { crew: { description: 'x', skills: { a: 'pilot:pilot' } } } }, null, 2)}\n`);
+  const result = await survey({ family, from, offline: true });
+  assert.ok(has(result, 'example/install', /differs from the lock of the family/));
+  assert.ok(!has(result, 'example/skills', /differs from the lock/));
+});
+
 test('the survey: Hugs is absent only from what it read', async () => {
   const { family, from } = surveyed();
   const dir = join(from['example/install'], '.github', 'workflows');
@@ -1174,6 +1187,20 @@ test('the survey: changes a maintainer could make to a showcase, each of them ou
   // two jobs whose ids differ in case are one name in an expression
   const starter = STARTER_DEPLOY();
   assert.notDeepEqual(status(starter.replace('\n  deploy:\n', '\n  Build:\n    runs-on: ubuntu-24.04\n    steps:\n      - run: echo\n\n  deploy:\n')), ['proven']);
+});
+
+test('the survey: a step of Hugs that checks the bundles keeps the proof, and leaves it in the job that builds', () => {
+  const skills = readFileSync(join(repo, 'hub', 'testdata', 'deploys', 'skills.cd.docs.yml'), 'utf8');
+  const vetStep = '          command: vet\n          mode: transition\n';
+  assert.ok(skills.includes(vetStep));
+  assert.deepEqual(status(skills), ['proven']);
+  const step = (mode) => `${vetStep}      - name: Check the bundles\n        uses: octolab/hugs@8b2f49e5819c21d09d7facca72006fb3dbee5464 # v0.2.2\n        with:\n          command: bundle\n          mode: ${mode}\n`;
+  assert.deepEqual(status(skills.replace(vetStep, step('check'))), ['proven']);
+  assert.deepEqual(status(skills.replace(vetStep, step('publish'))), ['unproven']);
+  // in the job that builds the artifact, Hugs only checks and builds
+  const build = '          command: check\n          root: .\n';
+  assert.ok(skills.includes(build));
+  assert.deepEqual(status(skills.replace(build, '          command: bundle\n          root: .\n')), ['unproven']);
 });
 
 test('the survey: a value is read apart from the comment after it, a mapping on one line from its braces alone', () => {

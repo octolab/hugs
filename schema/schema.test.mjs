@@ -111,11 +111,17 @@ test('the examples cover the cases of the contract', () => {
   assert.ok(refs.some((ref) => !family.includes(ref.showcase)), 'a link to a showcase outside the family');
 });
 
-test('the lock holds the hugs.json of every member, in the order of the family', () => {
+// The lock holds a hugs.json without its bundles: the neighbours of a showcase need only its type and site.
+test('the lock holds the hugs.json of every member, without its bundles, in the order of the family', () => {
   const family = json(join(examples, 'family.json'));
   const lock = json(join(examples, 'family.lock.json'));
   assert.deepEqual(lock.showcases.map((s) => s.repository), family.showcases);
-  for (const { repository, config } of lock.showcases) assert.deepEqual(config, json(join(examples, repository, 'hugs.json')));
+  for (const { repository, config } of lock.showcases) {
+    const { bundles, ...own } = json(join(examples, repository, 'hugs.json'));
+    assert.deepEqual(config, own);
+    assert.ok(!Object.hasOwn(config, 'bundles'), `${repository}: the lock holds no bundles`);
+  }
+  assert.ok(showcases.some((repository) => json(join(examples, repository, 'hugs.json')).bundles), 'a showcase with bundles');
 });
 
 test('the files a record names are there', () => {
@@ -160,6 +166,13 @@ const NEGATIVE = [
   ['showcase-skills-without-marketplace', '#Showcase', /^marketplace: field is required but not present/m],
   ['showcase-site-with-path', '#Showcase', /^site: invalid value "https:\/\/go\.example\.org\/modules"/m],
   ['showcase-of-unknown-type', '#Showcase', /^type: conflicting values "vanity" and "npm"/m],
+  ['showcase-bundles-not-skills', '#Showcase', /^bundles: field not allowed/m],
+  ['showcase-bundle-skill-named-as-bundle', '#Showcase', /^bundles\.crew\.skills\.crew: field not allowed/m],
+  ['showcase-bundle-without-skills', '#Showcase', /^bundles\.crew\.skills: invalid value \{\} \(does not satisfy struct\.MinFields\(1\)\)/m],
+  ['showcase-bundle-named-by-digits', '#Showcase', /^bundles\."2024": field not allowed/m],
+  ['showcase-bundle-skill-not-of-a-plugin', '#Showcase', /^bundles\.crew\.skills\.review: invalid value "pilot-review"/m],
+  ['showcase-bundle-with-version', '#Showcase', /^bundles\.crew\.version: field not allowed/m],
+  ['lock-with-bundles', '#Lock', /^showcases\.0\.config\.bundles: a lock holds no bundles/m],
 ];
 
 test('every negative example is listed', () => {

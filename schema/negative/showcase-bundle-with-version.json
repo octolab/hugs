@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "type": "skills",
+  "site": "https://skills.example.org",
+  "marketplace": "example",
+  "bundles": {
+    "crew": {
+      "description": "The skills of the crew.",
+      "version": "1.0.0",
+      "skills": { "review": "pilot:pilot-review" }
+    }
+  }
+}
