@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { apply, bundle, digestOf, fieldOf, filesOf, firstSentence, renamed } from './bundle.mjs';
 import { vetter, CheckError } from './showcase.mjs';
-import { BUILDER } from './release.mjs';
+import { BUILDER, VERSION } from './release.mjs';
 import { main } from './hugs.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -68,6 +68,14 @@ test('the digest of a skill is the one its provenance records, of one skill and 
   assert.equal(provenance.digest.algorithm, 'octolab-skill-sha256-v1');
   assert.equal(digestOf(filesOf(join(plugin, 'skills', 'reminders'), 'reminders')), provenance.digest.value);
   for (const [name, { digest }] of Object.entries(provenance.skills)) assert.equal(digestOf(filesOf(join(plugin, 'skills', name), name)), digest, name);
+});
+
+test('the version of Hugs is the version of its skill and of its newest release note', () => {
+  assert.match(VERSION, /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/);
+  assert.equal(BUILDER, `octolab/hugs@v${VERSION}`);
+  const skill = read(join(here, '..', 'skills', 'hugs-it'), 'SKILL.md');
+  assert.match(skill, new RegExp(`^  version: "${VERSION.replaceAll('.', '\\.')}"$`, 'm'));
+  assert.ok(existsSync(join(here, '..', 'docs', 'content', 'changelog', `v${VERSION}.md`)), `docs/content/changelog/v${VERSION}.md`);
 });
 
 test('the name of a skill is replaced in every form publish accepts, and nothing else', () => {
