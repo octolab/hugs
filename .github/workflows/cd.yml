@@ -3,6 +3,8 @@ name: cd
 # Publishes the GitHub release of a version tag, with the release note from
 # docs/content/changelog/ as its body, and announces it in the changelog of
 # the maker and in the changelog of the line with octomation/changelog-action.
+# The skill hugs-it is checked at the tag before the release and published to
+# the skills showcase after it, by cd.hub.yml on a tag push.
 # Immutable releases lock the tag once the release exists. Dispatch it for a
 # tag pushed before this workflow, or to announce a released tag again.
 
@@ -40,6 +42,36 @@ jobs:
           node-version: 24
       - name: Test
         run: node --test 'hub/*.test.mjs' 'schema/*.test.mjs'
+
+  # the skill at the tag passes what the skills showcase asks of it, its
+  # version the tag's, before the release locks the tag: the job hub publishes
+  # it only after the release. A tag from before the skill has none to check.
+  skill:
+    name: Checking the skill
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - name: Look for the skill
+        id: skill
+        run: |
+          if [ -f skills/hugs-it/SKILL.md ]; then
+            echo "present=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "::notice::the tag holds no skill: nothing to check"
+          fi
+      - name: Check the skill
+        if: steps.skill.outputs.present == 'true'
+        uses: octomation/skills-action@59518b4be55050f7b8e7e92fcb1a104b022c54d8 # v0.4.0
+        with:
+          command: check
+          tool: hugs-it
+          tag: ${{ inputs.tag || github.ref_name }}
 
   # the note and the picture pass what changelog-action asks of every
   # project: an announcement that would be refused never gets a release. The
@@ -99,7 +131,7 @@ jobs:
 
   release:
     name: Releasing
-    needs: [ test, note ]
+    needs: [ test, skill, note ]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -222,3 +254,11 @@ jobs:
           catalog-repository: octolab/changelog
           source-tag: ${{ inputs.tag || github.ref_name }}
           notes-url: https://hugs.octolab.net/changelog/{tag}/
+
+  hub:
+    needs: [ release ]
+    if: ${{ !cancelled() && needs.release.result == 'success' && startsWith(github.ref, 'refs/tags/') }}
+    uses: ./.github/workflows/cd.hub.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets: inherit

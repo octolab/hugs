@@ -7,21 +7,27 @@ on:
       - hub/**
       - kit/**
       - schema/**
+      - skills/**
+      - README.md
+      - docs/public/**
       - action.yml
       - family.json
       - family.lock.json
       - family.facts.json
-      - .github/workflows/pages.yml
+      - .github/workflows/**
   pull_request:
     paths:
       - hub/**
       - kit/**
       - schema/**
+      - skills/**
+      - README.md
+      - docs/public/**
       - action.yml
       - family.json
       - family.lock.json
       - family.facts.json
-      - .github/workflows/pages.yml
+      - .github/workflows/**
   workflow_dispatch:
 
 permissions:
@@ -158,3 +164,21 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
           artifact_name: github-pages-${{ needs.build.outputs.attempt }}
+
+  hub-check:
+    name: Hubs
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # hub:check begin
+      # hub:check:skills v1
+      - name: Check skills
+        if: ${{ !cancelled() }}
+        uses: octomation/skills-action@59518b4be55050f7b8e7e92fcb1a104b022c54d8 # v0.4.0
+        with:
+          command: check
+          tool: hugs-it
+      # /hub:check:skills
+      # hub:check end

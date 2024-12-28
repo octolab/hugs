@@ -1220,6 +1220,61 @@ test('the survey: a guard it cannot prove is a finding of its own, not a missing
   assert.deepEqual(result.showcases.find((entry) => entry.repository === 'example/install').deploys.map((deploy) => deploy.status), ['unproven']);
 });
 
+// The links of a release of Hugs: the changelog tells the skills showcase where the note of the release is. skills-action
+// drops its own showcase from the links it is given, so the link of the changelog is the neighbour the card keeps.
+test('the release: the links of cd.hub.yml carry the changelog of Hugs to the card of its skill', async (t) => {
+  const hub = readFileSync(join(repo, '.github', 'workflows', 'cd.hub.yml'), 'utf8');
+  const changelog = hub.indexOf('      - name: Link changelog\n');
+  const skills = hub.indexOf('      - name: Link skills\n');
+  assert.ok(changelog > hub.indexOf('# hub:links begin') && changelog < skills && skills < hub.indexOf('# hub:links end'), 'Link changelog, then Link skills, in the links region');
+  const step = hub.slice(changelog, skills);
+  assert.match(step, /uses: octomation\/changelog-action@[0-9a-f]{40} # v[0-9]+\.[0-9]+\.[0-9]+\n/);
+  assert.match(step, /command: link\n/);
+  assert.match(step, /catalog-repository: octolab\/changelog\n/);
+  assert.match(step, /link-file: \.hub-links\/changelog\.json\n/);
+  // the address of the notes is the one the release announces, and the one the site of Hugs serves its notes at
+  const notes = step.match(/notes-url: (\S+)\n/)?.[1];
+  assert.equal(notes, `https://hugs.octolab.net/${NOTES_PATH}{tag}/`);
+  for (const [line] of readFileSync(join(repo, '.github', 'workflows', 'cd.yml'), 'utf8').matchAll(/notes-url: \S+/g)) assert.equal(line, `notes-url: ${notes}`);
+  // the merge keeps every link file: the changelog's beside the skills'
+  if (spawnSync('jq', ['--version']).status !== 0) return t.skip('no jq');
+  const merge = hub.slice(hub.indexOf('      - name: Merge the links\n'));
+  const script = merge.slice(merge.indexOf('        run: |\n') + 15).split('\n').filter((line, i, all) => all.slice(0, i + 1).every((l) => l.startsWith('          '))).map((line) => line.slice(10)).join('\n');
+  const dir = fresh();
+  mkdirSync(join(dir, '.hub-links'));
+  // the links as the two actions write them, #ChangelogRef and #SkillsRef of the contract
+  const changelogLink = { type: 'changelog', showcase: 'octolab/changelog', name: 'hugs', tag: 'v0.2.1', notes: 'https://hugs.octolab.net/changelog/v0.2.1/', slogan: 'An agent skill for the whole domain' };
+  const skillsLink = { type: 'skills', showcase: 'octolab/skills', name: 'hugs-it', tag: 'v0.2.1', skills: ['hugs-it'] };
+  writeFileSync(join(dir, '.hub-links', 'changelog.json'), JSON.stringify(changelogLink));
+  writeFileSync(join(dir, '.hub-links', 'skills.json'), JSON.stringify(skillsLink));
+  const output = join(dir, 'output');
+  writeFileSync(output, '');
+  const run = spawnSync('bash', ['-e', '-c', script], { cwd: dir, env: { ...process.env, GITHUB_OUTPUT: output }, encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  const merged = readFileSync(output, 'utf8').replace(/^links=/, '').trim();
+  const links = JSON.parse(merged);
+  assert.deepEqual(links, [changelogLink, skillsLink]);
+  // the merged links pass #Neighbors, and so do the ones the card keeps: skills-action drops its own showcase
+  const file = join(dir, 'links.json');
+  writeFileSync(file, merged);
+  const kept = join(dir, 'kept.json');
+  writeFileSync(kept, JSON.stringify(links.filter((link) => link.showcase !== 'octolab/skills')));
+  const cue = await ensureCue();
+  const schema = readdirSync(join(repo, 'schema')).filter((name) => name.endsWith('.cue')).map((name) => join(repo, 'schema', name));
+  for (const path of [file, kept]) assert.deepEqual(cueVet(cue, ['-c', '-d', '#Neighbors', ...schema, path]), [], path);
+  const neighbour = JSON.parse(readFileSync(kept, 'utf8'));
+  assert.equal(neighbour.length, 1);
+  assert.equal(neighbour[0].notes, 'https://hugs.octolab.net/changelog/v0.2.1/');
+  assert.equal(neighbour[0].slogan, 'An agent skill for the whole domain');
+  // the job links gives the merge as its output, and Publish skills takes that output
+  assert.match(hub, /^ {6}links: \$\{\{ steps\.merge\.outputs\.links \}\}$/m);
+  assert.match(merge, /^ {8}id: merge$/m);
+  const publish = hub.slice(hub.indexOf('      - name: Publish skills\n'));
+  const end = publish.search(/\n {6}- |\n {2}[a-z]/);
+  assert.match(end > 0 ? publish.slice(0, end) : publish, /^ {10}links: \$\{\{ needs\.links\.outputs\.links \}\}$/m);
+  assert.match(hub, /^ {4}needs: \[ tag, links \]$/m);
+});
+
 test('the survey: a file it cannot read is one finding, and nothing in it is certified or pinned', async () => {
   const { family, from } = surveyed();
   writeFileSync(join(from['example/install'], '.github/workflows/cd.docs.yml'), STARTER_DEPLOY() + '\r        if: always()\n');
