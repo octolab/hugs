@@ -1,7 +1,8 @@
 name: cd
 
 # Publishes the GitHub release of a version tag, with the release note from
-# docs/content/changelog/ as its body, and announces it in the changelog of
+# docs/content/changelog/ as its body, once the tag is the version of
+# hub/release.mjs, and announces it in the changelog of
 # the maker and in the changelog of the line with octomation/changelog-action.
 # The skill hugs-it is checked at the tag before the release and published to
 # the skills showcase after it, by cd.hub.yml on a tag push.
@@ -40,6 +41,21 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
+      # the version Hugs writes as the builder of a bundle is the tag; a tag
+      # from before hub/release.mjs has none to check
+      - name: Check the version
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if [ ! -f hub/release.mjs ]; then
+            echo "::notice::${TAG} holds no hub/release.mjs: no version to check"
+            exit 0
+          fi
+          version="$(node --input-type=module -e 'import { VERSION } from "./hub/release.mjs"; process.stdout.write(VERSION)')"
+          if [ "v${version}" != "${TAG}" ]; then
+            echo "::error::${TAG}: hub/release.mjs is at v${version}; set VERSION to the tag without v"
+            exit 1
+          fi
       - name: Test
         run: node --test 'hub/*.test.mjs' 'schema/*.test.mjs'
 

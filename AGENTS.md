@@ -4,7 +4,7 @@ Read [README.md](README.md) for what Hugs is and [hub/README.md](hub/README.md) 
 
 ## Before a release
 
-A release is a signed tag `vX.Y.Z` on main, set by the maintainer; `.github/workflows/cd.yml` tests the tagged commit and checks the skill `skills/hugs-it/` at the tag with skills-action, releases it, then publishes the skill. A tag is set on a change of `hub/`, `kit/`, `schema/`, `skills/`, `action.yml` or of the lock of the family, with its note in `docs/content/changelog/<tag>.md`, and `metadata.version` of `skills/hugs-it/SKILL.md` is the tag without `v`.
+A release is a signed tag `vX.Y.Z` on main, set by the maintainer; `.github/workflows/cd.yml` tests the tagged commit and checks the skill `skills/hugs-it/` at the tag with skills-action, releases it, then publishes the skill. A tag is set on a change of `hub/`, `kit/`, `schema/`, `skills/`, `action.yml` or of the lock of the family, with its note in `docs/content/changelog/<tag>.md`; `VERSION` of `hub/release.mjs` and `metadata.version` of `skills/hugs-it/SKILL.md` are the tag without `v`, and `cd.yml` refuses a tag that is not `VERSION`.
 
 <!-- hub:presentation v1 -->
 ### How the hubs present this project
