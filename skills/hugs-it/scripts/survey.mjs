@@ -71,10 +71,11 @@ export function localSource(dir) {
     where: root,
     paths: async () => walk(root).sort(),
     read: async (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : null),
-    // what stands at a path, never followed: null when nothing does
+    // what stands at a path, never followed: null only when nothing does (ENOENT); any other error of lstat is
+    // something there the survey cannot read, never a free place
     stands: async (path) => {
       let stat;
-      try { stat = lstatSync(join(root, path)); } catch { return null; }
+      try { stat = lstatSync(join(root, path)); } catch (error) { return error?.code === 'ENOENT' ? null : `something the survey cannot read (${error?.code ?? error?.message ?? error})`; }
       return stat.isSymbolicLink() ? 'a symbolic link' : stat.isDirectory() ? 'a folder' : 'a file';
     },
   };

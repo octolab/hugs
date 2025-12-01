@@ -4,8 +4,9 @@
 // family offline. The folder of the skill is published whole, so its tests live here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import fs, { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -1096,6 +1097,17 @@ test('the survey: the places the build writes are free in the repository it chec
   const file = await run((root) => writeFileSync(join(root, '_site.manifest.json'), '{}'));
   assert.equal(file.status, 'unproven');
   assert.ok(has(file.result, 'example/install', /\(manifest: a file stands at _site\.manifest\.json in the repository/));
+  // only ENOENT is nothing there: an error of lstat that hides what stands (EIO, EACCES) is never a free place
+  for (const code of ['EIO', 'EACCES']) {
+    const real = fs.lstatSync;
+    fs.lstatSync = (path, ...rest) => { if (basename(String(path)) === '_site') throw Object.assign(new Error(`${code}: lstat '${path}'`), { code }); return real(path, ...rest); };
+    syncBuiltinESMExports();
+    try {
+      const hidden = await run(() => {});
+      assert.equal(hidden.status, 'unproven', code);
+      assert.ok(has(hidden.result, 'example/install', new RegExp(`\\(out: something the survey cannot read \\(${code}\\) stands at _site in the repository`)), code);
+    } finally { fs.lstatSync = real; syncBuiltinESMExports(); }
+  }
   // on GitHub the tree tells the same: a link is a blob of mode 120000, a folder a tree
   const tree = (entries) => githubSource({ api: async (at) => (at.includes('/git/trees/') ? { tree: entries } : { default_branch: 'main' }), raw: async () => null }, 'acme/site');
   for (const [entry, what] of [[{ path: '_site.manifest.json', type: 'blob', mode: '120000' }, 'a symbolic link'], [{ path: '_site', type: 'tree', mode: '040000' }, 'a folder'], [{ path: '_site.manifest.json', type: 'blob', mode: '100644' }, 'a file']]) {
