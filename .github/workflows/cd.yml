@@ -126,7 +126,7 @@ jobs:
       - name: Check the note and the picture
         if: steps.released.outputs.released != 'true'
         id: note
-        uses: octomation/changelog-action@230aef0dbe4a5a0ac39b7c77bf61ba1782e08988 # v0.3.0
+        uses: octomation/changelog-action@b8f84e5eb6426046b8c981df3b0ed41fc1a4f7e2 # v0.4.1
         with:
           command: check
           source-tag: ${{ inputs.tag || github.ref_name }}
@@ -214,11 +214,22 @@ jobs:
   # carries every permission the App has on the changelog repository, with
   # Variables: read, which the gate needs to read PUB_CHANGELOG.
   changelog:
-    name: Announcing the release
+    name: Announcing the release (${{ matrix.owner }}/${{ matrix.repo }})
     needs: [ release ]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+    # a changelog per row of the matrix: each announces on its own, so a
+    # failure is rerun alone. Add a row to announce there too, delete one to
+    # stop.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # the maker's own site
+          - { owner: octopot, repo: kamil.samigullin.info }
+          # the changelog of the line, behind changelog.octolab.org
+          - { owner: octolab, repo: changelog }
 
     steps:
       # without the Releaser credentials warn and end successfully
@@ -241,33 +252,14 @@ jobs:
         with:
           client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
           private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
-          owner: octopot
-          repositories: kamil.samigullin.info
+          owner: ${{ matrix.owner }}
+          repositories: ${{ matrix.repo }}
       - name: Announce the release
         if: steps.preflight.outputs.ready == 'true'
-        uses: octomation/changelog-action@230aef0dbe4a5a0ac39b7c77bf61ba1782e08988 # v0.3.0
+        uses: octomation/changelog-action@b8f84e5eb6426046b8c981df3b0ed41fc1a4f7e2 # v0.4.1
         with:
           token: ${{ steps.changelog.outputs.token }}
-          catalog-repository: octopot/kamil.samigullin.info
-          source-tag: ${{ inputs.tag || github.ref_name }}
-          notes-url: https://hugs.octolab.net/changelog/{tag}/
-      # the same announcement in the changelog of the line, octolab/changelog
-      # behind changelog.octolab.org: the same App, a token of its own
-      - name: Mint the token of the changelog of the line
-        if: steps.preflight.outputs.ready == 'true'
-        id: line
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
-          private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
-          owner: octolab
-          repositories: changelog
-      - name: Announce the release in the changelog of the line
-        if: steps.preflight.outputs.ready == 'true'
-        uses: octomation/changelog-action@230aef0dbe4a5a0ac39b7c77bf61ba1782e08988 # v0.3.0
-        with:
-          token: ${{ steps.line.outputs.token }}
-          catalog-repository: octolab/changelog
+          catalog-repository: ${{ matrix.owner }}/${{ matrix.repo }}
           source-tag: ${{ inputs.tag || github.ref_name }}
           notes-url: https://hugs.octolab.net/changelog/{tag}/
 
