@@ -2,6 +2,14 @@
 
 Read [README.md](README.md) for what Hugs is and [hub/README.md](hub/README.md) for the check, the build and the guard before changing anything. The tests: `nice node --test --test-concurrency=2 'hub/*.test.mjs' 'schema/*.test.mjs'`.
 
+## The markers of the hub skills
+
+The hub skills keep their text in a project between markers: a block of `AGENTS.md`, `<!-- hub:<name> v1 -->` to `<!-- /hub:<name> -->`, and a region of a workflow, `# hub:<name> v1` to `# /hub:<name>`. The number in a marker is v1 and stays v1. This is a hard rule for every hub action of the family (changelog, vanity, brew, install, skills) and for the blocks Hugs itself gives:
+
+- Never raise the number because the text, the form or a pin between the markers changed. A skill tells an outdated block or region by what it holds and rewrites it, and a project connected earlier follows by running the skill again; the release note says so.
+- The number moves only when nothing else can keep an earlier release of a skill from touching what a later one wrote. That is the maintainer's decision: ask before the change and wait for the answer in words. It is never the choice of whoever writes the code, and never a way to make a migration easier.
+- The commit that raises a number says why nothing else would do. A review refuses a marker above v1 that comes without that decision, and a release does not go out with one.
+
 ## Before a release
 
 A release is a signed tag `vX.Y.Z` on main, set by the maintainer; `.github/workflows/cd.yml` tests the tagged commit and checks the skill `skills/hugs-it/` at the tag with skills-action, releases it, then publishes the skill. A tag is set on a change of `hub/`, `kit/`, `schema/`, `skills/`, `action.yml` or of the lock of the family, with its note in `docs/content/changelog/<tag>.md`; `VERSION` of `hub/release.mjs` and `metadata.version` of `skills/hugs-it/SKILL.md` are the tag without `v`, and `cd.yml` refuses a tag that is not `VERSION`.
