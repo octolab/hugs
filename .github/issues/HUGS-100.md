@@ -16,7 +16,7 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-12-18T08:22:58Z
-updatedAt: 2026-12-18T08:22:59Z
+updatedAt: 2026-12-18T08:38:47Z
 lastEditedAt: null
 closedAt: null
 ---
@@ -68,3 +68,25 @@ refused, nothing is written: changelog-action connect: --channel changelog is th
 - The records already written without neighbours: each changelog repository decides whether to complete them by hand.
 - The form and the order of a link: the contract holds them, and it does not change here.
 - What a card draws from a link: the build of Hugs, which works today.
+
+<!-- 2026-12-18T10:05Z https://github.com/octolab/hugs/issues/100#issuecomment-7835193010
+What moving the announcement into `cd.hub.yml` by hand showed, in octomation/go-module, go-tool and go-service (the same job text in all three, the `notes-url` aside), for whoever writes it into the skills.
+
+**The job.** `# hub:publish:changelog v1` inside `hub:publish`, in alphabetical order of the regions; the matrix of changelogs as before; `needs: [ tag, links ]`; `if: !cancelled() && needs.tag.result == 'success' && needs.links.result == 'success'`; the App token for the row; changelog-action with `tag: needs.tag.outputs.tag` and `links: needs.links.outputs.links`. No step that checks the secrets: `hub` runs only in the project's own repository, and brew and vanity fail at minting the same way. The old job warned and ended green, install still does; one rule for every publish job is missing.
+
+**Proof.** go-module 5946a83, the workflow Hubs by hand from `main` for v1.1.0 (run 50258247982): both rows got the links, built the record and found it equal to the one in the changelog ("already announces", decision unchanged, no warning); the row of octolab/changelog dropped the link to itself, the row of the second changelog kept it; the card of vanity came out unchanged.
+
+**What the skills must handle.**
+
+- `needs.links.result == 'success'` does not mean the links are complete: the link steps are `continue-on-error`, so a failed one is silently missing from a record that is written once. That is #97, and it weighs more for an announcement than for a card.
+- A run of Hubs by hand takes the workflow of the ref it is dispatched from. From `main` it announces a released tag; on the tag it takes the tag's `cd.hub.yml`, which may have no such job; from another branch it runs that branch's rows and writes a permanent record. A guard on `github.ref` would also stop the release workflow dispatched on a tag (event `workflow_dispatch`, ref `refs/tags/v…`), so the three projects carry none.
+- A released tag is announced by hand only when its note is in the tagged commit: go-module v1.0.0 has none.
+- The rows are named "hub / Changelog (owner/repo)" in a release run and "Changelog (owner/repo)" in a run by hand; the advice on reruns has to give both.
+- The gate is read in the organization of each row: a second changelog needs `PUB_CHANGELOG` of its own organization.
+- The rows keep different neighbours for the same release: each drops only the link to itself. A repair by hand that copies one row's neighbours into the other differs from what the action builds.
+- A neighbour is a fact of the tag, not a proof that its card was published: the announcement does not wait for brew, install or vanity.
+
+**Texts that named the old job**, besides the two workflows: `needs` of `notify` and its comment; the comment above `hub` and the README, which tell a repository made from a template what to do (now: edit the rows by hand, or delete the job together with `hub:link:changelog` and `hub:check:changelog`, or the other cards link an announcement that is never written); the block `hub:changelog` of AGENTS.md, corrected by hand inside its markers, so the first connect that accepts the layout must write these facts or they are lost; the tables, diagrams and the list of secrets of the workflows' README; the sentence "the regions are rewritten on every run of a skill", which now has one exception.
+
+**The skills today.** brew-action, install-action and vanity-action leave the job alone and report "up to date". changelog-action v0.4.1 refuses the project, exit 1, nothing written: "--channel changelog is the name of a job of the workflow or of another type of the line".
+-->
