@@ -2,12 +2,13 @@ name: cd
 
 # Publishes the GitHub release of a version tag, with the release note from
 # docs/content/changelog/ as its body, once the tag is the version of
-# hub/release.mjs, and announces it in the changelog of
-# the maker and in the changelog of the line with octomation/changelog-action.
-# The skill hugs-it is checked at the tag before the release and published to
-# the skills showcase after it, by cd.hub.yml on a tag push.
+# hub/release.mjs. The skill hugs-it is checked at the tag before the
+# release; after it cd.hub.yml publishes the skill to the skills showcase
+# and announces the release in the changelog of the line and in the
+# changelog of the maker with octomation/changelog-action.
 # Immutable releases lock the tag once the release exists. Dispatch it for a
-# tag pushed before this workflow, or to announce a released tag again.
+# tag pushed before this workflow, or to publish and announce a released tag
+# again.
 
 on:
   push:
@@ -122,7 +123,8 @@ jobs:
           else
             echo 'released=false' >>"${GITHUB_OUTPUT}"
           fi
-      # the same version and inputs as the announcements in the changelog job
+      # the same version and inputs as the announcements in the job changelog
+      # of cd.hub.yml, which add the links of the hub as neighbours
       - name: Check the note and the picture
         if: steps.released.outputs.released != 'true'
         id: note
@@ -208,60 +210,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view "${TAG}" --json isImmutable,isDraft -q 'if .isImmutable and (.isDraft | not) then "immutable" else error("not an immutable published release") end'
-
-  # a job of its own: if an announcement fails after the release is out,
-  # rerun this job alone, or dispatch cd with the tag. The token it mints
-  # carries every permission the App has on the changelog repository, with
-  # Variables: read, which the gate needs to read PUB_CHANGELOG.
-  changelog:
-    name: Announcing the release (${{ matrix.owner }}/${{ matrix.repo }})
-    needs: [ release ]
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-    # a changelog per row of the matrix: each announces on its own, so a
-    # failure is rerun alone. Add a row to announce there too, delete one to
-    # stop.
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # the maker's own site
-          - { owner: octopot, repo: kamil.samigullin.info }
-          # the changelog of the line, behind changelog.octolab.org
-          - { owner: octolab, repo: changelog }
-
-    steps:
-      # without the Releaser credentials warn and end successfully
-      - name: Check the Releaser credentials
-        id: preflight
-        env:
-          OCTOLAB_RELEASER_CLIENT_ID: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
-          OCTOLAB_RELEASER_KEY: ${{ secrets.OCTOLAB_RELEASER_KEY }}
-        run: |
-          if [ -n "${OCTOLAB_RELEASER_CLIENT_ID}" ] && [ -n "${OCTOLAB_RELEASER_KEY}" ]; then
-            echo 'ready=true' >> "${GITHUB_OUTPUT}"
-          else
-            echo '::warning title=Changelog::OCTOLAB_RELEASER_CLIENT_ID and OCTOLAB_RELEASER_KEY are not available to this repository; nothing was announced.'
-            echo 'ready=false' >> "${GITHUB_OUTPUT}"
-          fi
-      - name: Mint the changelog token
-        if: steps.preflight.outputs.ready == 'true'
-        id: changelog
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
-          private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
-          owner: ${{ matrix.owner }}
-          repositories: ${{ matrix.repo }}
-      - name: Announce the release
-        if: steps.preflight.outputs.ready == 'true'
-        uses: octomation/changelog-action@b8f84e5eb6426046b8c981df3b0ed41fc1a4f7e2 # v0.4.1
-        with:
-          token: ${{ steps.changelog.outputs.token }}
-          catalog-repository: ${{ matrix.owner }}/${{ matrix.repo }}
-          source-tag: ${{ inputs.tag || github.ref_name }}
-          notes-url: https://hugs.octolab.net/changelog/{tag}/
 
   hub:
     needs: [ release ]
