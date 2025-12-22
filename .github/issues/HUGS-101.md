@@ -1,0 +1,66 @@
+---
+code: HUGS-101
+id: I_kwDOB-6g5c8AAAABpz55jw
+databaseId: 7100856719
+number: 101
+url: https://github.com/octolab/hugs/issues/101
+title: "site: the note of a release gets its page without a rebuild of the whole site, and the site shows the chosen products"
+issueType: Bug
+labels: []
+assignees:
+  - kamilsk
+milestone: null
+parent: null
+issueFields: {}
+state: OPEN
+stateReason: null
+duplicateOf: null
+createdAt: 2026-12-18T11:27:15Z
+updatedAt: 2026-12-18T11:30:00Z
+lastEditedAt: 2026-12-18T11:30:00Z
+closedAt: null
+---
+
+# site: the note of a release gets its page without a rebuild of the whole site, and the site shows the chosen products
+
+## Problem
+
+A release of Hugs announces itself in the changelogs of the line, and the announcement links the note of the release on the site of the family: `https://hugs.octolab.net/changelog/<tag>/`. The site is built and deployed only by a run of the workflow `Pages` by hand; a push to `main` and a release run its tests and nothing else. So after a release the page of its note does not exist until somebody remembers to deploy, and nothing says so: `cd.yml` is green, the announcement is written, and its link answers 404. The site was last deployed on 2026-12-15 from the commit of v0.2.0, and the notes of v0.2.1, v0.2.2 and v0.2.3 answered 404 from their announcements on 2026-12-18.
+
+The deploy by hand is not the way out, for two reasons.
+
+- It rebuilds the whole site from the five showcases as they stand. A build of 2026-12-18 changed more than 120 of its 198 files against the live site: besides the nine files of the three notes, it moved the passports of octomation/go-module, octomation/go-tool, octomation/go-service and octomation/skills-action to their new releases, added the pages of Hugs and changelog-action, and rewrote the landing page, the feed and every page that carries the date of the snapshot. A note cannot be published without all of that.
+- The landing page takes its products from the showcases by what they hold, not by a choice of the maker: every product is listed, the stage and the doorway show the first five products that have several channels, and a run shows the ten newest releases. So the site presents whatever was released last, and a rebuild after a busy week of releases changes what the family shows first.
+
+## PoC
+
+```bash
+# right after a green release run of v0.2.3, with no step by hand
+$ curl -s -o /dev/null -w '%{http_code}\n' https://hugs.octolab.net/changelog/v0.2.3/
+404
+```
+
+```bash
+# the only way to publish the note today, and what else it moves
+$ gh workflow run pages.yml -R octolab/hugs --ref main
+```
+
+## Expected behavior
+
+The page of the note of a released tag answers 200 when its release run is green, with no step by hand, and publishing it does not rebuild the rest of the site: the passports, the landing page and the feed stay as of their last deploy. The site of the family shows the products the maker chose as its top ones, not the ones released last.
+
+## Acceptance criteria
+
+- [ ] A release of Hugs publishes the page of its note in its own run, through the guard, and the page answers 200 when the run is green.
+- [ ] Publishing a note changes only the pages of the notes of Hugs (`changelog/` of the site and what lists them): no passport, no page of a product and no part of the landing page that comes from the showcases moves with it.
+- [ ] The announcement of the release is not written before the page of the note exists, or the run fails and names the page that does not answer: a green release never leaves a link to a 404.
+- [ ] The products the site shows are chosen by the maker: the family names its top products, in their order, and the landing page shows those, not every product of the showcases and not the newest releases. Where the choice is kept (`family.json`, or another file of the repository) and what happens to the pages of the products outside it is decided and written down.
+- [ ] A deploy of the whole site stays a separate action, asked for by hand, and says before it deploys which pages differ from the live site.
+- [ ] The deploy of a note and a deploy by hand take turns in one queue, and the guard still refuses a build older than the live site.
+- [ ] `AGENTS.md` says when each part of the site is deployed.
+
+## Out of scope
+
+- The pages of the showcases themselves: each deploys on its own push.
+- The form of a note and of its page: `hub/notes.mjs` stays as it is.
+- The announcement as a hub job in the projects of the line: [[HUGS-100]].
