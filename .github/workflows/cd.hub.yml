@@ -16,6 +16,7 @@ permissions:
   contents: read
 jobs:
   tag:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     name: Tag
     runs-on: ubuntu-24.04
     outputs:
@@ -33,6 +34,18 @@ jobs:
           fi
           [ -n "$TAG" ] || { echo "::error::no stable vX.Y.Z release"; exit 1; }
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Verify the published note before any announcement
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: node hub/pages.mjs public
   links:
     name: Links
     needs: tag

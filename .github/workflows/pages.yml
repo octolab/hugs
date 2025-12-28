@@ -1,4 +1,5 @@
 name: Pages
+run-name: Pages ${{ inputs.correlation || github.run_id }}
 
 on:
   push:
@@ -10,10 +11,12 @@ on:
       - skills/**
       - README.md
       - docs/public/**
+      - docs/content/changelog/**
       - action.yml
       - family.json
       - family.lock.json
       - family.facts.json
+      - family.guides.json
       - .github/workflows/**
   pull_request:
     paths:
@@ -23,12 +26,27 @@ on:
       - skills/**
       - README.md
       - docs/public/**
+      - docs/content/changelog/**
       - action.yml
       - family.json
       - family.lock.json
       - family.facts.json
+      - family.guides.json
       - .github/workflows/**
   workflow_dispatch:
+    inputs:
+      revisions:
+        description: 'Full build only. Reviewed JSON object with main and each owner/repo mapped to its SHA'
+        type: string
+      tag:
+        description: 'Note only. Published release'
+        type: string
+      expected:
+        description: 'Note only. Commit at both the tag and main'
+        type: string
+      correlation:
+        description: 'Calling release run and attempt'
+        type: string
 
 permissions:
   contents: read
@@ -76,9 +94,15 @@ jobs:
     name: Build the site
     if: github.event_name == 'workflow_dispatch'
     needs: test
+    permissions:
+      contents: read
+      actions: read
+      deployments: read
     runs-on: ubuntu-latest
     outputs:
       started: ${{ steps.started.outputs.at }}
+      digest: ${{ steps.render.outputs.digest }}
+      base: ${{ steps.render.outputs.base }}
       # the attempt that built the artifact the deploy takes
       attempt: ${{ github.run_attempt }}
     steps:
@@ -100,7 +124,8 @@ jobs:
 
       # The showcases are those family.json names, in its order, each cloned at its default branch into
       # family/<owner>/<repo> inside the workspace; the build takes the same list.
-      - name: Build the site of the family
+      - name: Check out the reviewed showcases
+        if: inputs.tag == ''
         run: |
           set -euo pipefail
           # every name is owner/repo, as #Family has it, before it becomes a path
@@ -109,24 +134,41 @@ jobs:
             echo "family.json names a showcase that is not owner/repo" >&2
             exit 1
           fi
-          from=()
           for repository in "${showcases[@]}"; do
             git clone --quiet --depth 1 "https://github.com/${repository}.git" "family/${repository}"
-            from+=(--from "${repository}=family/${repository}")
           done
-          node hub/hugs.mjs site --out dist "${from[@]}"
+      - name: Build the family or just the notes
+        id: render
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          EXPECTED: ${{ inputs.expected }}
+          INPUTS: ${{ inputs.revisions }}
+          HUGS_ROOT_CARD: ${{ vars.HUGS_ROOT_CARD }}
+        run: node hub/pages.mjs "${{ inputs.tag && 'note' || 'full' }}"
+
+      - name: Preserve the candidate snapshot outside the Pages archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snapshot-${{ github.run_attempt }}
+          path: snapshot
+          include-hidden-files: true
+          retention-days: 90
+          if-no-files-found: error
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           # one artifact per attempt: a re-run of the build never leaves deploy-pages two
           name: github-pages-${{ github.run_attempt }}
-          path: dist
+          path: snapshot/dist
 
   deploy:
     name: Deploy
     if: github.event_name == 'workflow_dispatch'
     needs: build
+    outputs:
+      deployment: ${{ steps.current.outputs.deployment }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -149,6 +191,14 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Match the previous deployment and main
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ needs.build.outputs.base }}
+          STARTED: ${{ needs.build.outputs.started }}
+        run: node hub/pages.mjs guard
 
       # The last step before the deploy, so a re-run of an old run's deploy job runs it again: the guard every
       # showcase runs, from this commit.
@@ -183,3 +233,30 @@ jobs:
           tool: hugs-it
       # /hub:check:skills
       # hub:check end
+
+  confirm:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Bind the snapshot to the successful Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOYMENT: ${{ needs.deploy.outputs.deployment }}
+          BUILD_ATTEMPT: ${{ needs.build.outputs.attempt }}
+          DIGEST: ${{ needs.build.outputs.digest }}
+        run: node hub/pages.mjs confirm
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: receipt-${{ github.run_attempt }}
+          path: receipt.json
+          retention-days: 90
+          if-no-files-found: error

@@ -1196,3 +1196,25 @@ test('an announcement ahead of the channel leaves the delivered tag in latest', 
   assert.equal(doc.announced.delivered, false);
   assert.ok(doc.stop_if.some((rule) => rule.id === 'announced-not-delivered'));
 });
+
+test('a deployment snapshot binds its render inputs and every file to the deployment SHA', async () => {
+  const { validateBase } = await import('./pages.mjs');
+  const { manifestOf } = await import('./build.mjs');
+  const dir = join(scratch, 'deployed');
+  mkdirSync(dir);
+  const site = 'https://example.org';
+  const repo = 'example/skills';
+  const commit = 'a'.repeat(40);
+  const render = join(scratch, 'render.json');
+  writeFileSync(render, '{}');
+  writeFileSync(join(dir, 'index.html'), 'hello');
+  const state = { format: 1, commit, inputs: { [repo]: 'b'.repeat(40) },
+    render: createHash('sha256').update('{}').digest('hex'), files: JSON.parse(manifestOf(dir, site, ['index.html'])) };
+  const check = (sha = commit) => validateBase(state, dir, render, site, sha, [repo]);
+  check();
+  assert.throws(() => check('c'.repeat(40)), /SHA/);
+  writeFileSync(join(dir, 'index.html'), 'different');
+  assert.throws(() => check(), /manifest/);
+  writeFileSync(render, '{"tampered":true}');
+  assert.throws(() => check(), /render/);
+});

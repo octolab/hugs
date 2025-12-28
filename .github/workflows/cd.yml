@@ -153,6 +153,8 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      actions: read
+      deployments: read
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
 
@@ -191,6 +193,18 @@ jobs:
             echo "::error::${TAG}: the tagged commit is not on main"
             exit 1
           fi
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Rehearse against the deployed commit before locking a new release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then exit 0; fi
+          sha=$(git rev-parse HEAD)
+          test "$sha" = "$GITHUB_SHA"
+          EXPECTED="$sha" node hub/pages.mjs preflight
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -203,6 +217,7 @@ jobs:
             # an immutable release locks its tag: never one without a title
             [ -n "${TITLE}" ] || { echo "::error::${TAG}: the note job gave no title"; exit 1; }
             printf '%s\n' "${BODY}" >"${RUNNER_TEMP}/notes.md"
+            test "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)" = "$(git rev-parse HEAD)"
             gh release create "${TAG}" --verify-tag --title "${TITLE}" --notes-file "${RUNNER_TEMP}/notes.md"
           fi
       - name: Verify the release
@@ -211,9 +226,47 @@ jobs:
         run: |
           gh release view "${TAG}" --json isImmutable,isDraft -q 'if .isImmutable and (.isDraft | not) then "immutable" else error("not an immutable published release") end'
 
+  pages:
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: write
+      checks: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag || github.ref_name }}
+      REQUEST: cd-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Deliver the release note from main
+        run: |
+          set -euo pipefail
+          if TRIES=1 node hub/pages.mjs public; then exit 0; fi
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then test "$GITHUB_SHA" = "$sha"; fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)" = "$sha"
+          gh workflow run pages.yml --ref main -f tag="$TAG" -f expected="$sha" -f correlation="$REQUEST"
+          for _ in {1..30}; do
+            id=$(gh run list --workflow pages.yml --branch main --event workflow_dispatch --commit "$sha" --json databaseId,displayTitle --jq ".[] | select(.displayTitle == \"Pages $REQUEST\") | .databaseId")
+            if [[ "$id" =~ ^[0-9]+$ ]]; then
+              gh run watch "$id" --exit-status --interval 15
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+
   hub:
-    needs: [ release ]
-    if: ${{ !cancelled() && needs.release.result == 'success' && (startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.tag != '')) }}
+    needs: [ release, pages ]
+    if: ${{ !cancelled() && needs.release.result == 'success' && needs.pages.result == 'success' && (startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.tag != '')) }}
     uses: ./.github/workflows/cd.hub.yml
     with:
       tag: ${{ inputs.tag || github.ref_name }}

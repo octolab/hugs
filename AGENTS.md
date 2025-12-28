@@ -12,7 +12,9 @@ The hub skills keep their text in a project between markers: a block of `AGENTS.
 
 ## Before a release
 
-A release is a signed tag `vX.Y.Z` on main, set by the maintainer; `.github/workflows/cd.yml` tests the tagged commit and checks the skill `skills/hugs-it/` at the tag with skills-action, releases it, then calls `cd.hub.yml`, which publishes the skill and announces the release with the links of its other channels. A tag is set on a change of `hub/`, `kit/`, `schema/`, `skills/`, `action.yml` or of the lock of the family, with its note in `docs/content/changelog/<tag>.md`; `VERSION` of `hub/release.mjs` and `metadata.version` of `skills/hugs-it/SKILL.md` are the tag without `v`, and `cd.yml` refuses a tag that is not `VERSION`.
+A release is a signed tag `vX.Y.Z` on main, set by the maintainer; `.github/workflows/cd.yml` tests the tagged commit and checks the skill `skills/hugs-it/` at the tag with skills-action, releases it, delivers and verifies its public note from main, then calls `cd.hub.yml`, which publishes the skill and announces the release with the links of its other channels. A tag is set on a change of `hub/`, `kit/`, `schema/`, `skills/`, `action.yml` or of the lock of the family, with its note in `docs/content/changelog/<tag>.md`; `VERSION` of `hub/release.mjs` and `metadata.version` of `skills/hugs-it/SKILL.md` are the tag without `v`, and `cd.yml` refuses a tag that is not `VERSION`.
+
+Before tagging, deploy the reviewed full Pages build from the same main and run the snapshot rehearsal in hub/README.md. The build reads only published notes. Never dispatch a full refresh as a substitute for the note job in CD without reviewing all five inputs.
 
 <!-- hub:presentation v1 -->
 ### How the hubs present this project
