@@ -5,6 +5,15 @@ publishers. A reader goes before a writer: every definition of the contract
 is closed, so a reader older than a field refuses a document that carries
 it. Run the survey before and after.
 
+## Optional card fields in v0.2.5
+
+A card can join a series within its family with one `series--<slug>` topic. Any project can supply one or both relative guide paths in `.github/hugs.json`, for example `{"guides":{"human":"docs/","agent":"docs/agents/"}}`. Remove or adapt the declaration in a generated project. The family index links the series and passports link to other members. Membership grants no permission to install anything.
+
+1. Test the generator and each channel validator with both old and extended cards. Keep new topics and declarations out of publication until the target showcases can read them.
+2. Update both pins together in each showcase. For existing guide links, include the paths in the current cards of that release in the same change. Leave the history and announcements intact. Check the build, deployment and any bundles.
+3. Build the family from the reviewed showcase revisions. Check the links in every channel and passport. Rehearse release note delivery against the deployed main commit before tagging Hugs.
+4. Enable the series topics once the readers are ready. A publisher can refresh topics on an existing release. Publish a new release with the guide declaration before refreshing any card whose old tag lacks it. Otherwise the publisher can remove the paths.
+
 ## A release of Hugs
 
 1. Hugs is tagged and released (`cd.yml`).

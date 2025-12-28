@@ -21,9 +21,9 @@ compatibility: >-
   local checkouts offline. Changes on GitHub run under the owner's own gh.
 metadata:
   author: octolab
-  version: "0.2.4"
+  version: "0.2.5"
   tool: hugs-it
-  tool-version-range: ">=0.2.4 <0.3.0"
+  tool-version-range: ">=0.2.5 <0.3.0"
   summary: Deploy and keep a family of Hugs showcases, read their refusals, and send each project to the skill of its channel.
   platforms: macos linux
 ---
@@ -146,7 +146,8 @@ them already.
 
 ## Keep a family
 
-- Rollout: Hugs, then the showcases, then the actions, then the publishers;
+- Update both readers before publishing optional card fields. For series and project guides follow the staged rollout in [upgrade](references/upgrade.md).
+- For other releases, roll out Hugs, then the showcases, the actions and the publishers;
   what Dependabot moves and what moves by hand:
   [references/upgrade.md](references/upgrade.md).
 - The operations of an owner are in [references/owner.md](references/owner.md).
