@@ -16,8 +16,8 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-12-18T07:37:31Z
-updatedAt: 2026-12-18T07:37:32Z
-lastEditedAt: null
+updatedAt: 2026-12-22T15:03:26Z
+lastEditedAt: 2026-12-22T15:03:26Z
 closedAt: null
 ---
 
@@ -40,24 +40,25 @@ One implementation of the core of a record, kept in this repository next to the 
 
 ## Proposal
 
-A package of this repository, installed with npm from GitHub by the commit of a tag, the way the showcases already install changelog-action for its check (`"changelog-action": "github:octomation/changelog-action#<sha>"`).
+After Hugs v0.2.5, ship the shared code and the CUE schema together. A maintainer should be able to upgrade both by changing one dependency and rebuilding each action.
 
-- A `package.json` at the root of octolab/hugs (npm installs a GitHub repository whole, from its root), with `exports` for the core as pure functions, no network and no file system, and `files` limited to the core and `schema/`. The core and the schema then move together under one pin.
-- The actions run as `using: node24` with `main: scripts/action.mjs` from the checkout of their tag, with no install step and no dependencies, and that stays. So the package is a development dependency of an action: one command copies the core from `node_modules` into the action's tree, and a test keeps the copy equal to the pinned package, as a test keeps `schema/hugs/` today. What runs in a release is the committed copy.
-- Dependabot moves the pin like any other; the commit that moves it carries the refreshed copy.
-- A set of fixture repositories in this package (topics with one, two and no `kind--`, the Template flag, descriptions with and without an emoji, a homepage that is not https) and the fields expected for each: every action runs it, so the five say the same about the same repository.
+- Publish the package from the root of octolab/hugs. Export the pure functions that build the project card, the CUE files and shared test fixtures. Keep network and file access in the callers.
+- Each action declares the package as a development dependency pinned to the full commit SHA of a Hugs release on GitHub. The lockfile records that revision. Channel-specific code stays in the action.
+- One build command bundles the shared code into the action and CLI entry points under `dist/` and places the CUE files from the same package beside them. Resolve those files relative to the built code so checks work from any working directory.
+- Commit the generated `dist/` with the dependency update. Point `action.yml` and the CLI at the built files. A tagged checkout then runs without installing dependencies or fetching Hugs at runtime.
+- CI rebuilds from the lockfile in a clean checkout and checks the entire output, including added and removed files. A stale bundle or schema fails the build.
 
-To settle in the PoC: the name of the package and of its entry point, whether the copy is the source files or one bundled file, and how an action that needs more than the core (the installer, the Formula, the pages of vanity) keeps its own part apart from the shared one.
+Try the build in one action first. Use it to settle the package exports and the build command, then apply the same checks to the other four.
 
 ## Acceptance criteria
 
-- [ ] The core of a record is one module of this repository with its tests: the card of the project and the axes from the topics and the Template flag, with the diagnostics.
-- [ ] octolab/hugs installs with npm from GitHub by a commit, and its `exports` name the core and the schema.
-- [ ] vanity-action, brew-action, install-action, skills-action and changelog-action take the core from the package: none keeps an implementation of its own, the copy in each tree equals the pinned package byte for byte, and a test fails when it does not.
-- [ ] An action still runs from the checkout of its tag with no install step.
-- [ ] The fixture repositories give the same project fields through all five actions.
+- [ ] Hugs owns one tested implementation of the project card, topic axes, Template flag and diagnostics. The package exports that implementation and its CUE schema from the same revision.
+- [ ] vanity-action, brew-action, install-action, skills-action and changelog-action consume the package. No action maintains a separate implementation of the shared rules or a copy of the Hugs schema in its source tree.
+- [ ] Changing the pinned Hugs revision and rebuilding refreshes both code and schema in `dist/` without a manual copy. Two clean builds produce identical files. CI detects stale output and checks the shipped CUE files byte for byte against the pinned package.
+- [ ] From a tagged checkout without `node_modules`, the Node 24 action and its CLI can validate a record from another working directory without downloading Hugs. Each accepts a valid fixture and rejects an invalid one.
+- [ ] All five actions agree on project fields and diagnostics for shared fixtures covering missing, single and conflicting `kind--` topics, the Template flag, descriptions with and without an emoji, and a non-HTTPS homepage.
 - [ ] The announcement of a template repository says `"kind": "template"` with no input, and the announcement of a repository with the topic `kind--service` says `"kind": "service"`.
-- [ ] The guide of each action says where the core comes from and how its pin moves.
+- [ ] Each action's guide explains how to update the pin, regenerate `dist/` and verify the result.
 
 ## Out of scope
 

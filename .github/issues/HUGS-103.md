@@ -1,9 +1,9 @@
 ---
 code: HUGS-103
-id: null
-databaseId: null
-number: null
-url: null
+id: I_kwDOB-6g5c8AAAABrHZ7Cg
+databaseId: 7188413194
+number: 103
+url: https://github.com/octolab/hugs/issues/103
 title: "family: declare project series and guides"
 issueType: Task
 labels: []
@@ -14,8 +14,8 @@ issueFields: {}
 state: OPEN
 stateReason: null
 duplicateOf: null
-createdAt: 2026-12-22T12:51:24Z
-updatedAt: 2026-12-22T14:47:47Z
+createdAt: 2026-12-22T15:02:15Z
+updatedAt: 2026-12-22T15:02:15Z
 lastEditedAt: null
 closedAt: null
 ---
