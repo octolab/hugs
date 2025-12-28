@@ -44,7 +44,7 @@ export function installInventory(show) {
   }
   const dist = walk(root, 'dist').map((path) => path.slice('dist/'.length));
   for (const path of dist) {
-    if (rule.own.includes(path.split('/')[0])) throw new CheckError(`dist/${path}: takes ${path.split('/')[0]}, a path the site of install writes for itself`);
+    if (rule.own.some((own) => own.toLowerCase() === path.split('/')[0].toLowerCase())) throw new CheckError(`dist/${path}: takes ${path.split('/')[0]}, a path the site of install writes for itself`);
   }
   for (const key of taken) {
     if (existsSync(join(root, 'dist', key)) && statSync(join(root, 'dist', key)).isDirectory()) throw new CheckError(`catalog/${key}/: takes dist/${key}/, a directory the showcase keeps as its own`);
@@ -101,7 +101,7 @@ export function importPages(show) {
       const where = `modules/${entry.module}.json`;
       if (path === null) throw new CheckError(`${where}: ${importPath} is not under the host of ${config.site}`);
       const segments = path.split('/').filter(Boolean);
-      if (segments.length && rule.own.includes(segments[0])) throw new CheckError(`${where}: ${importPath} would take ${segments[0]}, a path the site of vanity writes for itself`);
+      if (segments.length && rule.own.some((own) => own.toLowerCase() === segments[0].toLowerCase())) throw new CheckError(`${where}: ${importPath} would take ${segments[0]}, a path the site of vanity writes for itself`);
       if (segments.some((segment) => PAGE_FILES.includes(segment.toLowerCase()))) throw new CheckError(`${where}: ${importPath} has a segment named like the file of a page`);
       if (pages.has(path)) throw new CheckError(`${where}: ${importPath} is a page of ${pages.get(path).entry.module} too`);
       pages.set(path, { entry, importPath });

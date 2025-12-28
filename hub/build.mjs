@@ -1,3 +1,4 @@
+import { discover } from './discovery.mjs';
 // Builds a site from the folders of showcases: the site of one showcase, of any type, or the site of a family.
 //
 // A showcase is read and checked first (showcase.mjs): its type and its site come from its hugs.json, its repository
@@ -50,16 +51,27 @@ function writer(out, keep) {
   const written = [];
   const texts = new Map();
   const copies = new Map();
-  const claim = (path) => { if (texts.has(path) || copies.has(path)) throw new CheckError(`${path}: two files of the site take this path`); written.push(path); };
+  const paths = new Set();
+  const parents = new Set();
+  const claim = (path) => {
+    const key = path.toLowerCase();
+    const dirs = key.split('/').slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join('/'));
+    if (paths.has(key) || parents.has(key) || dirs.some((dir) => paths.has(dir))) throw new CheckError(`${path}: two files of the site take this path`);
+    dirs.forEach((dir) => parents.add(dir));
+    paths.add(key);
+    written.push(path);
+  };
   const write = (path, text) => { claim(path); texts.set(path, text); };
   const copy = (from, path) => { claim(path); copies.set(path, from); };
   // the kit: styles, scripts and the art, under the folder the site keeps its own files in
   const kit = (prefix) => {
+    copy(join(HUGS, 'docs/public/thumb.png'), `${prefix}kit/share.png`);
     for (const file of readdirSync(join(HUGS, 'kit'))) if (/\.(css|js)$/.test(file)) copy(join(HUGS, 'kit', file), `${prefix}kit/${file}`);
     for (const file of readdirSync(join(HUGS, 'kit', 'art'))) if (/\.(webp|png)$/.test(file)) copy(join(HUGS, 'kit', 'art', file), `${prefix}kit/art/${file}`);
   };
   const done = (site) => {
     // The page, its twin and its record must say the same: a build that lets them drift is a failed build.
+    discover(texts, site, write);
     const found = verify(texts, written);
     if (found.length) throw new CheckError(`the build does not agree with itself\n  - ${found.join('\n  - ')}`);
     write('.nojekyll', '');
@@ -112,7 +124,7 @@ export async function buildShowcase({ root, repository, out, family = LOCK, mani
     let head = () => '';
     let inventory = { files: new Map(), copies: [] };
     if (show.config.type === 'vanity') {
-      const pages = vanityInventory(show, ctx, new Set(items.map((item) => item.path)));
+      const pages = vanityInventory(show, ctx, new Set(['', ...items.map((item) => item.path)]));
       head = pages.head;
       // a revoked module keeps its import pages and is named nowhere on the index
       const revoked = new Set(show.revoked.map(({ mark }) => mark.module));
@@ -156,7 +168,7 @@ export async function buildFamily({ out, from = {}, family = LOCK, facts, manife
     const show = await check(root, entry.repository, { vet, upgrades });
     roots.push(root);
     if (show.config.type === 'changelog') announcements.push(...announcementsOf(show, fam));
-    else members.push({ repository: show.repository, type: show.config.type, view: VIEW_OF[show.config.type], site: show.config.site, host: hostOf(show.config.site), items: itemsOf(show, fam) });
+    else members.push({ repository: show.repository, type: show.config.type, view: VIEW_OF[show.config.type], site: show.config.site, host: hostOf(show.config.site), rootCard: process.env.HUGS_ROOT_CARD === 'published', items: itemsOf(show, fam) });
     // what the check said, and what reading the records against the lock added
     warnings.push(...show.warnings.map((line) => `${show.repository}: ${line}`));
   }
@@ -169,5 +181,5 @@ export async function buildFamily({ out, from = {}, family = LOCK, facts, manife
   for (const [from_, path] of landing.copies) files.copy(from_, path);
   files.done(fam.family.site);
   if (manifest) writeFileSync(manifest, manifestOf(out, fam.family.site, files.written));
-  return { out, written: files.written, products: landing.products, warnings };
+  return { out, written: files.written, products: landing.products, render: landing.render, warnings };
 }

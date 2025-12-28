@@ -5,7 +5,7 @@
 
 // The first names of the paths a site of a showcase writes for itself: no page of a card and no file of the
 // inventory may stand there.
-export const OWN = ['404.html', 'index.html', 'index.md', 'index.json', 'feed.xml', 'llms.txt', 'kit', 'catalog', 'CNAME', '.nojekyll'];
+export const OWN = ['robots.txt', 'sitemap.xml', 'schema', '404.html', 'index.html', 'index.md', 'index.json', 'feed.xml', 'llms.txt', 'kit', 'catalog', 'CNAME', '.nojekyll'];
 
 // The page of a card in catalog/, from the root of the site.
 export const catalogPath = (key) => `catalog/${key}/`;

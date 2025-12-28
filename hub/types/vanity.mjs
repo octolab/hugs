@@ -8,7 +8,7 @@ import { at } from './common.mjs';
 
 // The files of Hugs at the root of a site of modules: the pages and their twins, the manifest of the modules and
 // _hub/, where everything else lies.
-const OWN = ['_hub', 'modules.yml', '404.html', 'index.html', 'index.md', 'index.json', 'CNAME', '.nojekyll'];
+const OWN = ['_hub', 'modules.yml', 'robots.txt', 'sitemap.xml', 'llms.txt', '404.html', 'index.html', 'index.md', 'index.json', 'CNAME', '.nojekyll'];
 // The names every page is written to: no segment of an import path may take one.
 export const PAGE_FILES = ['index.html', 'index.md', 'index.json'];
 

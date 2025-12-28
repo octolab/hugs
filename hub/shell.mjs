@@ -87,6 +87,7 @@ export function pictureOf(file, url) {
 
 export function page({ hub, root, lang = 'en', headFirst = '', image = null, title, description, canonical, body, twins = [], palette = [], line = [], self = './', home, jsonld, alternates = [], headExtra = '', scripts = [], footLinks }) {
   const dot = hub === 'hugs' ? '' : ` style="--mark-dot: var(--accent)"`;
+  if (canonical && !image) image = { url: new URL(`${root}kit/share.png`, canonical).href, width: 2400, height: 1260 };
   const crumb = hub === 'hugs'
     ? `<a class="mark" href="${attr(home)}" aria-label="Hugs, home">${MARK}<span>Hugs</span></a>`
     : `<span class="mark"${dot}><a class="mark" href="${attr(home)}" aria-label="Hugs, the family">${MARK}<span class="word">Hugs</span></a><span class="slash">/</span><a class="hub" href="${attr(self)}">${esc(VIEWS[hub].label.toLowerCase())}</a></span>`;
@@ -101,7 +102,8 @@ ${headFirst}${headFirst ? '\n' : ''}<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${attr(description)}">
-${canonical ? `<link rel="canonical" href="${attr(canonical)}">` : ''}
+${canonical ? `<link rel="canonical" href="${attr(canonical)}">
+<link rel="describedby" href="${new URL(canonical).origin}/llms.txt" type="text/plain">` : ''}
 <meta name="color-scheme" content="dark light">
 <meta property="og:title" content="${attr(title)}">
 <meta property="og:description" content="${attr(description)}">

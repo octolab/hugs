@@ -19,7 +19,7 @@
 // over the site of GitHub Pages live now (deploy.mjs), with the API at GITHUB_API_URL, the commit of the event in
 // GITHUB_SHA and the attempt of the run in GITHUB_RUN_ATTEMPT when they are set; a refusal exits with 1.
 
-import { appendFileSync, existsSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -79,7 +79,8 @@ const notesOf = (args) => {
     return { dir, repository, thumb: thumbOf(dir) };
   }
   const dir = join(HUGS, NOTES);
-  return existsSync(dir) ? { dir, repository: hugsRepository(), thumb: thumbOf(dir) } : null;
+  const releases = process.env.HUGS_RELEASES ? JSON.parse(readFileSync(process.env.HUGS_RELEASES, 'utf8')) : null;
+  return existsSync(dir) ? { dir, releases, repository: hugsRepository(), thumb: thumbOf(dir) } : null;
 };
 
 // A warning does not stop a command: it names what the site leaves out, on stderr.
@@ -164,6 +165,7 @@ export async function main(argv, { log = console.log, warn = (line) => console.e
   const out = resolve(need(args, '--out'));
   const manifest = one(args, '--manifest');
   const built = await buildFamily({ out, from: fromOf(args), family: resolve(one(args, '--family') || LOCK), manifest: manifest && resolve(manifest), notes: notesOf(args) });
+  if (process.env.HUGS_RENDER) writeFileSync(process.env.HUGS_RENDER, JSON.stringify(built.render));
   for (const line of built.warnings) warn(line);
   log(`built ${built.written.length} files into ${out}`);
   return built;

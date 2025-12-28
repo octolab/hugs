@@ -95,7 +95,7 @@
 .door-panel { display: grid; gap: 12px; min-width: 0; }
 .door-state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .door-state b { color: var(--text); font-weight: 600; }
-.door-panel .way { grid-template-columns: 78px minmax(0, 1fr); }
+.door-panel .way { grid-template-columns: minmax(0, 1fr); }
 .door-origin a { white-space: nowrap; }
 .door-doors { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 16px; border-top: 1px solid var(--line); }
 .lp-readers { min-width: 0; overflow: hidden; background: var(--bg-sunken); box-shadow: none; display: flex; flex-direction: column; }

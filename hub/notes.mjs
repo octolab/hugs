@@ -207,7 +207,7 @@ export function readNote(file, name, repository) {
 // The notes of a folder, the newest first by Semantic Versioning. Every .md file of the folder is a note.
 // dir: the folder of notes; repository: the repository of Hugs on GitHub, where each tag has its release;
 // thumb: a PNG the pages give the cards of social networks, or null.
-export function readNotes({ dir, repository, thumb = null }) {
+export function readNotes({ dir, repository, thumb = null, releases = null }) {
   if (!dir || !existsSync(dir)) throw new CheckError(`${dir}: no folder of release notes here`);
   if (!REPOSITORY.test(String(repository || ''))) throw new CheckError(`${dir}: the release notes need the repository of Hugs on GitHub as owner/repo, not ${repository || 'nothing'}`);
   if (thumb) {
@@ -216,7 +216,10 @@ export function readNotes({ dir, repository, thumb = null }) {
     if (head.length < 24 || !head.subarray(0, 8).equals(PNG) || head.toString('latin1', 12, 16) !== 'IHDR') throw new CheckError(`${thumb}: the picture of the release notes is not a PNG`);
   }
   const notes = readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isFile() && entry.name.endsWith('.md')).map((entry) => entry.name).sort().map((name) => readNote(join(dir, name), name, repository));
-  return { notes: notes.sort((a, b) => compare(b.tag, a.tag)), repository, thumb };
+  if (releases) {
+    for (const note of notes) note.published_at = releases[note.tag];
+  }
+  return { notes: notes.filter((note) => !releases || note.published_at).sort((a, b) => compare(b.tag, a.tag)), repository, thumb };
 }
 
 const twins = [{ label: 'index.md', href: 'index.md', kind: 'markdown' }, { label: 'index.json', href: 'index.json', kind: 'json' }];
@@ -245,7 +248,8 @@ function noteBody(note, { newer, older, latest }) {
   return `<article class="section tight hn-note" aria-labelledby="top">
   <div class="wrap hn-col">
     <p class="eyebrow"><a href="../">Changelog</a> / ${esc(note.tag)}</p>
-    <h1 class="title" id="top">${esc(note.slogan)}</h1>
+    <h1 class="title" id="top">Hugs ${esc(note.tag)}: ${esc(note.slogan)}</h1>
+    ${note.published_at ? `<time datetime="${attr(note.published_at)}">${esc(note.published_at.slice(0, 10))}</time>` : ''}
     <p class="hn-tags">${latest ? `${latestChip} ` : ''}<a class="chip plain" href="${attr(note.release)}">${esc(note.tag)} on GitHub <span class="arr">↗</span></a></p>
     ${note.description ? `<p class="lead">${esc(note.description)}</p>` : ''}
     <div class="hn-prose">
@@ -277,7 +281,7 @@ export function buildNotes({ notes, repository, thumb }, ctx) {
   files.set(`${NOTES_PATH}index.html`, shell(1, {
     title: 'Changelog · Hugs', description: 'What each release of Hugs changed, newest first.', canonical: base, body: streamBody(notes),
     alternates: [{ type: 'text/markdown', href: 'index.md', title: 'This page as Markdown' }, { type: 'application/json', href: 'index.json', title: 'The releases of Hugs as JSON' }],
-    jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Changelog of Hugs', url: base, hasPart: notes.map((note) => ({ '@type': 'TechArticle', headline: note.title, url: `${base}${note.tag}/` })) },
+    jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Changelog of Hugs', url: base, hasPart: notes.map((note) => ({ '@type': 'TechArticle', headline: `Hugs ${note.tag}: ${note.slogan}`, datePublished: note.published_at, url: `${base}${note.tag}/` })) },
   }));
   files.set(`${NOTES_PATH}index.md`, [
     '# Hugs: the changelog', '', `Every release of Hugs, newest first. The latest is ${latest.tag}. Each note is the release as published on GitHub, at https://github.com/${repository}/releases.`, '',
@@ -286,7 +290,7 @@ export function buildNotes({ notes, repository, thumb }, ctx) {
   ].join('\n'));
   files.set(`${NOTES_PATH}index.json`, `${JSON.stringify({
     schema: 1, document: 'release-notes', product: 'Hugs', repository, url: base, latest: latest.tag, stop_if: STOP,
-    items: notes.map((note) => ({ tag: note.tag, slogan: note.slogan, description: note.description || null, page: `${note.tag}/`, record: `${note.tag}/index.json`, url: `${base}${note.tag}/`, release: note.release })),
+    items: notes.map((note) => ({ tag: note.tag, published_at: note.published_at, slogan: note.slogan, description: note.description || null, page: `${note.tag}/`, record: `${note.tag}/index.json`, url: `${base}${note.tag}/`, release: note.release })),
   }, null, 2)}\n`);
 
   notes.forEach((note, index) => {
@@ -296,11 +300,11 @@ export function buildNotes({ notes, repository, thumb }, ctx) {
       title: `Hugs ${note.tag}: ${note.slogan}`, description: note.description || note.slogan, canonical: url,
       body: noteBody(note, { newer, older, latest: index === 0 }),
       alternates: [{ type: 'text/markdown', href: 'index.md', title: 'This note as Markdown' }, { type: 'application/json', href: 'index.json', title: 'This note as JSON' }],
-      jsonld: { '@context': 'https://schema.org', '@type': 'TechArticle', headline: note.title, description: note.description || undefined, url, about: { '@type': 'SoftwareApplication', name: 'Hugs', softwareVersion: note.tag, codeRepository: `https://github.com/${repository}` } },
+      jsonld: { '@context': 'https://schema.org', '@type': 'TechArticle', headline: `Hugs ${note.tag}: ${note.slogan}`, datePublished: note.published_at, description: note.description || undefined, url, about: { '@type': 'SoftwareApplication', name: 'Hugs', softwareVersion: note.tag, codeRepository: `https://github.com/${repository}` } },
     }));
     files.set(`${note.page}index.md`, [
       `# Hugs ${note.tag}: ${note.slogan}`, '',
-      `- Tag: ${note.tag}${index === 0 ? ' (latest)' : ''}`, `- Release: ${note.release}`, `- Address: ${url}`,
+      `- Tag: ${note.tag}${index === 0 ? ' (latest)' : ''}`, `- Release: ${note.release}`, ...(note.published_at ? [`- Published: ${note.published_at}`] : []), `- Address: ${url}`,
       ...(newer ? [`- Newer: [${newer.tag}](../${newer.tag}/index.md)`] : []), ...(older ? [`- Older: [${older.tag}](../${older.tag}/index.md)`] : []),
       '- Every release: [the changelog](../index.md)', '',
       ...(note.description ? [note.description, ''] : []),
@@ -308,7 +312,7 @@ export function buildNotes({ notes, repository, thumb }, ctx) {
       '## The note', '', note.markdown, '',
     ].join('\n'));
     files.set(`${note.page}index.json`, `${JSON.stringify({
-      schema: 1, document: 'release-note', product: 'Hugs', tag: note.tag, latest: index === 0, title: note.title, slogan: note.slogan, description: note.description || null,
+      schema: 1, document: 'release-note', product: 'Hugs', tag: note.tag, published_at: note.published_at, latest: index === 0, title: note.title, slogan: note.slogan, description: note.description || null,
       url, release: note.release, newer: newer ? newer.tag : null, older: older ? older.tag : null, stop_if: STOP,
       note: { format: 'markdown', text: note.markdown },
     }, null, 2)}\n`);

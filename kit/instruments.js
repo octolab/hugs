@@ -76,7 +76,9 @@
 
   const draw = () => {
     const item = data[pick]; if (!item) return;
-    out.innerHTML = views[hub](item);
+    out.innerHTML = item.primary
+      ? [c(item.primary.instructions), ...(item.primary.guide ? [t(esc(item.primary.guide))] : [])].join('')
+      : views[hub](item);
     [...out.children].forEach((line, index) => line.style.setProperty('--n', index));
     where.textContent = item.tag || '';
   };

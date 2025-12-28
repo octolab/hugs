@@ -54,7 +54,9 @@
 .product-side { display: grid; gap: 14px; position: sticky; top: 84px; }
 .product-side .btn { justify-content: center; }
 .ways { display: grid; gap: 10px; }
-.way { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; }
+.way { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.project-guides { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 6px; }
+.ways > details[open] > p, .door-panel > details[open] > p { margin-block: 10px; }
 .acts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .act { display: grid; gap: 2px; padding: 14px; }
 .trust { padding: 18px; }
@@ -74,9 +76,9 @@
 /* a shelf with one product shows it wide */
 .rec.wide { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
 .rec.wide > .rec-head, .rec.wide > .rec-about, .rec.wide > .chips, .rec.wide > .rec-desc { grid-column: 1; }
-.rec.wide > .news, .rec.wide > .facts, .rec.wide > .cmd, .rec.wide > .doors { grid-column: 2; }
+.rec.wide > .news, .rec.wide > .facts, .rec.wide > .rec-plan, .rec.wide > .doors { grid-column: 2; }
 .rec.wide > .rec-head { grid-row: 1; } .rec.wide > .rec-about { grid-row: 2; } .rec.wide > .rec-desc { grid-row: 3; } .rec.wide > .chips { grid-row: 4; align-self: end; }
-.rec.wide > .news { grid-row: 1; align-self: center; } .rec.wide > .cmd { grid-row: 2; } .rec.wide > .facts { grid-row: 3; } .rec.wide > .doors { grid-row: 4; align-self: end; }
+.rec.wide > .news { grid-row: 1; align-self: center; } .rec.wide > .rec-plan { grid-row: 2; } .rec.wide > .facts { grid-row: 3; } .rec.wide > .doors { grid-row: 4; align-self: end; }
 @media (max-width: 760px) { .rec.wide { grid-template-columns: minmax(0, 1fr); } .rec.wide > * { grid-column: 1 !important; grid-row: auto !important; } }
 
 /* a quiet product: a row, not a card */

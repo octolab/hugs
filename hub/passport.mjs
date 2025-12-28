@@ -1,3 +1,5 @@
+import { forProduct } from './actions.mjs';
+import { entity, actions } from './discovery.mjs';
 // The front door of a product: one record of everything the catalogs say about it,
 // in three forms: a page for a person, a Markdown twin and a plan for an agent, a small file for the program.
 // Nothing here is typed in by hand: a passport is the union of the product's cards in the showcases of the family
@@ -26,7 +28,7 @@ export const DOORS = {
 };
 
 // What a passport says about stopping depends on what its channels record.
-const stopOf = (product) => ({ platforms: product.channels.some((channel) => channel.plan.platforms), announced: product.announced?.ahead === true });
+const stopOf = (product) => ({ template: product.kind === 'template', install: product.channels.some((c) => c.type === 'install'), skills: product.channels.some((c) => c.type === 'skills'), platforms: product.channels.some((channel) => channel.plan.platforms), announced: product.announced?.ahead === true });
 
 const ORIGIN = { published: 'published by the product’s own release', derived: 'derived once, when the showcase was filled; the next release replaces it' };
 
@@ -58,9 +60,9 @@ export function passports(members, facts = {}, announcements = []) {
     const twice = (item) => items.filter((other) => other.type === item.type).length > 1;
     const channels = items.map((item) => ({
       id: twice(item) ? `${item.type}:${item.member.repository}` : item.type, type: item.type, view: item.view, label: VIEWS[item.view].door, catalog: item.member.host, showcase: item.member.repository,
-      name: item.name, path: item.path, page: `${item.member.site}/${item.path}`,
+      name: item.name, path: item.path, page: `${item.member.site}/${item.path === '_hub/root/' && !item.member.rootCard ? '' : item.path}`,
       version: item.tag, recorded_at: item.published, behind: latest && item.tag ? newer(latest.version, item.tag) > 0 : null,
-      record: item.profile, writer: item.writer, commands: item.commands, plan: item.plan, facts: item.facts.filter(([, value]) => value),
+      record: item.profile, writer: item.writer, commands: lead.kind === 'template' ? [] : item.commands, plan: forProduct(item.plan, lead), facts: item.facts.filter(([, value]) => value),
     }));
     const told = announcements.filter((entry) => entry.repository_id === lead.record.repository_id);
     const loudest = told.filter((entry) => entry.kind === 'release' && entry.tag).sort((a, b) => newer(b.tag, a.tag))[0];
@@ -146,8 +148,8 @@ export function passportMarkdown(product, asOf = {}) {
   lines.push('', '## Plan', '');
   for (const channel of product.channels) {
     lines.push(`### ${channel.label} (${channel.catalog})`, '', `Version in this channel: ${channel.version || 'not recorded, so it is not compared with the latest'}${channel.behind ? ' — behind the latest' : ''}. Record: ${ORIGIN[channel.record] || 'unknown origin'}.`, '');
-    if (channel.plan.requires) lines.push(`Requires: ${channel.plan.requires.join(', ')}.`, '');
-    lines.push(...planMarkdown(channel.plan));
+    if (channel.plan.requires && !channel.plan.primary) lines.push(`Requires: ${channel.plan.requires.join(', ')}.`, '');
+    lines.push(...planMarkdown({ ...channel.plan, channel: channel.type }));
   }
   lines.push(...stopMarkdown('product', stopOf(product)));
   lines.push('## Doors', '', ...product.doors.map((door) => `- ${DOORS[door.id][0]}: ${door.href}`), '');
@@ -163,11 +165,11 @@ const iconOf = (product, prefix, size) => (product.icon ? `<img src="${attr(pref
 export function doorPanel(product, { prefix = '', heading = 'h3', channelHref = (channel) => channel.page, head = true } = {}) {
   const tabs = product.channels.map((channel, index) => `<button type="button" data-tab="${attr(channel.id)}" aria-selected="${index === 0}" style="--dot:${VIEWS[channel.view].hue}">${esc(channel.label)}</button>`).join('');
   const panels = product.channels.map((channel, index) => {
-    const facts = [...channel.facts.map(([key, value]) => `<span>${esc(key)} <b>${esc(value)}</b></span>`), channel.plan.requires ? `<span>requires <b>${esc(channel.plan.requires.join(', '))}</b></span>` : ''].join('');
+    const facts = [...channel.facts.map(([key, value]) => `<span>${esc(key)} <b>${esc(value)}</b></span>`), channel.plan.requires ? `<span>${channel.plan.primary ? 'alternative requires' : 'requires'} <b>${esc(channel.plan.requires.join(', '))}</b></span>` : ''].join('');
     return `<div class="door-panel hued" data-panel="${attr(channel.id)}" data-chan-version="${attr(channel.version || '')}" data-chan-state="${channel.behind === true ? 'behind' : channel.behind === null ? 'unknown' : 'in-step'}" style="--hue:${VIEWS[channel.view].hue}"${index === 0 ? '' : ' data-off'}>
     <${heading} class="vh">${esc(channel.label)}</${heading}>
     <p class="door-state">${stateChip(channel)}<span class="small muted">${esc(channel.catalog)} has <b>${esc(channel.version || 'no version')}</b>${channel.recorded_at ? `, recorded ${esc(day(channel.recorded_at))}` : ''}</span></p>
-    ${waysHtml(channel.plan, { channel: channel.id, of: product.name })}
+    ${waysHtml({ ...channel.plan, channel: channel.type }, { channel: channel.id, of: product.name })}
     <p class="facts">${facts}</p>
     <p class="small dim door-origin">Record ${esc(ORIGIN[channel.record] || 'of unknown origin')}${channel.writer ? `, written by ${esc(channel.writer)}` : ''}. <a class="accent" href="${attr(channelHref(channel))}">Open in ${esc(channel.catalog)} →</a></p>
   </div>`;
@@ -205,7 +207,7 @@ export function passportPage(product, ctx) {
     <div class="product-grid">
       <div class="product-main">
         ${product.description ? `<p class="muted">${esc(product.description)}</p>` : ''}
-        <h2 class="subtitle">Get it, and keep it current</h2>
+        <h2 class="subtitle">${product.kind === 'template' ? 'Create a project' : 'Get it, and keep it current'}</h2>
         ${doorPanel(product, { prefix: '../', heading: 'h3', head: false, channelHref: (channel) => ctx.channelHref(channel, '../') })}
         ${product.announced?.ahead ? `<p class="small muted announced"><b>${esc(product.announced.version)} was announced. No channel offers it yet.</b> The commands above install what the channels hold.</p>` : ''}
         ${versions ? `<h2 class="subtitle">Versions, and where each one went</h2><ol class="versions wide">${versions}</ol>` : ''}
@@ -215,7 +217,7 @@ export function passportPage(product, ctx) {
         ${product.site ? `<a class="btn primary" href="${attr(product.site)}">${esc(product.site.replace(/^https?:\/\/|\/$/g, ''))} <span class="arr">↗</span></a>` : ''}
         <div class="card flat trust"><h2 class="mono small dim">WHERE THESE FACTS COME FROM</h2><dl>
           <div><dt>Id</dt><dd>${esc(product.id)}</dd></div>
-          ${product.latest ? `<div><dt>Latest release</dt><dd>${esc(product.latest.version)}${product.sha ? ` at commit ${esc(product.sha.slice(0, 7))}` : ''}, ${esc(day(product.latest.published_at) || '')}</dd></div>` : ''}
+          ${product.latest ? `<div><dt>Latest release</dt><dd>${esc(product.latest.version)}${product.sha ? ` at commit ${esc(product.sha.slice(0, 7))}` : ''}, ${product.latest.published_at ? `<time datetime="${attr(product.latest.published_at)}">${esc(day(product.latest.published_at))}</time>` : ''}</dd></div>` : ''}
           <div><dt>Records</dt><dd>${product.channels.map((channel) => `${esc(channel.catalog)}: ${esc(channel.version || 'no version')}`).join('<br>')}</dd></div>
           <div><dt>Doors</dt><dd>from the repository’s own settings, read on ${esc(ctx.asOf.doors || 'an unknown day')}</dd></div>
           ${product.license ? `<div><dt>License</dt><dd>${esc(product.license)}</dd></div>` : ''}
@@ -235,7 +237,7 @@ export function passportPage(product, ctx) {
     alternates: [{ type: 'text/markdown', href: 'index.md', title: 'This page as Markdown' }, { type: 'application/json', href: 'index.json', title: 'The passport' }],
     headExtra: '<link rel="stylesheet" href="../kit/catalog.css"><link rel="stylesheet" href="../kit/landing.css">',
     footLinks: ctx.footLinks('../'),
-    jsonld: { '@context': 'https://schema.org', '@type': 'SoftwareApplication', '@id': `${ctx.site}/${product.name}/#app`, name: product.title, description: product.about, softwareVersion: product.latest?.version, applicationCategory: 'DeveloperApplication', license: product.license || undefined, url: product.site || `${ctx.site}/${product.name}/`, codeRepository: `https://github.com/${product.repository}`, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' } },
+    jsonld: { '@context': 'https://schema.org', ...entity(product, product.latest?.version, `${ctx.site}/${product.name}/`, product.site, product.latest?.published_at) },
   });
 }
 
@@ -274,6 +276,7 @@ export const productSchema = (site) => ({
             properties: {
               requires: { type: 'array', items: { type: 'string' } },
               pick: { enum: ['one', 'each'], description: 'one: every way does the whole job, take the one whose tool is there. each: every way installs its own part.' },
+              ...actions,
               ways: {
                 type: 'array',
                 items: {

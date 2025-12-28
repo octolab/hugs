@@ -1,0 +1,5 @@
+{
+  "octomation/go-module": "https://go-module.octolab.org/",
+  "octomation/go-service": "https://go-service.octolab.org/",
+  "octomation/go-tool": "https://go-tool.octolab.org/"
+}

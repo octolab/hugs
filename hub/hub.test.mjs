@@ -109,8 +109,8 @@ const plan = (repository, path) => json(repository, `${path}index.json`).plan.wa
 
 test('install: a script at /<name>, piped to sh, and the pin of the current version', () => {
   assert.deepEqual(plan('example/install', 'catalog/rocket/'), [
-    { id: 'curl', with: 'curl', install: 'curl -sSf https://install.example.org/rocket | sh -s -- -b ~/.local/bin', check: 'rocket version', pin: 'curl -sSf https://install.example.org/rocket | sh -s -- -b ~/.local/bin v1.2.0' },
-    { id: 'wget', with: 'wget', install: 'wget -qO- https://install.example.org/rocket | sh -s -- -b ~/.local/bin', check: 'rocket version', pin: 'wget -qO- https://install.example.org/rocket | sh -s -- -b ~/.local/bin v1.2.0' },
+    { id: 'curl', with: 'curl', install: 'curl -sSf https://install.example.org/rocket | sh -s -- -b ~/.local/bin', check: '~/.local/bin/rocket version', pin: 'curl -sSf https://install.example.org/rocket | sh -s -- -b ~/.local/bin v1.2.0' },
+    { id: 'wget', with: 'wget', install: 'wget -qO- https://install.example.org/rocket | sh -s -- -b ~/.local/bin', check: '~/.local/bin/rocket version', pin: 'wget -qO- https://install.example.org/rocket | sh -s -- -b ~/.local/bin v1.2.0' },
   ]);
 });
 
@@ -144,7 +144,7 @@ test('changelog: an announcement links to the showcases of its release, as the l
     ['vanity', 'https://go.example.org/rocket/'], ['skills', 'https://skills.example.org/catalog/rocket/'],
   ].filter(([type]) => record.neighbors.some((entry) => entry.type === type)));
   assert.equal(record.passport, 'https://hugs.example.org/rocket/');
-  assert.deepEqual(record.neighbors.find((entry) => entry.type === 'brew').install, [{ id: 'brew', command: 'brew install --formula example/tap/rocket' }]);
+  assert.deepEqual(record.neighbors.flatMap((entry) => entry.install), [], 'announcing a release offers no commands');
 });
 
 test('a neighbour is quoted with the commands of its own showcase', () => {
@@ -260,7 +260,7 @@ test('every release of Hugs has its own page, with its note, its release on GitH
     assert.equal(note.release, `https://github.com/example/hugs/releases/tag/${tag}`);
     const html = read('family', `changelog/${tag}/index.html`);
     assert.ok(html.includes(`<a class="chip plain" href="${note.release}">`), `${tag}: the page links its release on GitHub`);
-    assert.ok(html.includes(`<h1 class="title" id="top">${note.slogan}</h1>`), `${tag}: the slogan is the title, the tag stays in the trail above it`);
+    assert.ok(html.includes(`<h1 class="title" id="top">Hugs ${tag}: ${note.slogan}</h1>`), `${tag}: one headline for the release`);
     assert.equal(html.includes('← older'), Boolean(older), `${tag}: older`);
     assert.equal(html.includes('newer →'), Boolean(newer), `${tag}: newer`);
     if (older) assert.ok(html.includes(`href="../${older}/"`));
@@ -1026,7 +1026,8 @@ test('a card with a picture serves it and names it to the cards of social networ
   assert.ok(!writtenOf('example/vanity').includes('rocket/thumb.png'));
   assert.equal(json('example/changelog', 'catalog/rocket/2026-11-15-v1.2.0/index.json').picture, 'https://changelog.example.org/catalog/rocket/2026-11-15-v1.2.0/thumb.png');
   // a card without a picture says nothing of one
-  assert.ok(!read('example/vanity', 'kit/gears/index.html').includes('og:image') && !read('example/install', 'catalog/rocket/index.html').includes('og:image'));
+  assert.ok(read('example/vanity', 'kit/gears/index.html').includes('https://go.example.org/_hub/kit/share.png'));
+  assert.ok(read('example/install', 'catalog/rocket/index.html').includes('https://install.example.org/kit/share.png'));
   const sums = JSON.parse(readFileSync(join(scratch, 'example_homebrew-tap.manifest.json'), 'utf8'));
   assert.ok(sums['https://brew.example.org/catalog/rocket/thumb.png']);
 });
@@ -1105,4 +1106,93 @@ test('a link to a showcase outside the lock, or of another type than the lock ho
   assert.deepEqual(alone.show.warnings, []);
   // the examples of the family link outside it only to acme/homebrew-tap
   for (const repository of SHOWCASES) assert.ok(built[repository].show.warnings.every((line) => line.includes('links to acme/homebrew-tap, which is not in the lock')), repository);
+});
+
+test('discovery links, copy labels and stop fields cannot silently drift', () => {
+  const site = 'example/install';
+  const broken = (path, edit, why) => {
+    const texts = textsOf(site);
+    texts.set(path, edit(texts.get(path)));
+    assert.ok(verify(texts, writtenOf(site)).some((line) => line.includes(why)), why);
+  };
+  broken('llms.txt', (s) => s + '[missing](absent.md)', 'missing local target');
+  broken('catalog/rocket/index.html', (s) => s.replaceAll(/aria-label="Copy [^"]+"/g, 'aria-label="Copy"'), 'copy label');
+  broken('index.json', (s) => s.replace('items[].record', 'items[].absent'), 'unknown stop field');
+  broken('index.json', (s) => s.replace('"catalog/rocket/index.json"', 'null'), 'has no record');
+});
+
+test('template readers stop before installation and only an explicit choice selects a way', async () => {
+  const { intent } = await import('./actions.mjs');
+  const ways = [{ id: 'go-get', install: 'go get go.example.org/gears@v1.0.0' }];
+  const plan = intent({ kind: 'template', repository: 'example/gears' }, ways, 'one', []);
+  assert.equal(plan.primary.guide, 'https://github.com/example/gears');
+  assert.deepEqual(plan.ways, []);
+  assert.equal(plan.secondary.kind, 'add-dependency');
+  assert.deepEqual(plan.secondary.ways, ways);
+  assert.equal(intent({ kind: 'template' }, ways, 'one', []).primary.kind, 'stop');
+});
+
+test('a note touches only the stream and pointers, retains newer notes and refuses a rollback', async () => {
+  const { updateNotes } = await import('./pages.mjs');
+  const releases = { 'v0.2.0': '2026-01-01T00:00:00Z', 'v0.9.0': '2026-02-01T00:00:00Z' };
+  const dir = join(scratch, 'trial');
+  const result = await buildFamily({ out: dir, from: Object.fromEntries(members.map((name) => [name, folderOf(name)])), family: EXAMPLE_LOCK, facts: {}, notes: { ...NOTES, releases }, vet });
+  const passport = readFileSync(join(dir, 'rocket/index.json'));
+  const next = { ...NOTES, releases: { ...releases, 'v0.10.0': '2026-03-01T00:00:00Z' } };
+  const changed = updateNotes(dir, result.render, next, 'v0.10.0');
+  assert.deepEqual(readFileSync(join(dir, 'rocket/index.json')), passport);
+  assert.deepEqual(updateNotes(dir, result.render, next, 'v0.2.0'), changed);
+  assert.throws(() => updateNotes(dir, result.render, { ...NOTES, releases }, 'v0.9.0'), /roll back/);
+});
+
+test('the public gate rejects a 404, a foreign tag and a stale deployment receipt', async () => {
+  const { publicNote, trustedRun } = await import('./pages.mjs');
+  const site = 'https://example.org';
+  const tag = 'v1.0.0';
+  const url = `${site}/changelog/${tag}/`;
+  const release = `https://github.com/example/hugs/releases/tag/${tag}`;
+  const published = '2026-01-01T00:00:00Z';
+  const check = (status, version) => publicNote(site, 'example/hugs', tag, published, async () => ({
+    status, text: async () => `<link rel="canonical" href="${url}"><a href="${release}">`,
+    json: async () => ({ tag: version, url, release, published_at: published, document: 'release-note' }),
+  }));
+  assert.ok(await check(200, tag));
+  assert.ok(!await check(404, tag));
+  assert.ok(!await check(200, 'v9.0.0'));
+  const run = { path: '.github/workflows/pages.yml', event: 'workflow_dispatch', head_branch: 'main', conclusion: 'success', head_sha: 'a', repository: { full_name: 'example/hugs' }, id: 1, run_attempt: 2 };
+  const receipt = { deployment: 7, sha: 'a', run: 1, attempt: 2 };
+  const accepts = (id, patch) => trustedRun({ ...run, ...patch }, receipt, { id, sha: 'a' }, 'example/hugs');
+  assert.ok(accepts(7));
+  assert.ok(!accepts(8));
+  assert.ok(!accepts(7, { run_attempt: 3 }));
+  assert.ok(!accepts(7, { head_branch: 'other' }));
+});
+
+test('the newest kind governs a stale channel without changing the release it offers', async () => {
+  const { forProduct, REVIEW, SKILLS } = await import('./actions.mjs');
+  const plan = { channel: 'install', pick: 'one', ways: [{ id: 'curl', install: 'curl example.org/x' }], exact: [] };
+  const template = forProduct(plan, { kind: 'template', repository: 'example/x' });
+  assert.deepEqual(template.ways, []);
+  assert.deepEqual(template.secondary.ways, plan.ways);
+  assert.deepEqual(forProduct(template, { kind: 'cli' }), plan);
+  for (const warning of [REVIEW, SKILLS]) {
+    const record = json('family', 'rocket/index.json');
+    assert.ok(record.stop_if.some((rule) => rule.text.includes(warning)));
+    for (const ext of ['md', 'html']) assert.ok(read('family', `rocket/index.${ext}`).includes(warning));
+  }
+});
+
+test('an announcement ahead of the channel leaves the delivered tag in latest', async () => {
+  const { passports, passportJson } = await import('./passport.mjs');
+  const { name, version: tag, record, plan } = json('example/install', 'catalog/rocket/index.json');
+  const item = { repository: record.repository, type: 'install', view: 'install', name, tag, plan, record,
+    path: 'catalog/rocket/', facts: [], history: [{ tag }], kind: record.project.kind };
+  const channel = { type: 'install', repository: 'example/install', items: [item], host: 'install.example.org', site: 'https://install.example.org' };
+  const announcement = { kind: 'release', repository_id: record.repository_id, tag: 'v5.0.0', published_at: '2026-12-20T10:00:00Z' };
+  const [product] = passports([channel], {}, [announcement]);
+  const doc = passportJson(product);
+  assert.equal(doc.latest.version, tag);
+  assert.equal(doc.announced.version, 'v5.0.0');
+  assert.equal(doc.announced.delivered, false);
+  assert.ok(doc.stop_if.some((rule) => rule.id === 'announced-not-delivered'));
 });

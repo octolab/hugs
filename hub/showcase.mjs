@@ -229,7 +229,7 @@ export async function check(root, repository, { vet, upgrades = UPGRADES } = {})
   // 6. the paths the site of the type writes for itself
   for (const card of cards) {
     if (rule.path(card.key, card.record, ctx) === null) fail(card.file, `is about ${card.record.module}, which is not under the host of ${config.site}`);
-    for (const name of rule.takes(card.key, card.record, ctx)) if (rule.own.includes(name)) fail(card.file, `would take ${name}, a path the site of ${config.type} writes for itself`);
+    for (const name of rule.takes(card.key, card.record, ctx)) if (rule.own.some((own) => own.toLowerCase() === name.toLowerCase())) fail(card.file, `would take ${name}, a path the site of ${config.type} writes for itself`);
   }
 
   return { root, repository, config, rule, ctx, cards, versions, announcements, modules, revoked: marks, warnings };
