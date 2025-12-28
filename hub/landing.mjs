@@ -1,3 +1,4 @@
+import { groups, key, label, links, panel, reference } from './series.mjs';
 import { entity } from './discovery.mjs';
 // The site of a family: the landing of Hugs and the front doors of the products, built from the records of the
 // showcases the family names. Every number and every command on the page comes from those records; what is not built
@@ -189,6 +190,7 @@ function landingBody({ products, shown, featured, members, showcases, json, mark
     <h2 class="title words" id="line-title">${esc(COUNT[showcases.length] || String(showcases.length))} ${showcases.length === 1 ? 'showcase' : 'showcases'}. One contract.</h2>
     <div class="lp-cats">${cats}</div>
     <dl class="lp-nums"><div><dt data-count="${products.length}">${products.length}</dt><dd>products</dd></div><div><dt data-count="${records}">${records}</dt><dd>records</dd></div><div><dt data-count="${written}">${written}</dt><dd>written by a release</dd></div><div><dt data-count="${announcements.length}">${announcements.length}</dt><dd>announcements</dd></div></dl>
+    ${groups(products).map((group) => `<h3 class="subtitle lp-sub" id="series-${attr(key(group))}">Series · ${esc(label(group))}</h3>${panel(group.members)}`).join('')}
     <h3 class="subtitle lp-sub" id="tools">Every tool of the family <span class="dim mono small">${products.length}</span></h3>
     <div class="ticker lp-tools-run" style="--lap:90s"><ul class="ticker-track">${tools.slice(0, half).join('')}</ul></div>
     <div class="ticker lp-tools-run back" style="--lap:110s"><ul class="ticker-track">${tools.slice(half).join('')}</ul></div>
@@ -205,6 +207,7 @@ function landingMarkdown(products, asOf, { members, showcases, ctx, notes }) {
     '## Status', '', ...Object.entries(STATUS_WORD).map(([word, means]) => `- ${word}: ${means}`), '', ...flowsOf(members).map((flow) => `- ${flow.name}: ${flow.status}. ${flow.line}${flow.id === 'deliver' ? ` ${delivered(members)}` : ''} ${flow.gate}`), '', `Hugs runs the tools of ${ctx.name} today and is not open to other makers yet.`, '',
     '## How a release gets here', '', ...STEPS.map(([head, text], index) => `${index + 1}. ${head} ${text}${index === 1 ? ` ${today(members)}` : ''}`), '', 'Setup, once per product:', '', ...SETUP.map((text) => `- ${text}`), '',
     '## Showcases', '', ...showcases.map((entry) => `- [${entry.host}](${entry.href}): ${entry.what}`), '', 'Every showcase serves its own Markdown and JSON twins next to its pages, as the passports below do.', '',
+    ...groups(products).flatMap((group) => [`## Series · ${label(group)}`, '', ...links(group.members), '']),
     '## Products', ''];
   for (const product of products) {
     lines.push(`### ${product.name}`, '', `- Id: ${product.id}`, `- Latest: ${product.latest ? `${product.latest.version}${product.latest.published_at ? ` (${product.latest.published_at.slice(0, 10)})` : ''}` : 'not released through the showcases'}`, `- Kind: ${product.kind}; status: ${product.status}`,
@@ -222,12 +225,13 @@ const landingJson = (products, asOf, { members, showcases, ctx, notes }) => ({
   flows: flowsOf(members).map((flow) => ({ id: flow.id, status: flow.status })),
   records: Object.fromEntries(members.map((member) => [member.repository, { type: member.type, total: member.items.length, written_by_release: count(member) }])),
   catalogs: showcases.map((entry) => ({ id: entry.type, repository: entry.repository, domain: entry.host, url: entry.href, what: entry.what })),
+  series: groups(products).map(({ family, series, members }) => ({ family, slug: series, members: members.map((p) => reference(p)) })),
   products: products.map((product) => ({
     id: product.id, name: product.name, kind: product.kind, status: product.status,
-    latest: product.latest?.version || null, published_at: product.latest?.published_at || null, drift: product.drift,
+    latest: product.latest?.version || null, published_at: product.latest?.published_at || undefined, drift: product.drift,
     channels: product.channels.map((channel) => ({ id: channel.id, version: channel.version || null, behind: channel.behind })),
     page: `${product.name}/`, passport: `${product.name}/index.json`,
-    theme: product.theme || undefined,
+    theme: product.theme || undefined, family: product.family || undefined, series: product.series,
     prose: { origin: 'maker', title: product.title, about: product.about, description: product.description || undefined },
   })),
 });
@@ -244,10 +248,10 @@ const landingLlms = (products, ctx, notes) => ['# Hugs', '', `> Open source dist
 // members: the showcases of cards of the family, each { repository, type, view, site, host, items }; showcases: every
 // showcase of the lock, as the bar names it; announcements: those of the changelogs of the family; family: { name, site };
 // notes: the release notes of Hugs as readNotes gives them, or null.
-export function buildLanding({ members, showcases, family, facts = {}, announcements = [], snapshot = null, notes = null }) {
+export function buildLanding({ members, showcases, family, facts = {}, announcements = [], snapshot = null, notes = null, warnings = [] }) {
   const told = notes?.notes || [];
   const ctx = { name: family.name, site: family.site };
-  const products = passports(members, facts.repositories || {}, announcements);
+  const products = passports(members, facts.repositories || {}, announcements, warnings);
   for (const product of products) if (RESERVED.has(product.name.toLowerCase())) throw new CheckError(`the product name ${product.name} is taken by the site itself`);
   const newest = products.map((product) => product.latest?.published_at).filter(Boolean).sort().pop();
   const asOf = { snapshot, records: (newest || '').slice(0, 10), doors: facts.read_at || null };

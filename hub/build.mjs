@@ -175,7 +175,7 @@ export async function buildFamily({ out, from = {}, family = LOCK, facts, manife
   const showcases = fam.lock.showcases.map((entry) => ({ repository: entry.repository, type: entry.config.type, view: VIEW_OF[entry.config.type], href: `${entry.config.site}/`, host: hostOf(entry.config.site), what: VIEWS[VIEW_OF[entry.config.type]].what }));
   const files = writer(out, [process.cwd(), HUGS, ...roots]);
   files.kit('');
-  const landing = buildLanding({ members, showcases, family: fam.family, facts, announcements, snapshot, notes: told });
+  const landing = buildLanding({ members, showcases, family: fam.family, facts, announcements, snapshot, warnings, notes: told });
   for (const [path, text] of landing.files) files.write(path, text);
   files.write('404.html', notFound({ hub: 'hugs', host: hostOf(fam.family.site), line: showcases }));
   for (const [from_, path] of landing.copies) files.copy(from_, path);

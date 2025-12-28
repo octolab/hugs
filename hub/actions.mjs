@@ -1,5 +1,3 @@
-import guides from '../family.guides.json' with { type: 'json' };
-
 // Only the type rules can produce commands. A history entry alone proves no capability.
 export function exactWays(item, show) {
   return item.history.flatMap((entry) => {
@@ -27,12 +25,13 @@ export const effects = {
 export function intent(item, ways, pick, exact) {
   if (item.kind !== 'template') return { ways, pick, exact };
   const repo = item.repository;
-  const site = item.site?.replace(/\/?$/, '/');
-  const known = site && Object.hasOwn(guides, repo) && guides[repo] === site;
+  const guides = item.guides;
   const source = repo ? `https://github.com/${repo}` : null;
   const primary = {
-    kind: source ? 'create-project' : 'stop', source, guide: known ? `${site}docs/` : source,
-    agents: known ? `${site}docs/agents/` : null, instructions: source ? CREATE : 'Stop and ask for the template source.',
+    kind: source ? 'create-project' : 'stop', ...(source && { source }),
+    // The v1 action requires guide, including a null when creation is blocked.
+    guide: source ? (guides?.human ?? source) : null,
+    ...(source && guides?.agent && { agents: guides.agent }), instructions: source ? CREATE : 'Stop and ask for the template source.',
   };
   const kind = ways[0]?.id === 'go-get' ? 'add-dependency' : 'install-demo';
   return { primary, ways: [], pick, secondary: { kind, ways, pick, exact, stop_if: [{ id: 'wrong-goal', text: 'Use only on explicit request. This does not create a project.' }] } };

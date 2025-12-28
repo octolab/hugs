@@ -1,3 +1,4 @@
+import { resolveGuides } from './project.mjs';
 // A showcase as Hugs reads it, and `check`: the configuration, the layout, every record against the contract, the
 // files records name, the history of every card, the places of the cards. The steps run in this order and the first
 // error stops: a showcase that fails is not built, and what is deployed stays.
@@ -158,6 +159,10 @@ export async function check(root, repository, { vet, upgrades = UPGRADES } = {})
   for (const [definition, files] of groups) vetRead(vet, definition, root, files, lifted);
   for (const card of cards) {
     card.record = read.get(card.file);
+    if (card.record.project.guides) {
+      try { card.guides = resolveGuides(card.record.project); }
+      catch (error) { fail(card.file, error.message); }
+    }
     if (card.record.project.name !== card.key) fail(card.file, `names the project ${card.record.project.name}, and lies under the key ${card.key}`);
   }
   for (const entry of versions) {

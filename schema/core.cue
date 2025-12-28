@@ -15,6 +15,7 @@ import (
 	"encoding/hex"
 	"list"
 	"strings"
+	"struct"
 	"time"
 )
 
@@ -91,6 +92,14 @@ import (
 // manual for a record written by hand.
 #WrittenBy: "manual" | =~"^[A-Za-z0-9-]+/[A-Za-z0-9._-]+@v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
 
+// A guide belongs to the project site, including its base path. Plain path
+// segments keep the reference independent of the domain and the reader.
+#GuidePath: =~"^[A-Za-z0-9_~-][A-Za-z0-9._~-]*(/[A-Za-z0-9_~-][A-Za-z0-9._~-]*)*/?$"
+#Guides: struct.MinFields(1) & {
+	human?: #GuidePath
+	agent?: #GuidePath
+}
+
 #Project: {
 	// The key of the card in its showcase; its form is the type's.
 	name!: #Key
@@ -104,11 +113,21 @@ import (
 	emoji!: #Emoji | null
 	// The homepage of the repository, when it is an https URL.
 	url!: #URL | null
+	// Each path is relative to the homepage, treated as a directory.
+	guides?: #Guides
+	if guides != _|_ {
+		url!: #URL
+	}
+
 	// The axes, from the topics kind--*, theme--*, family--*, status--*:
 	// null when the topics declare the axis with an error.
 	kind!:   #Kind | null
 	theme!:  #Theme | null
 	family!: #ProjectFamily | null
+	series?: #AxisValue
+	if series != _|_ {
+		family!: #ProjectFamily
+	}
 	status!: #Status | null
 	// The flags of the repository.
 	archived!: bool

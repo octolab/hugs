@@ -1,12 +1,13 @@
 import { forProduct } from './actions.mjs';
-import { entity, actions } from './discovery.mjs';
+import { groups, key, label, links, panel, reference } from './series.mjs';
+import { entity, actions, axes, guides, references } from './discovery.mjs';
 // The front door of a product: one record of everything the catalogs say about it,
 // in three forms: a page for a person, a Markdown twin and a plan for an agent, a small file for the program.
 // Nothing here is typed in by hand: a passport is the union of the product's cards in the showcases of the family
 // and of what its repository says about itself. Where the cards disagree, the passport says so.
 
 import { esc, attr, page, statusChip, VIEWS } from './shell.mjs';
-import { HOW_TO_READ, said, waysHtml, planMarkdown, stopIf, stopMarkdown } from './catalogs.mjs';
+import { HOW_TO_READ, said, waysHtml, planMarkdown, guideHtml, guideMarkdown, stopIf, stopMarkdown } from './catalogs.mjs';
 import { compare } from './version.mjs';
 import { CheckError } from './showcase.mjs';
 import { ruleOf } from './types/index.mjs';
@@ -46,7 +47,7 @@ function mainsOf(member) {
 
 // What it can add is a warning: a version that was announced and that no channel holds yet.
 // members: the showcases of cards, each { repository, type, view, site, host, items }, in the order of the family.
-export function passports(members, facts = {}, announcements = []) {
+export function passports(members, facts = {}, announcements = [], warnings = []) {
   const byRepo = new Map();
   for (const member of members) for (const item of mainsOf(member)) {
     if (!byRepo.has(item.repository)) byRepo.set(item.repository, []);
@@ -54,17 +55,27 @@ export function passports(members, facts = {}, announcements = []) {
   }
   const out = [];
   for (const [repository, items] of byRepo) {
-    const lead = [...items].sort((a, b) => newer(b.tag, a.tag) || (b.description ? 1 : 0) - (a.description ? 1 : 0))[0];
+    const lead = [...items].sort((a, b) => Number(Boolean(b.tag)) - Number(Boolean(a.tag)) || newer(b.tag, a.tag) || (b.description ? 1 : 0) - (a.description ? 1 : 0)
+      || members.indexOf(a.member) - members.indexOf(b.member) || a.path.localeCompare(b.path))[0];
+    const identity = items.find((item) => item.record.repository_id != null);
+    const source = (item) => `${item.member.repository}/${item.file}`;
+    const metadata = (item) => JSON.stringify([item.kind, item.family, item.series, item.theme, item.site, item.guides?.human, item.guides?.agent]);
+    for (const item of items) {
+      if (item.record.repository_id != null && item.record.repository_id !== identity?.record.repository_id)
+        throw new CheckError(`${repository}: conflicting repository ids in ${source(item)} and ${source(identity)}`);
+      if (!newer(item.tag, lead.tag) && Boolean(item.tag) === Boolean(lead.tag) && metadata(item) !== metadata(lead))
+        warnings.push(`${repository} ${lead.tag}: project metadata differs between ${source(lead)} (selected) and ${source(item)}`);
+    }
     const latest = lead.tag ? { version: lead.tag, published_at: lead.published, slogan: lead.slogan, notes: lead.release } : null;
     // a channel is named by its type; two showcases of one type are told apart by their repositories
     const twice = (item) => items.filter((other) => other.type === item.type).length > 1;
     const channels = items.map((item) => ({
       id: twice(item) ? `${item.type}:${item.member.repository}` : item.type, type: item.type, view: item.view, label: VIEWS[item.view].door, catalog: item.member.host, showcase: item.member.repository,
-      name: item.name, path: item.path, page: `${item.member.site}/${item.path === '_hub/root/' && !item.member.rootCard ? '' : item.path}`,
+      name: item.name, file: item.file, path: item.path, page: `${item.member.site}/${item.path === '_hub/root/' && !item.member.rootCard ? '' : item.path}`,
       version: item.tag, recorded_at: item.published, behind: latest && item.tag ? newer(latest.version, item.tag) > 0 : null,
       record: item.profile, writer: item.writer, commands: lead.kind === 'template' ? [] : item.commands, plan: forProduct(item.plan, lead), facts: item.facts.filter(([, value]) => value),
     }));
-    const told = announcements.filter((entry) => entry.repository_id === lead.record.repository_id);
+    const told = announcements.filter((entry) => identity && entry.repository_id === identity.record.repository_id);
     const loudest = told.filter((entry) => entry.kind === 'release' && entry.tag).sort((a, b) => newer(b.tag, a.tag))[0];
     const announced = loudest ? { version: loudest.tag, published_at: loudest.published_at, slogan: loudest.slogan, url: loudest.url, ahead: !latest || newer(loudest.tag, latest.version) > 0 } : null;
     const story = told.length ? { url: told[0].story, count: told.length } : null;
@@ -86,8 +97,8 @@ export function passports(members, facts = {}, announcements = []) {
       versions.get(entry.tag).channels.push(channels[items.indexOf(item)].id);
     }
     out.push({
-      id: `github.com/${repository}`, repository, repository_id: lead.record.repository_id, name: repository.split('/')[1], title: lead.title, about: lead.about, description: items.find((item) => item.description)?.description || '',
-      emoji: lead.emoji, icon: items.find((item) => item.icon)?.icon || null, site: lead.site, kind: lead.kind, theme: lead.theme, family: lead.family, status: lead.status, license: lead.license,
+      id: `github.com/${repository}`, repository, repository_id: identity?.record.repository_id, name: repository.split('/')[1], title: lead.title, about: lead.about, description: lead.description || '',
+      emoji: lead.emoji, icon: items.find((item) => item.icon)?.icon || null, site: lead.site, kind: lead.kind, theme: lead.theme, family: lead.family, series: lead.series, guides: lead.guides, status: lead.status, license: lead.license,
       fork: items.some((item) => item.fork), upstream: items.find((item) => item.upstream)?.upstream || null, archived: items.some((item) => item.archived),
       latest, announced, story, drift: channels.some((channel) => channel.behind === true), channels, doors, versions: [...versions.values()].sort((a, b) => newer(b.version, a.version)), sha: lead.record.sha || null,
     });
@@ -96,6 +107,10 @@ export function passports(members, facts = {}, announcements = []) {
   for (const product of out) {
     if (seen.has(product.name)) throw new CheckError(`two products share the name ${product.name}: ${seen.get(product.name)} and ${product.repository}`);
     seen.set(product.name, product.repository);
+  }
+  for (const { members } of groups(out)) {
+    for (const p of members) p.related = members.filter((other) => other.id !== p.id)
+      .map(({ id, name, title, about }) => ({ id, name, title, about }));
   }
   return out.sort((a, b) => (b.channels.length - a.channels.length) || String(b.latest?.published_at || '').localeCompare(String(a.latest?.published_at || '')) || a.name.localeCompare(b.name));
 }
@@ -106,14 +121,16 @@ const planOf = (channel) => Object.fromEntries(Object.entries(channel.plan).filt
 export const passportJson = (product, asOf = {}, site = '') => ({
   $schema: `${site}/schema/product.v1.json`,
   schema: 1, document: 'product',
-  id: product.id, name: product.name, kind: product.kind, status: product.status, license: product.license || undefined,
+  id: product.id, name: product.name, repository_id: product.repository_id ?? undefined,
+  family: product.family || undefined, theme: product.theme || undefined, series: product.series, guides: product.guides,
+  related: product.related?.map((p) => reference(p, '../')), kind: product.kind, status: product.status, license: product.license || undefined,
   fork: product.fork ? { upstream: product.upstream } : undefined, archived: product.archived || undefined,
   as_of: { snapshot: asOf.snapshot || undefined, records: asOf.records || undefined, doors: asOf.doors || undefined },
-  latest: product.latest ? { version: product.latest.version, published_at: product.latest.published_at, commit: product.sha || undefined, notes: product.latest.notes || undefined } : undefined,
+  latest: product.latest ? { version: product.latest.version, published_at: product.latest.published_at || undefined, commit: product.sha || undefined, notes: product.latest.notes || undefined } : undefined,
   announced: product.announced ? { version: product.announced.version, published_at: product.announced.published_at, url: product.announced.url, delivered: !product.announced.ahead } : undefined,
   drift: product.drift,
   channels: product.channels.map((channel) => ({
-    id: channel.id, type: channel.type, catalog: channel.catalog, page: channel.page, source: { repository: channel.showcase, path: `catalog/${channel.name}/index.json` },
+    id: channel.id, type: channel.type, catalog: channel.catalog, page: channel.page, source: { repository: channel.showcase, path: channel.file },
     version: channel.version || null, recorded_at: channel.recorded_at || undefined, behind: channel.behind,
     record: channel.record || undefined, written_by: channel.writer || undefined, plan: planOf(channel),
   })),
@@ -124,7 +141,7 @@ export const passportJson = (product, asOf = {}, site = '') => ({
 });
 
 // The third reader, an installed program, needs one small answer. No program asks yet: the file is ahead of its reader.
-export const latestJson = (product) => ({ schema: 1, document: 'latest', id: product.id, name: product.name, version: product.latest?.version || null, published_at: product.latest?.published_at || null, notes: product.latest?.notes || null, channels: product.channels.map((channel) => ({ id: channel.id, version: channel.version || null })) });
+export const latestJson = (product) => ({ schema: 1, document: 'latest', id: product.id, name: product.name, version: product.latest?.version || null, published_at: product.latest?.published_at || undefined, notes: product.latest?.notes || undefined, channels: product.channels.map((channel) => ({ id: channel.id, version: channel.version || null })) });
 
 const summaryChip = (product) => {
   const known = product.channels.length - blank(product).length; const none = blank(product).length;
@@ -143,6 +160,7 @@ export function passportMarkdown(product, asOf = {}) {
   if (product.license) lines.push(`- License: ${product.license}`);
   lines.push(`- Channels: ${product.channels.map((channel) => `${channel.id} ${channel.version || 'no version (not compared)'}${channel.behind ? ' (behind the latest)' : ''}`).join(', ')}`);
   lines.push(`- Channels agree: ${agreement(product)}`);
+  lines.push(...guideMarkdown(product));
   if (product.announced) lines.push(`- Announced: ${product.announced.version} (${product.announced.published_at.slice(0, 10)}), ${product.announced.url}${product.announced.ahead ? ' — announced, not delivered: no channel holds this version yet' : ''}`);
   if (asOf.records) lines.push(`- Records read on: ${asOf.snapshot || 'unknown'}; newest release among them: ${asOf.records}; doors read on: ${asOf.doors || 'unknown'}`);
   lines.push('', '## Plan', '');
@@ -152,6 +170,7 @@ export function passportMarkdown(product, asOf = {}) {
     lines.push(...planMarkdown({ ...channel.plan, channel: channel.type }));
   }
   lines.push(...stopMarkdown('product', stopOf(product)));
+  if (product.series) lines.push(`## Series · ${label(product)}`, '', ...links(product.related, '../'), '- [All series](../index.md)', '');
   lines.push('## Doors', '', ...product.doors.map((door) => `- ${DOORS[door.id][0]}: ${door.href}`), '');
   if (product.versions.length) lines.push('## Versions', '', 'Every release the catalogs hold a record of, newest first.', '', ...product.versions.map((entry) => `- ${entry.version}${entry.published_at ? ` (${entry.published_at.slice(0, 10)})` : ''} — ${entry.channels.join(', ')}`), '');
   lines.push('## Maker\'s words', '', ...said(product.title, product.about, product.description, [product.latest?.version, product.latest?.slogan]), '');
@@ -207,9 +226,11 @@ export function passportPage(product, ctx) {
     <div class="product-grid">
       <div class="product-main">
         ${product.description ? `<p class="muted">${esc(product.description)}</p>` : ''}
+        ${guideHtml(product)}
         <h2 class="subtitle">${product.kind === 'template' ? 'Create a project' : 'Get it, and keep it current'}</h2>
         ${doorPanel(product, { prefix: '../', heading: 'h3', head: false, channelHref: (channel) => ctx.channelHref(channel, '../') })}
         ${product.announced?.ahead ? `<p class="small muted announced"><b>${esc(product.announced.version)} was announced. No channel offers it yet.</b> The commands above install what the channels hold.</p>` : ''}
+        ${product.series ? `<h2 class="subtitle"><a class="accent" href="../#series-${attr(key(product))}">Series · ${esc(label(product))}</a></h2>${panel(product.related, '../')}` : ''}
         ${versions ? `<h2 class="subtitle">Versions, and where each one went</h2><ol class="versions wide">${versions}</ol>` : ''}
         ${product.story ? `<p class="small"><a class="accent" href="${attr(product.story.url)}">${product.story.count === 1 ? 'One announcement' : `${product.story.count} announcements`} in the changelog <span class="arr">→</span></a></p>` : ''}
       </div>
@@ -251,7 +272,7 @@ export const productSchema = (site) => ({
   required: ['schema', 'document', 'id', 'name', 'drift', 'channels', 'doors', 'stop_if', 'prose'],
   properties: {
     schema: { const: 1 },
-    document: { const: 'product' },
+    document: { const: 'product' }, ...axes, guides, repository_id: { type: 'integer' }, related: references,
     id: { type: 'string', description: 'Canonical id of the product: the host and path of its repository.' },
     name: { type: 'string' }, kind: { type: 'string' }, status: { type: 'string' }, license: { type: 'string' },
     fork: { type: 'object', description: 'Present when the repository is a fork.', properties: { upstream: { type: ['string', 'null'], description: 'The repository it was forked from, as owner/name.' } } },

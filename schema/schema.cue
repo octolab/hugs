@@ -4,14 +4,11 @@
 //
 //   cue vet -c -d '#Showcase' schema/*.cue hugs.json
 //
-// Every definition is closed and every field of a record is required
-// (name!): a value nobody knows is null, never a missing key. The next
-// number of the package is only for a change that breaks a reader of the
-// earlier number; a new optional field keeps the number. The one optional
-// field is bundles of a showcase of skills: a showcase without bundles does
-// not write the key, and the lock of a family does not hold it. A Hugs
-// older than the field refuses it, so a showcase writes it only once it
-// takes a Hugs that knows it.
+// Every definition is closed. Required fields with unknown values use
+// null where allowed. A project may supply guide paths and a skills
+// showcase may declare bundles. Both are optional in contract 1.
+// Upgrade readers before publishers begin writing a new optional field.
+// The family lock omits bundles and carries no project records.
 //
 // This file holds what is not a record: the types, the configuration of a
 // showcase, the family and its lock.

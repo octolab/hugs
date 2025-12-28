@@ -205,3 +205,16 @@ html:not(.js) .lp-readers pre { max-height: 360px; }
 @media (max-width: 1080px) { .lp-cats { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 44px; } }
 @media (max-width: 860px) { .lp-doorway { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 0; } .lp-doorway-stage { margin-top: 18px; } .dw { margin-inline: auto; } }
 @media (max-width: 620px) { .lp-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lp-cat { min-height: 200px; } }
+
+.series-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.series-list li { padding-block: .65rem; border-top: 1px solid currentColor; }
+.series-list a { font-weight: 600; }
+.series-list p { margin-block: .4rem 0; }
+[id^="series-"] { scroll-margin-top: 6rem; overflow-wrap: anywhere; }

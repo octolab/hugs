@@ -164,7 +164,7 @@ test('a neighbour is quoted with the commands of its own showcase', () => {
 test('a showcase outside the family has no neighbours and no bar of the family', () => {
   const record = json('acme/homebrew-tap', 'catalog/rocket/index.json');
   assert.deepEqual(record.neighbors, []);
-  assert.equal(record.passport, null);
+  assert.ok(!Object.hasOwn(record, 'passport'));
   const page = read('acme/homebrew-tap', 'catalog/rocket/index.html');
   assert.ok(!page.includes('Through other doors'));
   assert.ok(!page.includes('example.org'), 'nothing of the family it is not in');
@@ -1129,7 +1129,22 @@ test('template readers stop before installation and only an explicit choice sele
   assert.deepEqual(plan.ways, []);
   assert.equal(plan.secondary.kind, 'add-dependency');
   assert.deepEqual(plan.secondary.ways, ways);
-  assert.equal(intent({ kind: 'template' }, ways, 'one', []).primary.kind, 'stop');
+  const { guideHtml, guideMarkdown } = await import('./catalogs.mjs');
+  const guides = { human: 'https://example.org/start/', agent: 'https://example.org/agents/' };
+  for (const repository of [undefined, null, '']) {
+    const stopped = intent({ kind: 'template', repository, guides }, ways, 'one', []);
+    assert.equal(stopped.primary.kind, 'stop');
+    assert.equal(stopped.primary.guide, null);
+    assert.ok(!Object.hasOwn(stopped.primary, 'source'));
+    for (const item of [{ guides, plan: stopped }, { guides, channels: [{ plan: stopped }] }]) {
+      for (const link of Object.values(guides)) {
+        assert.ok(guideHtml(item).includes(`href="${link}"`));
+        assert.ok(guideMarkdown(item).join('\n').includes(link));
+      }
+    }
+  }
+  assert.equal(guideHtml({ guides, plan }), '');
+  assert.deepEqual(guideMarkdown({ guides, channels: [{ plan }] }), []);
 });
 
 test('a note touches only the stream and pointers, retains newer notes and refuses a rollback', async () => {
@@ -1171,7 +1186,13 @@ test('the public gate rejects a 404, a foreign tag and a stale deployment receip
 test('the newest kind governs a stale channel without changing the release it offers', async () => {
   const { forProduct, REVIEW, SKILLS } = await import('./actions.mjs');
   const plan = { channel: 'install', pick: 'one', ways: [{ id: 'curl', install: 'curl example.org/x' }], exact: [] };
-  const template = forProduct(plan, { kind: 'template', repository: 'example/x' });
+  const template = forProduct(plan, { kind: 'template', repository: 'example/x', guides: { agent: 'https://new.example/agent/' } });
+  assert.equal(template.primary.agents, 'https://new.example/agent/');
+  assert.equal(template.primary.guide, 'https://github.com/example/x');
+  const moved = forProduct(template, { kind: 'template', repository: 'example/x', guides: { human: 'https://moved.example/start/' } });
+  assert.equal(moved.primary.guide, 'https://moved.example/start/');
+  assert.ok(!Object.hasOwn(moved.primary, 'agents'));
+  assert.deepEqual(moved.secondary, template.secondary);
   assert.deepEqual(template.ways, []);
   assert.deepEqual(template.secondary.ways, plan.ways);
   assert.deepEqual(forProduct(template, { kind: 'cli' }), plan);
@@ -1217,4 +1238,94 @@ test('a deployment snapshot binds its render inputs and every file to the deploy
   assert.throws(() => check(), /manifest/);
   writeFileSync(render, '{"tampered":true}');
   assert.throws(() => check(), /render/);
+});
+
+test('a template owns its guide paths across a change of homepage, including sites under a prefix', async () => {
+  const repository = 'example/install';
+  const root = copyOf(repository);
+  const file = join(root, 'catalog/rocket/index.json');
+  const lock = familyOf([repository]);
+  for (const host of ['first.example.org', 'second.example.net']) {
+    const site = `https://${host}/rust-starter`;
+    const out = join(scratch, host);
+    edit(file, ({ project }) => Object.assign(project, { kind: 'template', url: site, guides: { human: 'start/', agent: 'assist/setup.md' } }));
+    await buildShowcase({ root, repository, out, family: lock, facts: {}, vet });
+    const door = join(scratch, 'door-' + host);
+    await buildFamily({ out: door, from: { [repository]: root }, family: lock, facts: {}, vet });
+    for (const at of [join(out, 'catalog/rocket'), join(door, 'rocket')]) {
+      const body = (ext) => readFileSync(join(at, 'index.' + ext), 'utf8');
+      const doc = JSON.parse(body('json'));
+      const { primary, ways } = doc.plan ?? doc.channels[0].plan;
+      assert.equal(primary.guide, site + '/start/');
+      assert.equal(primary.agents, site + '/assist/setup.md');
+      assert.deepEqual(ways, []);
+      for (const link of [primary.guide, primary.agents]) {
+        assert.ok(body('html').includes(`href="${link}"`));
+        assert.ok(body('md').includes(link));
+      }
+    }
+  }
+});
+
+test('a project can offer either guide and cannot redirect readers outside its site', async () => {
+  const repository = 'example/install';
+  const root = copyOf(repository);
+  const file = join(root, 'catalog/rocket/index.json');
+  const site = 'https://tool.example.org/';
+  const load = async (guides, url = site) => {
+    edit(file, ({ project }) => Object.assign(project, { kind: 'template', url, guides }));
+    return (await check(root, repository, { vet })).cards[0].guides;
+  };
+  assert.deepEqual(await load({ human: 'start' }), { human: site + 'start' });
+  assert.deepEqual(await load({ agent: 'agent.md' }), { agent: site + 'agent.md' });
+  for (const guides of [{}, { agents: 'x' }, ...['', '/docs', '../docs', 'a/../b', '//example.org', 'https://example.org/', 'x%2fy', 'x?y', 'x#y'].map((agent) => ({ agent }))]) {
+    await assert.rejects(load(guides), /rocket\/index.json/);
+  }
+  await assert.rejects(load({ human: 'start/' }, null), /rocket\/index.json/);
+  await assert.rejects(load({ human: 'start/' }, 'https://host:99999'), /valid project.url/);
+});
+
+test('a service keeps its install plan alongside project guides and series require a family', async () => {
+  const repository = 'example/install';
+  const root = copyOf(repository);
+  const file = join(root, 'catalog/rocket/index.json');
+  const site = 'https://test.example.org/service/';
+  edit(file, ({ project }) => Object.assign(project, { kind: 'service', url: site, guides: { human: 'start', agent: 'agent/' } }));
+  const family = familyOf([repository]);
+  const out = join(scratch, 'service-card');
+  const door = join(scratch, 'service-passport');
+  await buildShowcase({ root, repository, out, family, facts: {}, vet });
+  await buildFamily({ out: door, from: { [repository]: root }, family, facts: {}, vet });
+  for (const at of [join(out, 'catalog/rocket'), join(door, 'rocket')]) {
+    const body = (ext) => readFileSync(join(at, 'index.' + ext), 'utf8');
+    const doc = JSON.parse(body('json'));
+    assert.deepEqual(doc.guides, { human: site + 'start', agent: site + 'agent/' });
+    const plan = doc.plan ?? doc.channels[0].plan;
+    assert.ok(plan.ways.length && !plan.primary && !plan.secondary);
+    for (const url of Object.values(doc.guides)) {
+      assert.ok(body('html').includes(`href="${url}"`));
+      assert.ok(body('md').includes(url));
+    }
+  }
+  edit(file, ({ project }) => Object.assign(project, { kind: 'cli', guides: undefined, series: 'new-series', family: null }));
+  await assert.rejects(check(root, repository, { vet }), /rocket\/index.json/);
+});
+
+test('series are scoped by family and lead to the other passports in all three formats', async () => {
+  const from = Object.fromEntries(members.map((m) => [m, copyOf(m)]));
+  for (const root of Object.values(from)) {
+    if (!existsSync(join(root, 'catalog'))) continue;
+    for (const path of readdirSync(join(root, 'catalog'), { recursive: true }).filter((p) => p.endsWith('index.json'))) {
+      edit(join(root, 'catalog', path), ({ project, repository }) => Object.assign(project, { family: repository.endsWith('/gears') ? 'second' : 'first', series: 'shared' }));
+    }
+  }
+  const out = join(scratch, 'series');
+  await buildFamily({ out, from, family: EXAMPLE_LOCK, facts: {}, vet });
+  const read = (path) => JSON.parse(readFileSync(join(out, path), 'utf8'));
+  const index = read('index.json');
+  assert.deepEqual(index.series.map((s) => [s.family, s.slug, s.members.length]), [['first', 'shared', 2], ['second', 'shared', 1]]);
+  for (const group of index.series) for (const item of group.members) {
+    const passport = read(item.passport);
+    assert.deepEqual(passport.related.map((r) => r.id), group.members.map((r) => r.id).filter((id) => id !== item.id));
+  }
 });

@@ -14,11 +14,21 @@ const string = { type: 'string' };
 const optional = { type: ['string', 'null'] };
 const array = (items) => ({ type: 'array', items });
 const object = (properties) => ({ type: 'object', required: Object.keys(properties), properties });
+const axis = { type: 'string', pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' };
+export const axes = { family: axis, theme: axis, series: axis };
+const guide = { type: 'string', pattern: '^https://' };
+export const guides = { type: 'object', minProperties: 1, additionalProperties: false, properties: { human: guide, agent: guide } };
+export const references = { ...array(object({ id: string, passport: string, prose: object({ origin: { const: 'maker' }, title: string, about: string }) })), uniqueItems: true };
+const grouped = (required, options) => {
+  const shape = object(required);
+  Object.assign(shape.properties, options);
+  return shape;
+};
 const stop_if = array(object({ id: string, text: string }));
 const ways = array(object({ id: string, with: string, install: string }));
 const exact = array(object({ version: string, ways: array(object({ id: string, command: string })) }));
 export const actions = {
-  primary: object({ kind: { enum: ['create-project', 'stop'] }, instructions: string, guide: optional }),
+  primary: grouped({ kind: { enum: ['create-project', 'stop'] }, instructions: string, guide: optional }, { source: optional, agents: optional }),
   secondary: object({ kind: { enum: ['install-demo', 'add-dependency'] }, pick: string, ways: { ...ways, minItems: 1 }, exact, stop_if }),
   exact,
 };
@@ -26,9 +36,9 @@ const plan = object({ ways, pick: string, platforms_by: string });
 Object.assign(plan.properties, actions);
 const listing = array(object({ page: string, record: string }));
 const types = {
-  catalog: { catalog: string, items: listing, stop_if },
+  catalog: { catalog: string, items: array(grouped({ page: string, record: string }, { ...axes, family: optional })), stop_if },
   record: { name: string, catalog: string, channel: string, version: optional, versions: array(string), plan, stop_if },
-  line: { line: string, site: string, products: array(object({ name: string, passport: string })), stop_if },
+  line: { line: string, site: string, products: array(grouped({ name: string, passport: string }, axes)), stop_if },
   latest: { name: string, version: optional, channels: array(object({ id: string, version: optional })) },
   changelog: { url: string, items: listing, stop_if },
   'changelog-project': { project: object({ name: string }), items: listing, stop_if },
@@ -48,6 +58,8 @@ export function discover(texts, site, write) {
     const schema = `${prefix}schema/${type}.v1.json`;
     if (!docs.has(type) && type !== 'product') {
       const shape = object({ schema: { const: 1 }, document: { const: type }, ...types[type] });
+      if (type === 'line') shape.properties.series = array(object({ family: axis, slug: axis, members: references }));
+      if (type === 'record') Object.assign(shape.properties, axes, { family: optional, guides });
       write(schema, `${JSON.stringify({ $schema: 'https://json-schema.org/draft/2020-12/schema', $id: `${site}/${schema}`, ...shape }, null, 2)}\n`);
     }
     docs.add(type);
@@ -62,10 +74,15 @@ export function discover(texts, site, write) {
 // requirements, without adding a package or fetching remote references during a build.
 function validate(schema, value, field, fail) {
   const type = Array.isArray(value) ? 'array' : value === null ? 'null' : typeof value;
-  if (schema.type && ![schema.type].flat().includes(type)) return fail(`${field} has type ${type}`);
+  if (schema.type && ![schema.type].flat().includes(type) && !(schema.type === 'integer' && Number.isInteger(value))) return fail(`${field} has type ${type}`);
   if (Object.hasOwn(schema, 'const') && value !== schema.const) fail(`${field} must be ${schema.const}`);
+  if (schema.pattern && !new RegExp(schema.pattern).test(value)) fail(`${field} has an invalid format`);
   if (schema.enum && !schema.enum.includes(value)) fail(`${field} has an unknown value`);
   if (type === 'object') {
+    if (Object.keys(value).length < schema.minProperties) fail(`${field} has too few fields`);
+    if (schema.additionalProperties === false) for (const key of Object.keys(value)) {
+      if (!Object.hasOwn(schema.properties, key)) fail(`${field} has unknown field ${key}`);
+    }
     for (const key of schema.required || []) if (!Object.hasOwn(value, key)) fail(`${field} lacks ${key}`);
     for (const [key, child] of Object.entries(schema.properties || {})) {
       if (Object.hasOwn(value, key)) validate(child, value[key], `${field}.${key}`, fail);

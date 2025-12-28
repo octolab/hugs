@@ -12,7 +12,9 @@
 | `skills.cue` | `#SkillsRecord`, `#SkillsVersion`, `#SkillsRef` |
 | `changelog.cue` | `#ChangelogVersion`, `#ChangelogRef` |
 
-A record holds facts, never addresses or commands. Every definition is closed and every field of a record is required: a value nobody knows is `null`, never a missing key. The one optional field is `bundles` of the `hugs.json` of a showcase of skills: the plugins the showcase builds from the skills of its tools with `hugs bundle` (a name of a skill, not of digits alone, for each bundle and each skill in it, a skill of a bundle is never named as the bundle, and its value is `<plugin>:<skill>`). A showcase without bundles does not write the key, and the lock of a family does not hold it.
+A record holds the facts from which Hugs builds addresses and commands. Definitions are closed. Required fields use `null` for unknown values where the definition permits it. Cards may include [project guides](#project-guides).
+
+The optional `bundles` field in the `hugs.json` of a skills showcase names the plugins the showcase builds from the skills of its tools with `hugs bundle` (a name of a skill, not of digits alone, for each bundle and each skill in it, a skill of a bundle is never named as the bundle, and its value is `<plugin>:<skill>`). A showcase without bundles does not write the key, and the lock of a family does not hold it.
 
 A repository has one card in a showcase of brew, vanity or skills; in a showcase of install it may have several, one per build of the project, and the card named as the repository, else the one of the newest tag, stands for it. The check of Hugs holds this, not the package.
 
@@ -36,3 +38,21 @@ cue vet -c -d '#VanityEntry'   <hugs>/schema/*.cue modules/<module path>.json
 The next number of the contract is only for a change that breaks a reader of the earlier number: a field that becomes required, a value it no longer accepts, a meaning that changes. A new optional field keeps the number: a document without it is what it was. The definitions stay closed, so a Hugs older than the field refuses a document that carries it: a showcase writes the field only once it takes a Hugs that knows it, and what its neighbours read of it, the lock of a family, leaves the field out (`bundles`).
 
 A contract evolves, it does not start over: the next number reads the one before it, with a warning that names the document and says to publish it again, as long as Hugs has the step between the two (`hub/contract.mjs`). A document with no step to the current number is refused, and so is one of a later number than Hugs reads. The package holds only the current number: Hugs reads a document of an earlier one as the current one before `cue vet`.
+
+## Project guides
+
+A card can carry `project.guides` with `human`, `agent` or both. Each value is a path relative to `project.url`, treated as a directory. For example, `{"human":"start/","agent":"readers/agent.md"}` at `https://example.org/tools` points to `https://example.org/tools/start/` and `https://example.org/tools/readers/agent.md`. The project owns these paths. A change of the homepage moves both links when the card is published again.
+
+Use plain path segments with no leading slash, query, fragment or traversal. Omit the field when the project supplies no guide. A template without a human guide links to its repository. Hugs only offers an agent guide if the project supplies one.
+
+The record stays at schema 1. Earlier readers with closed definitions of `#Project` refuse extra fields. Update readers and validators before publishers write guides.
+
+Any project can supply guides, independently of its kind or series. The publisher reads `.github/hugs.json` from the checkout for a check and from the exact release commit for publication. The file is UTF-8 JSON, at most 4096 bytes, with just one property, for example `{"guides":{"human":"docs/","agent":"docs/agents/"}}`. The showcase's own `hugs.json` stays at its root. Use an HTTPS website. The reader drops the website's query and fragment and keeps its path prefix. Remove or adapt the file when initializing a project from a template.
+
+## Project series
+
+A single `series--<slug>` topic adds `project.series` to a **card**. It needs a `family--<slug>` topic. Each value uses lowercase ASCII letters, digits and single hyphens. Leave the series out when there is none. Multiple values, an empty value and a series without a family fail publication. Only a card has these fields. A version or an announcement does not establish membership.
+
+A publisher admitted to a showcase declares membership. It conveys neither trust nor permission to run a command. The pair of slugs identifies a series within one showcase network. The list in `family.json` describes that network, independently of the projects' topics.
+
+Publishers vendor this directory's seven CUE files and, for a channel that writes cards, [project.mjs](../hub/project.mjs) as `scripts/project.mjs` from the same reviewed release commit. Compare each copy byte for byte before releasing the publisher.

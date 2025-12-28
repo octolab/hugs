@@ -1,4 +1,5 @@
 import { checkDiscovery } from './discovery.mjs';
+import { groups, key, label, links, panel, reference } from './series.mjs';
 import { actionOf } from './actions.mjs';
 // What the build promises about itself, checked on what it has just written.
 // A page, its Markdown twin and its record are three renderings of one set of facts.
@@ -70,6 +71,9 @@ export function verify(texts, written = [...texts.keys()]) {
     const dir = posix.dirname(path);
     const markdown = texts.get(posix.join(dir, 'index.md')); const html = texts.get(posix.join(dir, 'index.html'));
     if (!markdown || !html) { say(path, 'has no page or no Markdown twin next to it'); continue; }
+    for (const link of Object.values(record.guides || {})) {
+      if (!plain(html).includes(`href="${link}"`) || !markdown.includes(link)) say(path, 'project guide missing from page or twin');
+    }
     const plans = product ? record.channels.map((channel) => [channel.id, channel.catalog, channel.version, channel.plan]) : [[null, record.catalog, record.version, record.plan]];
     const inMarkdown = fenced(markdown);
     const onPage = offers(html).filter((entry) => (product ? entry.product === record.name : entry.record === record.name));
@@ -84,6 +88,9 @@ export function verify(texts, written = [...texts.keys()]) {
       if (template && (plan?.ways?.length !== 0 || !['create-project', 'stop'].includes(plan?.primary?.kind)
         || (plan.primary.kind === 'create-project' && !plan.primary.guide)
         || !['add-dependency', 'install-demo'].includes(plan.secondary?.kind) || !plan.secondary.stop_if?.length)) say(path, 'invalid template goal');
+      if (template && plan?.primary) for (const link of [plan.primary.guide, plan.primary.agents].filter(Boolean)) {
+        if (!plain(html).includes(`href="${link}"`) || !markdown.includes(link)) say(path, 'template guide missing from page or twin');
+      }
       if (!template && (plan?.primary || plan?.secondary)) say(path, 'unexpected secondary action');
       if (!Array.isArray(plan?.ways) || !actionOf(plan).ways?.length) { say(path, `plan of ${name} names no way to install`); continue; }
       if (product && channelVersion && !says(markdown, `${id} ${channelVersion}`)) say(path, `index.md does not say that ${id} holds ${channelVersion}`);
@@ -158,6 +165,8 @@ export function verify(texts, written = [...texts.keys()]) {
       if (!record) { say(path, `${item.name} has no record at ${item.record}`); continue; }
       if ((record.version || null) !== (item.version || null)) say(path, `${item.name}: the index says ${item.version}, the record says ${record.version}`);
       if (record.document !== 'record' || record.name !== item.name || record.catalog !== index.catalog || item.record !== `${item.page}index.json`) say(path, `${item.name}: wrong record`);
+      for (const field of ['series', 'family']) if (item[field] !== record[field] || record[field] !== (record.record?.project?.[field] ?? undefined)) say(path, `${item.name}: ${field} mismatch`);
+      if (item.series && (!item.family || !html.includes(`data-filter="series:${key(item)}"`) || !markdown.includes(`series: ${item.family}/${item.series}`))) say(path, 'series missing from catalog');
       if (record.plan.primary ? item.install?.length !== 0 : !item.install?.length) say(path, `${item.name}: wrong install goal`);
       if (record.plan.channel !== record.channel || record.record?.type !== record.channel || item.kind !== (record.record?.project?.kind || 'tool')) say(path, 'record channel or kind mismatch');
       if (JSON.stringify(item.install) !== JSON.stringify(record.plan.ways.map(({ id, install }) => ({ id, command: install })))) say(path, 'catalog commands differ from the record');
@@ -259,10 +268,25 @@ export function verify(texts, written = [...texts.keys()]) {
   if (line?.document === 'line') {
     for (const condition of line.stop_if || []) if (!(texts.get('index.md') || '').includes(condition.text)) say('index.json', `index.md does not carry the condition to stop "${condition.id}"`);
     if (line.changelog && json(line.changelog.record)?.latest !== line.changelog.latest) say('index.json', `the changelog of Hugs at ${line.changelog.record} does not name ${line.changelog.latest} as its latest`);
+    const expected = groups(line.products.map((p) => ({ ...p, title: p.prose?.title, about: p.prose?.about })));
+    const related = new Map();
+    if (new Set(line.products.map((p) => p.id)).size !== line.products.length) say('index.json', 'duplicate product id');
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    if (!same(line.series ?? [], expected.map(({ family, series, members }) => ({ family, slug: series, members: members.map((p) => reference(p)) })))) say('index.json', 'inconsistent series membership');
+    for (const group of expected) {
+      if (!texts.get('index.html')?.includes(`id="series-${key(group)}">Series · ${label(group)}</h3>${panel(group.members)}`)
+        || !texts.get('index.md')?.includes([`## Series · ${label(group)}`, '', ...links(group.members)].join('\n'))) say('index.json', 'series links missing from page or twin');
+      for (const p of group.members) related.set(p.id, group.members.filter((m) => m.id !== p.id));
+    }
     for (const product of line.products) {
       const passport = json(product.passport);
       if (!passport) { say('index.json', `${product.name} has no passport at ${product.passport}`); continue; }
       if ((passport.latest?.version || null) !== product.latest) say('index.json', `${product.name}: the index says ${product.latest}, the passport says ${passport.latest?.version}`);
+      const others = related.get(product.id);
+      if (product.id !== passport.id || ['family', 'series', 'theme'].some((f) => product[f] !== passport[f])
+        || !same(passport.related, others?.map((p) => reference(p, '../')))) say(product.passport, 'inconsistent related projects');
+      if (others && (!product.family || !texts.get(`${product.name}/index.html`)?.includes(`href="../#series-${key(product)}">Series · ${label(product)}</a></h2>${panel(others, '../')}`)
+        || !texts.get(`${product.name}/index.md`)?.includes([`## Series · ${label(product)}`, '', ...links(others, '../')].join('\n')))) say(product.passport, 'inconsistent series links');
       if (passport.drift !== product.drift) say('index.json', `${product.name}: the index and the passport disagree about drift`);
     }
     const data = structured(texts.get('index.html') || '');
