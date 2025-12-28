@@ -16,7 +16,6 @@ on:
       - family.json
       - family.lock.json
       - family.facts.json
-      - family.guides.json
       - .github/workflows/**
   pull_request:
     paths:
@@ -31,7 +30,6 @@ on:
       - family.json
       - family.lock.json
       - family.facts.json
-      - family.guides.json
       - .github/workflows/**
   workflow_dispatch:
     inputs:

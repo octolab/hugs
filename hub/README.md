@@ -126,7 +126,15 @@ The site of a family also carries the release notes of Hugs: the stream of relea
 
 Every root publishes `robots.txt`, `sitemap.xml` and `llms.txt`. Follow the JSON twin and its local `$schema`. Follow `items[].record` or `products[].passport` before choosing an action. At a template, `install` and `plan.ways` are empty. Check `plan.primary` first. A separate request for a demo or dependency opens `plan.secondary`. A reader that unconditionally selects the first command must change before it consumes these documents.
 
-Read `stop_if`. For a precise version, use only an entry of the chosen action's `exact` list with a matching part, method and platform. Check the tool range of that same release for a skill. An empty list (including Homebrew) cannot satisfy the request. A release announcement proves no installation method. The guides allowed for known templates are in `family.guides.json`.
+Read `stop_if`. For a precise version, use only an entry of the chosen action's `exact` list with a matching part, method and platform. Check the tool range of that same release for a skill. An empty list (including Homebrew) cannot satisfy the request. A release announcement proves no installation method. Any project can declare a human guide, an agent guide or both in its [card](../schema/README.md#project-guides). A record and a passport expose the resolved URLs as `guides.human` and `guides.agent` when supplied. These links do not change installation commands. For a template, `primary.guide` opens the human guide or falls back to the repository. An agent guide also appears as `primary.agents` when supplied.
+
+### Series of projects
+
+The family index lists each series by family and slug. In HTML the link is `#series-<family>--<slug>`. In JSON each member has a repository id, a path to its passport relative to the index and quoted information from its maker. A passport lists other members under `related`, with paths relative to that passport. Each project keeps its own plans and versions. A catalog filters only the cards it holds.
+
+The latest delivered tag determines which card supplies kind, site, guides, family and series. Ties prefer a description, then the earlier showcase in the family lock, then the card path. A disagreement between cards at the same version produces a warning naming both. Check both records and republish before deploying the family. A missing field on the leading card removes it. A changelog entry cannot override the card.
+
+A full build reads guide paths from the current cards. To preserve existing links when upgrading, verify that the generator and the validator in each affected showcase accept the fields. Add the relative paths to each current card of the same release and compare the links across channels. Leave version history and announcements unchanged. Before publishing the project again, make sure its release commit declares the paths and the publisher reads them.
 
 ### Delivering notes independently
 
