@@ -71,7 +71,7 @@ export function passports(members, facts = {}, announcements = [], warnings = []
     const twice = (item) => items.filter((other) => other.type === item.type).length > 1;
     const channels = items.map((item) => ({
       id: twice(item) ? `${item.type}:${item.member.repository}` : item.type, type: item.type, view: item.view, label: VIEWS[item.view].door, catalog: item.member.host, showcase: item.member.repository,
-      name: item.name, file: item.file, path: item.path, page: `${item.member.site}/${item.path === '_hub/root/' && !item.member.rootCard ? '' : item.path}`,
+      name: item.name, file: item.file, path: item.path, page: `${item.member.site}/${item.path}`,
       version: item.tag, recorded_at: item.published, behind: latest && item.tag ? newer(latest.version, item.tag) > 0 : null,
       record: item.profile, writer: item.writer, commands: lead.kind === 'template' ? [] : item.commands, plan: forProduct(item.plan, lead), facts: item.facts.filter(([, value]) => value),
     }));

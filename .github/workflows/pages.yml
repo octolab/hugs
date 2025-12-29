@@ -142,7 +142,6 @@ jobs:
           TAG: ${{ inputs.tag }}
           EXPECTED: ${{ inputs.expected }}
           INPUTS: ${{ inputs.revisions }}
-          HUGS_ROOT_CARD: ${{ vars.HUGS_ROOT_CARD }}
         run: node hub/pages.mjs "${{ inputs.tag && 'note' || 'full' }}"
 
       - name: Preserve the candidate snapshot outside the Pages archive

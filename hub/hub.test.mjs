@@ -964,6 +964,21 @@ test('every card of a public module links its documentation on pkg.go.dev, the r
   const out = join(scratch, 'sites', 'root-card');
   await buildShowcase({ root, repository: 'example/vanity', out, family: EXAMPLE_LOCK, facts: {}, vet });
   assert.ok(readFileSync(join(out, 'index.html'), 'utf8').includes('<a class="accent" href="https://pkg.go.dev/go.example.org">go.example.org on pkg.go.dev'));
+  const index = JSON.parse(readFileSync(join(out, 'index.json'), 'utf8'));
+  const card = index.items.find((item) => item.name === 'rocket');
+  assert.equal(card.page, '_hub/root/');
+  assert.ok(existsSync(join(out, card.page, 'index.html')));
+  const head = readFileSync(join(out, 'index.html'), 'utf8').split('</head>')[0];
+  assert.match(head, /name="go-import" content="go.example.org git /);
+  assert.match(head, /name="go-source" content="go.example.org /);
+
+  const from = Object.fromEntries(members.map((name) => [name, name === 'example/vanity' ? root : folderOf(name)]));
+  const site = join(scratch, 'sites', 'root-passport');
+  await buildFamily({ out: site, from, family: EXAMPLE_LOCK, facts: {}, vet });
+  const passport = JSON.parse(readFileSync(join(site, 'rocket/index.json'), 'utf8'));
+  const page = `https://go.example.org/${card.page}`;
+  assert.equal(passport.channels.find((channel) => channel.type === 'vanity').page, page);
+  assert.ok(readFileSync(join(site, 'rocket/index.html'), 'utf8').includes(`href="${page}"`));
 });
 
 test('the index of vanity names its private modules by their paths, in every form', () => {

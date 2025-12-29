@@ -260,7 +260,7 @@ function doors(item, { full = false } = {}) {
   return out.join('');
 }
 
-// Where a card is read from the index: its own page, or the index itself for the root module of vanity.
+// The index links to each card at its showcase path, including the root module of vanity.
 const hrefOf = (item) => item.path || './';
 const icon = (item, prefix) => (item.icon ? `<img src="${attr(prefix)}${attr(item.path)}icon.svg" alt="" width="44" height="44" loading="lazy">` : esc(item.emoji));
 const chipRow = (item) => [item.kind, item.family, item.series, item.status !== 'active' ? item.status : null, item.fork && item.status !== 'fork' ? 'fork' : null, item.archived && item.status !== 'archived' ? 'archived' : null].filter(Boolean).map((text) => `<span class="chip">${esc(text)}</span>`).join('');

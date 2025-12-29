@@ -168,7 +168,7 @@ export async function buildFamily({ out, from = {}, family = LOCK, facts, manife
     const show = await check(root, entry.repository, { vet, upgrades });
     roots.push(root);
     if (show.config.type === 'changelog') announcements.push(...announcementsOf(show, fam));
-    else members.push({ repository: show.repository, type: show.config.type, view: VIEW_OF[show.config.type], site: show.config.site, host: hostOf(show.config.site), rootCard: process.env.HUGS_ROOT_CARD === 'published', items: itemsOf(show, fam) });
+    else members.push({ repository: show.repository, type: show.config.type, view: VIEW_OF[show.config.type], site: show.config.site, host: hostOf(show.config.site), items: itemsOf(show, fam) });
     // what the check said, and what reading the records against the lock added
     warnings.push(...show.warnings.map((line) => `${show.repository}: ${line}`));
   }

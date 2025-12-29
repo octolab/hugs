@@ -1,5 +1,5 @@
 // The type vanity: the Go modules behind the host of a showcase site. The page of a module stands at its import path:
-// <site>/<path of the module under the host>/, and the root module, whose path is the host itself, stands at <site>/.
+// <site>/<path of the module under the host>/. The root import stays at <site>/ and its card lives at <site>/_hub/root/.
 // The root of the site belongs to the paths of modules, so the files of Hugs lie under _hub/. A module with packages
 // main installs each of them with go install; a module without one is fetched with go get; a card without a version
 // takes @latest.
