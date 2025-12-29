@@ -1,0 +1,20 @@
+{
+  "name": "@octolab/hugs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared Hugs project record fields, diagnostics and CUE contract",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "record-core/",
+    "schema/*.cue"
+  ],
+  "exports": {
+    ".": "./record-core/index.mjs",
+    "./schema/*.cue": "./schema/*.cue",
+    "./fixtures/*.json": "./record-core/fixtures/*.json"
+  }
+}

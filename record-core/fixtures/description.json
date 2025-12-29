@@ -1,0 +1,497 @@
+{
+  "rule": "The description of the repository \u2192 project.emoji, project.about",
+  "function": "core.describe(description)",
+  "diagnostics": "diagnostics are pairs \"field + class\" of the diagnostics (warnings and form errors). Implementations are compared on field and class; order does not matter. code and detail are free labels of the reference implementation, not part of the specification.",
+  "cases": [
+    {
+      "name": "emoji-and-text",
+      "input": {
+        "description": "\ud83d\udcc5 AI-native reminders."
+      },
+      "expected": {
+        "emoji": "\ud83d\udcc5",
+        "about": "AI-native reminders.",
+        "diagnostics": []
+      },
+      "note": "The usual form; the final period is kept."
+    },
+    {
+      "name": "no-emoji",
+      "input": {
+        "description": "Contribution assistant for open-source projects."
+      },
+      "expected": {
+        "emoji": null,
+        "about": "Contribution assistant for open-source projects.",
+        "diagnostics": [
+          {
+            "field": "project.emoji",
+            "class": "warning",
+            "code": "no-emoji"
+          }
+        ]
+      },
+      "note": "The first token is a word: no emoji, about is the whole string."
+    },
+    {
+      "name": "emoji-zwj",
+      "input": {
+        "description": "\ud83d\udc68\u200d\ud83d\udd27 Contribution assistant for open-source projects."
+      },
+      "expected": {
+        "emoji": "\ud83d\udc68\u200d\ud83d\udd27",
+        "about": "Contribution assistant for open-source projects.",
+        "diagnostics": []
+      },
+      "note": "Three code points: U+1F468, ZWJ U+200D (Cf), U+1F527."
+    },
+    {
+      "name": "emoji-variation-selector",
+      "input": {
+        "description": "\ud83d\uddc3\ufe0f It's all indexed."
+      },
+      "expected": {
+        "emoji": "\ud83d\uddc3\ufe0f",
+        "about": "It's all indexed.",
+        "diagnostics": []
+      },
+      "note": "U+1F5C3 and the selector U+FE0F (Mn)."
+    },
+    {
+      "name": "emoji-zwj-and-selector",
+      "input": {
+        "description": "\ud83d\udc82\u200d\u2642\ufe0f Paywall as a Service."
+      },
+      "expected": {
+        "emoji": "\ud83d\udc82\u200d\u2642\ufe0f",
+        "about": "Paywall as a Service.",
+        "diagnostics": []
+      },
+      "note": "Four code points."
+    },
+    {
+      "name": "emoji-family-seven-code-points",
+      "input": {
+        "description": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 Family planner."
+      },
+      "expected": {
+        "emoji": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66",
+        "about": "Family planner.",
+        "diagnostics": []
+      },
+      "note": "Seven code points: within the limit of eight."
+    },
+    {
+      "name": "emoji-flag",
+      "input": {
+        "description": "\ud83c\uddeb\ud83c\uddee Finnish dictionary."
+      },
+      "expected": {
+        "emoji": "\ud83c\uddeb\ud83c\uddee",
+        "about": "Finnish dictionary.",
+        "diagnostics": []
+      },
+      "note": "Two regional indicators (So)."
+    },
+    {
+      "name": "letter-like-sign",
+      "input": {
+        "description": "\u2139\ufe0f Information for everyone."
+      },
+      "expected": {
+        "emoji": null,
+        "about": "\u2139\ufe0f Information for everyone.",
+        "diagnostics": [
+          {
+            "field": "project.emoji",
+            "class": "warning",
+            "code": "no-emoji"
+          }
+        ]
+      },
+      "note": "U+2139 is in category Ll: the token is not an emoji, about is the whole string."
+    },
+    {
+      "name": "keycap",
+      "input": {
+        "description": "1\ufe0f\u20e3 The first tool."
+      },
+      "expected": {
+        "emoji": null,
+        "about": "1\ufe0f\u20e3 The first tool.",
+        "diagnostics": [
+          {
+            "field": "project.emoji",
+            "class": "warning",
+            "code": "no-emoji"
+          }
+        ]
+      },
+      "note": "The token has an ASCII digit."
+    },
+    {
+      "name": "more-than-eight-code-points",
+      "input": {
+        "description": "\ud83e\uddd1\ud83c\udffb\u200d\u2764\ufe0f\u200d\ud83d\udc8b\u200d\ud83e\uddd1\ud83c\udffc Matchmaker."
+      },
+      "expected": {
+        "emoji": null,
+        "about": "\ud83e\uddd1\ud83c\udffb\u200d\u2764\ufe0f\u200d\ud83d\udc8b\u200d\ud83e\uddd1\ud83c\udffc Matchmaker.",
+        "diagnostics": [
+          {
+            "field": "project.emoji",
+            "class": "warning",
+            "code": "no-emoji"
+          }
+        ]
+      },
+      "note": "Ten code points: the token is longer than eight."
+    },
+    {
+      "name": "emoji-eight-code-points",
+      "input": {
+        "description": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66\ufe0f Family planner."
+      },
+      "expected": {
+        "emoji": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66\ufe0f",
+        "about": "Family planner.",
+        "diagnostics": []
+      },
+      "note": "Exactly eight code points, four of them outside the BMP: 12 in UTF-16 units. The count is in code points."
+    },
+    {
+      "name": "nine-code-points",
+      "input": {
+        "description": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66\ufe0f\ufe0f Family planner."
+      },
+      "expected": {
+        "emoji": null,
+        "about": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66\ufe0f\ufe0f Family planner.",
+        "diagnostics": [
+          {
+            "field": "project.emoji",
+            "class": "warning",
+            "code": "no-emoji"
+          }
+        ]
+      },
+      "note": "Nine code points: the token is longer than eight."
+    },
+    {
+      "name": "emoji-only",
+      "input": {
+        "description": "\ud83c\udfbb"
+      },
+      "expected": {
+        "emoji": null,
+        "about": "\ud83c\udfbb",
+        "diagnostics": [
+          {
+            "field": "project.emoji",
+            "class": "warning",
+            "code": "no-emoji"
+          }
+        ]
+      },
+      "note": "No text after the token: emoji is null, about is the whole string. The diagnostics give a warning about emoji on any null, even though the description has an emoji."
+    },
+    {
+      "name": "emoji-only-with-spaces",
+      "input": {
+        "description": "  \ud83c\udfbb \t"
+      },
+      "expected": {
+        "emoji": null,
+        "about": "\ud83c\udfbb",
+        "diagnostics": [
+          {
+            "field": "project.emoji",
+            "class": "warning",
+            "code": "no-emoji"
+          }
+        ]
+      },
+      "note": "The same after trimming the ends."
+    },
+    {
+      "name": "emoji-glued-to-text",
+      "input": {
+        "description": "\ud83d\ude80Rocket launcher."
+      },
+      "expected": {
+        "emoji": null,
+        "about": "\ud83d\ude80Rocket launcher.",
+        "diagnostics": [
+          {
+            "field": "project.emoji",
+            "class": "warning",
+            "code": "no-emoji"
+          }
+        ]
+      },
+      "note": "The token contains ASCII."
+    },
+    {
+      "name": "double-spaces",
+      "input": {
+        "description": "\ud83d\udcf0  The  one point   of view.  "
+      },
+      "expected": {
+        "emoji": "\ud83d\udcf0",
+        "about": "The one point of view.",
+        "diagnostics": []
+      },
+      "note": "Runs of spaces are collapsed, the ends are trimmed."
+    },
+    {
+      "name": "tab-and-newline",
+      "input": {
+        "description": "\ud83e\uddf0\tGo\npackages."
+      },
+      "expected": {
+        "emoji": "\ud83e\uddf0",
+        "about": "Go packages.",
+        "diagnostics": []
+      },
+      "note": "Tab and line feed are white space."
+    },
+    {
+      "name": "empty",
+      "input": {
+        "description": ""
+      },
+      "expected": {
+        "emoji": null,
+        "about": null,
+        "diagnostics": [
+          {
+            "field": "project.emoji",
+            "class": "warning",
+            "code": "no-emoji"
+          },
+          {
+            "field": "project.about",
+            "class": "warning",
+            "code": "no-description"
+          }
+        ]
+      },
+      "note": "The description is empty: two warnings."
+    },
+    {
+      "name": "spaces-only",
+      "input": {
+        "description": "   "
+      },
+      "expected": {
+        "emoji": null,
+        "about": null,
+        "diagnostics": [
+          {
+            "field": "project.emoji",
+            "class": "warning",
+            "code": "no-emoji"
+          },
+          {
+            "field": "project.about",
+            "class": "warning",
+            "code": "no-description"
+          }
+        ]
+      }
+    },
+    {
+      "name": "null",
+      "input": {
+        "description": null
+      },
+      "expected": {
+        "emoji": null,
+        "about": null,
+        "diagnostics": [
+          {
+            "field": "project.emoji",
+            "class": "warning",
+            "code": "no-emoji"
+          },
+          {
+            "field": "project.about",
+            "class": "warning",
+            "code": "no-description"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no-break-spaces-only",
+      "input": {
+        "description": "\u00a0\u2003"
+      },
+      "expected": {
+        "emoji": null,
+        "about": null,
+        "diagnostics": [
+          {
+            "field": "project.emoji",
+            "class": "warning",
+            "code": "no-emoji"
+          },
+          {
+            "field": "project.about",
+            "class": "warning",
+            "code": "no-description"
+          }
+        ]
+      },
+      "note": "U+00A0 and U+2003 are white space: empty after trimming."
+    },
+    {
+      "name": "trailing-emoji-stays",
+      "input": {
+        "description": "\ud83d\udce1 Toolkit for service communication protocols. \ud83d\udef0"
+      },
+      "expected": {
+        "emoji": "\ud83d\udce1",
+        "about": "Toolkit for service communication protocols. \ud83d\udef0",
+        "diagnostics": []
+      },
+      "note": "The real description of octolab/protocol: only the first token is taken off."
+    },
+    {
+      "name": "two-emoji-tokens",
+      "input": {
+        "description": "\ud83d\udd27 \ud83d\udd28 Tools."
+      },
+      "expected": {
+        "emoji": "\ud83d\udd27",
+        "about": "\ud83d\udd28 Tools.",
+        "diagnostics": []
+      }
+    },
+    {
+      "name": "cyrillic-first-word",
+      "input": {
+        "description": "\u041d\u0430\u043f\u043e\u043c\u0438\u043d\u0430\u043d\u0438\u044f \u0434\u043b\u044f \u043b\u044e\u0434\u0435\u0439."
+      },
+      "expected": {
+        "emoji": null,
+        "about": "\u041d\u0430\u043f\u043e\u043c\u0438\u043d\u0430\u043d\u0438\u044f \u0434\u043b\u044f \u043b\u044e\u0434\u0435\u0439.",
+        "diagnostics": [
+          {
+            "field": "project.emoji",
+            "class": "warning",
+            "code": "no-emoji"
+          }
+        ]
+      },
+      "note": "Letters outside ASCII are category L."
+    },
+    {
+      "name": "dash-counts-as-emoji",
+      "input": {
+        "description": "\u2014 Dash first."
+      },
+      "expected": {
+        "emoji": "\u2014",
+        "about": "Dash first.",
+        "diagnostics": []
+      },
+      "note": "The rule of the reference schema, with no additions: U+2014 (Pd) is not ASCII and not L, N, Z, Cc, so the token counts as an emoji."
+    },
+    {
+      "name": "no-break-space-separator",
+      "input": {
+        "description": "\ud83e\uddf0\u00a0Go packages."
+      },
+      "expected": {
+        "emoji": "\ud83e\uddf0",
+        "about": "Go packages.",
+        "diagnostics": []
+      },
+      "note": "U+00A0 is white space: it ends the token, and collapsing replaces it with U+0020."
+    },
+    {
+      "name": "next-line-separator",
+      "input": {
+        "description": "\ud83e\uddf0\u0085Go packages."
+      },
+      "expected": {
+        "emoji": "\ud83e\uddf0",
+        "about": "Go packages.",
+        "diagnostics": []
+      },
+      "note": "U+0085 is white space, though its category is Cc: collapsing replaces it with U+0020."
+    },
+    {
+      "name": "ideographic-space-separator",
+      "input": {
+        "description": "\ud83e\uddf0\u3000Go\u3000packages."
+      },
+      "expected": {
+        "emoji": "\ud83e\uddf0",
+        "about": "Go packages.",
+        "diagnostics": []
+      },
+      "note": "U+3000 is white space."
+    },
+    {
+      "name": "unit-separator-is-not-white-space",
+      "input": {
+        "description": "Tool\u001fkit for Go."
+      },
+      "expected": {
+        "emoji": null,
+        "about": null,
+        "diagnostics": [
+          {
+            "field": "project.emoji",
+            "class": "warning",
+            "code": "no-emoji"
+          },
+          {
+            "field": "project.about",
+            "class": "warning",
+            "code": "not-a-line"
+          }
+        ]
+      },
+      "note": "U+001F is not in White_Space (though many libraries treat it as a space): it stays in the string, and a character of category Cc fails the single-line string type, so about is null with a warning."
+    },
+    {
+      "name": "control-character",
+      "input": {
+        "description": "\ud83e\uddf0 Go\u0007packages."
+      },
+      "expected": {
+        "emoji": "\ud83e\uddf0",
+        "about": null,
+        "diagnostics": [
+          {
+            "field": "project.about",
+            "class": "warning",
+            "code": "not-a-line"
+          }
+        ]
+      },
+      "note": "The general type rule: the rest has the character U+0007 (Cc), so about is null with a warning; emoji stays."
+    },
+    {
+      "name": "zero-width-space-is-not-white-space",
+      "input": {
+        "description": "\ud83e\uddf0\u200bGo packages."
+      },
+      "expected": {
+        "emoji": null,
+        "about": "\ud83e\uddf0\u200bGo packages.",
+        "diagnostics": [
+          {
+            "field": "project.emoji",
+            "class": "warning",
+            "code": "no-emoji"
+          }
+        ]
+      },
+      "note": "U+200B (Cf) is not white space: the token runs to the real space and contains ASCII; a single-line string allows a character of category Cf."
+    }
+  ]
+}

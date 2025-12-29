@@ -1,0 +1,334 @@
+{
+  "rule": "The homepage of the repository \u2192 project.url",
+  "function": "core.homepage(value)",
+  "diagnostics": "diagnostics are pairs \"field + class\" of the diagnostics (warnings and form errors). Implementations are compared on field and class; order does not matter. code and detail are free labels of the reference implementation, not part of the specification.",
+  "cases": [
+    {
+      "name": "https-with-slash",
+      "input": {
+        "homepage": "https://maintainer.octolab.org/"
+      },
+      "expected": {
+        "url": "https://maintainer.octolab.org/",
+        "diagnostics": []
+      }
+    },
+    {
+      "name": "https-without-path",
+      "input": {
+        "homepage": "https://go.octolab.org"
+      },
+      "expected": {
+        "url": "https://go.octolab.org",
+        "diagnostics": []
+      },
+      "note": "No slash is appended to the value."
+    },
+    {
+      "name": "https-with-path",
+      "input": {
+        "homepage": "https://go.octolab.org/toolkit/cli"
+      },
+      "expected": {
+        "url": "https://go.octolab.org/toolkit/cli",
+        "diagnostics": []
+      }
+    },
+    {
+      "name": "port-query-fragment",
+      "input": {
+        "homepage": "https://localhost:8080/path?x=1&y=2#top"
+      },
+      "expected": {
+        "url": "https://localhost:8080/path?x=1&y=2#top",
+        "diagnostics": []
+      }
+    },
+    {
+      "name": "plain-punctuation",
+      "input": {
+        "homepage": "https://example.com/a(1);b=c,d&e=$f"
+      },
+      "expected": {
+        "url": "https://example.com/a(1);b=c,d&e=$f",
+        "diagnostics": []
+      },
+      "note": "Plain path characters by the reference #URL pattern."
+    },
+    {
+      "name": "punycode-host",
+      "input": {
+        "homepage": "https://xn--e1afmkfd.xn--p1ai/"
+      },
+      "expected": {
+        "url": "https://xn--e1afmkfd.xn--p1ai/",
+        "diagnostics": []
+      }
+    },
+    {
+      "name": "surrounding-spaces",
+      "input": {
+        "homepage": "  https://reminders.octolab.org/ "
+      },
+      "expected": {
+        "url": "https://reminders.octolab.org/",
+        "diagnostics": []
+      },
+      "note": "The ends are trimmed before the check."
+    },
+    {
+      "name": "surrounding-no-break-spaces",
+      "input": {
+        "homepage": "\u00a0https://reminders.octolab.org/\u00a0"
+      },
+      "expected": {
+        "url": "https://reminders.octolab.org/",
+        "diagnostics": []
+      },
+      "note": "Trimming uses the White_Space set."
+    },
+    {
+      "name": "empty",
+      "input": {
+        "homepage": ""
+      },
+      "expected": {
+        "url": null,
+        "diagnostics": []
+      },
+      "note": "Empty is null without a warning."
+    },
+    {
+      "name": "null",
+      "input": {
+        "homepage": null
+      },
+      "expected": {
+        "url": null,
+        "diagnostics": []
+      }
+    },
+    {
+      "name": "spaces-only",
+      "input": {
+        "homepage": "   "
+      },
+      "expected": {
+        "url": null,
+        "diagnostics": []
+      },
+      "note": "Empty after trimming: no warning."
+    },
+    {
+      "name": "http",
+      "input": {
+        "homepage": "http://hugs.octolab.net"
+      },
+      "expected": {
+        "url": null,
+        "diagnostics": [
+          {
+            "field": "project.url",
+            "class": "warning",
+            "code": "invalid-homepage"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no-scheme",
+      "input": {
+        "homepage": "example.com"
+      },
+      "expected": {
+        "url": null,
+        "diagnostics": [
+          {
+            "field": "project.url",
+            "class": "warning",
+            "code": "invalid-homepage"
+          }
+        ]
+      }
+    },
+    {
+      "name": "uppercase-scheme",
+      "input": {
+        "homepage": "HTTPS://example.com/"
+      },
+      "expected": {
+        "url": null,
+        "diagnostics": [
+          {
+            "field": "project.url",
+            "class": "warning",
+            "code": "invalid-homepage"
+          }
+        ]
+      },
+      "note": "The reference pattern is case-sensitive in the scheme."
+    },
+    {
+      "name": "user-info",
+      "input": {
+        "homepage": "https://user@example.com/"
+      },
+      "expected": {
+        "url": null,
+        "diagnostics": [
+          {
+            "field": "project.url",
+            "class": "warning",
+            "code": "invalid-homepage"
+          }
+        ]
+      }
+    },
+    {
+      "name": "space-inside",
+      "input": {
+        "homepage": "https://example.com/a b"
+      },
+      "expected": {
+        "url": null,
+        "diagnostics": [
+          {
+            "field": "project.url",
+            "class": "warning",
+            "code": "invalid-homepage"
+          }
+        ]
+      }
+    },
+    {
+      "name": "quotes",
+      "input": {
+        "homepage": "https://example.com/\"a\""
+      },
+      "expected": {
+        "url": null,
+        "diagnostics": [
+          {
+            "field": "project.url",
+            "class": "warning",
+            "code": "invalid-homepage"
+          }
+        ]
+      }
+    },
+    {
+      "name": "angle-brackets",
+      "input": {
+        "homepage": "https://example.com/<a>"
+      },
+      "expected": {
+        "url": null,
+        "diagnostics": [
+          {
+            "field": "project.url",
+            "class": "warning",
+            "code": "invalid-homepage"
+          }
+        ]
+      }
+    },
+    {
+      "name": "backslash",
+      "input": {
+        "homepage": "https://example.com\\a"
+      },
+      "expected": {
+        "url": null,
+        "diagnostics": [
+          {
+            "field": "project.url",
+            "class": "warning",
+            "code": "invalid-homepage"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unicode-host",
+      "input": {
+        "homepage": "https://\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444/"
+      },
+      "expected": {
+        "url": null,
+        "diagnostics": [
+          {
+            "field": "project.url",
+            "class": "warning",
+            "code": "invalid-homepage"
+          }
+        ]
+      },
+      "note": "A host name outside ASCII fails; the Punycode form passes."
+    },
+    {
+      "name": "host-ends-with-period",
+      "input": {
+        "homepage": "https://example.com./"
+      },
+      "expected": {
+        "url": null,
+        "diagnostics": [
+          {
+            "field": "project.url",
+            "class": "warning",
+            "code": "invalid-homepage"
+          }
+        ]
+      }
+    },
+    {
+      "name": "host-starts-with-hyphen",
+      "input": {
+        "homepage": "https://-example.com/"
+      },
+      "expected": {
+        "url": null,
+        "diagnostics": [
+          {
+            "field": "project.url",
+            "class": "warning",
+            "code": "invalid-homepage"
+          }
+        ]
+      }
+    },
+    {
+      "name": "scheme-only",
+      "input": {
+        "homepage": "https://"
+      },
+      "expected": {
+        "url": null,
+        "diagnostics": [
+          {
+            "field": "project.url",
+            "class": "warning",
+            "code": "invalid-homepage"
+          }
+        ]
+      }
+    },
+    {
+      "name": "line-break-inside",
+      "input": {
+        "homepage": "https://example.com/\nx"
+      },
+      "expected": {
+        "url": null,
+        "diagnostics": [
+          {
+            "field": "project.url",
+            "class": "warning",
+            "code": "invalid-homepage"
+          }
+        ]
+      },
+      "note": "A line feed inside the value: the pattern must match the whole value."
+    }
+  ]
+}

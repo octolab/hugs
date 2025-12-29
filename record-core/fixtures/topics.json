@@ -1,0 +1,1085 @@
+{
+  "rule": "topics and is_template \u2192 project.kind, theme, family, status",
+  "function": "core.axes(topics, is_template)",
+  "diagnostics": "diagnostics are pairs \"field + class\" of the diagnostics (warnings and form errors). Implementations are compared on field and class; order does not matter. code and detail are free labels of the reference implementation, not part of the specification.",
+  "cases": [
+    {
+      "name": "nothing-declared",
+      "input": {
+        "topics": [
+          "cli",
+          "github",
+          "go",
+          "octolab",
+          "tool",
+          "toolset"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": null,
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          },
+          {
+            "field": "project.theme",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      },
+      "note": "The current topics of octomation/maintainer: bare words are not read. No kind, no flag, no theme: two warnings."
+    },
+    {
+      "name": "no-topics",
+      "input": {
+        "topics": [],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": null,
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          },
+          {
+            "field": "project.theme",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bare-dictionary-words",
+      "input": {
+        "topics": [
+          "service",
+          "knowledge",
+          "tact",
+          "legacy",
+          "template"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": null,
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          },
+          {
+            "field": "project.theme",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      },
+      "note": "Dictionary words without an axis prefix give no values."
+    },
+    {
+      "name": "look-alike-prefixes",
+      "input": {
+        "topics": [
+          "kinds--cli",
+          "themes",
+          "status",
+          "family",
+          "kindcli",
+          "kind_cli"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": null,
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          },
+          {
+            "field": "project.theme",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      },
+      "note": "The prefix is the axis name and exactly two hyphens."
+    },
+    {
+      "name": "kind-none-template-flag",
+      "input": {
+        "topics": [
+          "go",
+          "template"
+        ],
+        "is_template": true
+      },
+      "expected": {
+        "kind": "template",
+        "theme": null,
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.theme",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      },
+      "note": "The kind template comes from the flag is_template; no warning about the kind."
+    },
+    {
+      "name": "template-flag-without-topics",
+      "input": {
+        "topics": [],
+        "is_template": true
+      },
+      "expected": {
+        "kind": "template",
+        "theme": null,
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.theme",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      }
+    },
+    {
+      "name": "kind-one",
+      "input": {
+        "topics": [
+          "kind--cli",
+          "theme--agents"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": "cli",
+        "theme": "agents",
+        "family": null,
+        "status": "active",
+        "diagnostics": []
+      }
+    },
+    {
+      "name": "kind-two",
+      "input": {
+        "topics": [
+          "kind--cli",
+          "kind--service",
+          "theme--agents"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "agents",
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "form-error",
+            "code": "multiple-values",
+            "detail": "cli, service"
+          }
+        ]
+      }
+    },
+    {
+      "name": "kind-outside-dictionary",
+      "input": {
+        "topics": [
+          "kind--tool",
+          "theme--agents"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": "tool",
+        "theme": "agents",
+        "family": null,
+        "status": "active",
+        "diagnostics": []
+      },
+      "note": "The dictionaries are open: a value outside the reference dictionary is accepted as is, without a warning."
+    },
+    {
+      "name": "kind-open-value",
+      "input": {
+        "topics": [
+          "kind--app2",
+          "theme--agents"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": "app2",
+        "theme": "agents",
+        "family": null,
+        "status": "active",
+        "diagnostics": []
+      },
+      "note": "The value matches the pattern, there is no dictionary: accepted as is; `check` marks it with an info line."
+    },
+    {
+      "name": "kind-uppercase",
+      "input": {
+        "topics": [
+          "kind--Cli",
+          "theme--agents"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "agents",
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "form-error",
+            "code": "invalid-value",
+            "detail": "Cli"
+          }
+        ]
+      },
+      "note": "The value does not match the pattern `[a-z0-9]+(-[a-z0-9]+)*`."
+    },
+    {
+      "name": "kind-underscore",
+      "input": {
+        "topics": [
+          "kind--a_b",
+          "theme--agents"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "agents",
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "form-error",
+            "code": "invalid-value",
+            "detail": "a_b"
+          }
+        ]
+      },
+      "note": "An underscore is not allowed in a value."
+    },
+    {
+      "name": "hyphens-in-value",
+      "input": {
+        "topics": [
+          "kind--cli-",
+          "theme--dev--workflow",
+          "family---octolab"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": null,
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "form-error",
+            "code": "invalid-value",
+            "detail": "cli-"
+          },
+          {
+            "field": "project.theme",
+            "class": "form-error",
+            "code": "invalid-value",
+            "detail": "dev--workflow"
+          },
+          {
+            "field": "project.family",
+            "class": "form-error",
+            "code": "invalid-value",
+            "detail": "-octolab"
+          }
+        ]
+      },
+      "note": "A hyphen inside a value is single and not at the ends."
+    },
+    {
+      "name": "kind-empty-value",
+      "input": {
+        "topics": [
+          "kind--",
+          "theme--agents"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "agents",
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "form-error",
+            "code": "empty-value"
+          }
+        ]
+      },
+      "note": "An empty value (`kind--`) is a form error."
+    },
+    {
+      "name": "kind-empty-value-with-flag",
+      "input": {
+        "topics": [
+          "kind--",
+          "theme--agents"
+        ],
+        "is_template": true
+      },
+      "expected": {
+        "kind": null,
+        "theme": "agents",
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "form-error",
+            "code": "empty-value"
+          }
+        ]
+      },
+      "note": "There is a declaration and it is invalid: the template flag does not restore the kind."
+    },
+    {
+      "name": "kind-template-without-flag",
+      "input": {
+        "topics": [
+          "kind--template",
+          "theme--go-toolkit"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "go-toolkit",
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "form-error",
+            "code": "template-without-flag"
+          }
+        ]
+      }
+    },
+    {
+      "name": "kind-template-with-flag",
+      "input": {
+        "topics": [
+          "kind--template",
+          "theme--go-toolkit"
+        ],
+        "is_template": true
+      },
+      "expected": {
+        "kind": "template",
+        "theme": "go-toolkit",
+        "family": null,
+        "status": "active",
+        "diagnostics": []
+      },
+      "note": "A topic next to the flag is allowed."
+    },
+    {
+      "name": "kind-other-with-flag",
+      "input": {
+        "topics": [
+          "kind--service",
+          "theme--go-toolkit"
+        ],
+        "is_template": true
+      },
+      "expected": {
+        "kind": null,
+        "theme": "go-toolkit",
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "form-error",
+            "code": "kind-against-template-flag",
+            "detail": "service"
+          }
+        ]
+      }
+    },
+    {
+      "name": "kind-two-with-flag",
+      "input": {
+        "topics": [
+          "kind--template",
+          "kind--cli",
+          "theme--go-toolkit"
+        ],
+        "is_template": true
+      },
+      "expected": {
+        "kind": null,
+        "theme": "go-toolkit",
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "form-error",
+            "code": "multiple-values",
+            "detail": "template, cli"
+          }
+        ]
+      }
+    },
+    {
+      "name": "theme-none",
+      "input": {
+        "topics": [
+          "kind--library"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": "library",
+        "theme": null,
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.theme",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      },
+      "note": "No theme: null and a warning."
+    },
+    {
+      "name": "theme-one-with-hyphen",
+      "input": {
+        "topics": [
+          "theme--dev-workflow"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "dev-workflow",
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      },
+      "note": "The value itself contains a hyphen: only the axis prefix is removed."
+    },
+    {
+      "name": "theme-two",
+      "input": {
+        "topics": [
+          "theme--agents",
+          "theme--knowledge"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": null,
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          },
+          {
+            "field": "project.theme",
+            "class": "form-error",
+            "code": "multiple-values",
+            "detail": "agents, knowledge"
+          }
+        ]
+      },
+      "note": "A form error, not a warning about a missing value."
+    },
+    {
+      "name": "theme-outside-dictionary",
+      "input": {
+        "topics": [
+          "theme--automation"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "automation",
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      },
+      "note": "The theme automation is outside the reference dictionary: accepted as is."
+    },
+    {
+      "name": "theme-empty-value",
+      "input": {
+        "topics": [
+          "theme--"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": null,
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          },
+          {
+            "field": "project.theme",
+            "class": "form-error",
+            "code": "empty-value"
+          }
+        ]
+      },
+      "note": "An empty value is a declaration."
+    },
+    {
+      "name": "family-none",
+      "input": {
+        "topics": [
+          "theme--knowledge"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "knowledge",
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      },
+      "note": "No family: null without a warning."
+    },
+    {
+      "name": "family-one",
+      "input": {
+        "topics": [
+          "theme--productivity",
+          "family--tact"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "productivity",
+        "family": "tact",
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      }
+    },
+    {
+      "name": "family-two",
+      "input": {
+        "topics": [
+          "theme--knowledge",
+          "family--octolab",
+          "family--sparkle"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "knowledge",
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          },
+          {
+            "field": "project.family",
+            "class": "form-error",
+            "code": "multiple-values",
+            "detail": "octolab, sparkle"
+          }
+        ]
+      },
+      "note": "The current bare topics of octopot/fiddle, octolab and sparkle, would give this error with the prefix."
+    },
+    {
+      "name": "family-outside-dictionary",
+      "input": {
+        "topics": [
+          "theme--go-toolkit",
+          "family--kamilsk"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "go-toolkit",
+        "family": "kamilsk",
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      },
+      "note": "A value outside the reference dictionary is accepted as is."
+    },
+    {
+      "name": "status-none",
+      "input": {
+        "topics": [
+          "theme--agents"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "agents",
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      },
+      "note": "Without a topic the status is active."
+    },
+    {
+      "name": "status-experimental",
+      "input": {
+        "topics": [
+          "theme--agents",
+          "status--experimental"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "agents",
+        "family": null,
+        "status": "experimental",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      }
+    },
+    {
+      "name": "status-legacy",
+      "input": {
+        "topics": [
+          "theme--platform",
+          "status--legacy"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "platform",
+        "family": null,
+        "status": "legacy",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      }
+    },
+    {
+      "name": "status-active",
+      "input": {
+        "topics": [
+          "theme--agents",
+          "status--active"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "agents",
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      },
+      "note": "Allowed, and equal to the default."
+    },
+    {
+      "name": "status-archived",
+      "input": {
+        "topics": [
+          "theme--go-toolkit",
+          "status--archived"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "go-toolkit",
+        "family": null,
+        "status": null,
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          },
+          {
+            "field": "project.status",
+            "class": "form-error",
+            "code": "archived-is-a-flag"
+          }
+        ]
+      },
+      "note": "The archive is declared only by the GitHub flag; the field is null, not active."
+    },
+    {
+      "name": "status-two",
+      "input": {
+        "topics": [
+          "theme--agents",
+          "status--legacy",
+          "status--experimental"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "agents",
+        "family": null,
+        "status": null,
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          },
+          {
+            "field": "project.status",
+            "class": "form-error",
+            "code": "multiple-values",
+            "detail": "legacy, experimental"
+          }
+        ]
+      }
+    },
+    {
+      "name": "status-empty-value",
+      "input": {
+        "topics": [
+          "theme--agents",
+          "status--"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "agents",
+        "family": null,
+        "status": null,
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          },
+          {
+            "field": "project.status",
+            "class": "form-error",
+            "code": "empty-value"
+          }
+        ]
+      },
+      "note": "An empty value is a declaration with an error: the field is null, not active."
+    },
+    {
+      "name": "status-empty-and-value",
+      "input": {
+        "topics": [
+          "theme--agents",
+          "status--",
+          "status--legacy"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "agents",
+        "family": null,
+        "status": null,
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          },
+          {
+            "field": "project.status",
+            "class": "form-error",
+            "code": "multiple-values",
+            "detail": ", legacy"
+          }
+        ]
+      },
+      "note": "An empty value counts: there are two values."
+    },
+    {
+      "name": "status-outside-dictionary",
+      "input": {
+        "topics": [
+          "theme--agents",
+          "status--beta"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "agents",
+        "family": null,
+        "status": "beta",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      },
+      "note": "A value outside the reference dictionary is accepted as is."
+    },
+    {
+      "name": "ordinary-topic-with-axis-prefix",
+      "input": {
+        "topics": [
+          "theme--platform",
+          "status-page",
+          "monitoring"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "platform",
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      },
+      "note": "The axis prefix has two hyphens: `status-page` is an ordinary topic, not a status declaration."
+    },
+    {
+      "name": "all-declared",
+      "input": {
+        "topics": [
+          "cli",
+          "go",
+          "kind--service",
+          "theme--productivity",
+          "family--tact",
+          "status--experimental"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": "service",
+        "theme": "productivity",
+        "family": "tact",
+        "status": "experimental",
+        "diagnostics": []
+      },
+      "note": "A full declaration next to bare topics."
+    },
+    {
+      "name": "old-form-ignored",
+      "input": {
+        "topics": [
+          "kind-cli",
+          "theme-agents",
+          "family-octolab",
+          "status-legacy"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": null,
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "warning",
+            "code": "no-declaration"
+          },
+          {
+            "field": "project.theme",
+            "class": "warning",
+            "code": "no-declaration"
+          }
+        ]
+      },
+      "note": "The old form with one hyphen is not read as an axis: these are ordinary topics."
+    },
+    {
+      "name": "several-reasons-one-pair",
+      "input": {
+        "topics": [
+          "kind--template",
+          "kind--Tool",
+          "theme--agents"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": "agents",
+        "family": null,
+        "status": "active",
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "form-error",
+            "code": "multiple-values",
+            "detail": "template, Tool"
+          }
+        ]
+      },
+      "note": "Three causes: two values, `Tool` does not match the pattern, `kind--template` without the flag. There is one pair \"field + class\"."
+    },
+    {
+      "name": "several-errors",
+      "input": {
+        "topics": [
+          "kind--cli",
+          "kind--app",
+          "theme--a_b",
+          "family--lifeos",
+          "status--archived"
+        ],
+        "is_template": false
+      },
+      "expected": {
+        "kind": null,
+        "theme": null,
+        "family": "lifeos",
+        "status": null,
+        "diagnostics": [
+          {
+            "field": "project.kind",
+            "class": "form-error",
+            "code": "multiple-values",
+            "detail": "cli, app"
+          },
+          {
+            "field": "project.theme",
+            "class": "form-error",
+            "code": "invalid-value",
+            "detail": "a_b"
+          },
+          {
+            "field": "project.status",
+            "class": "form-error",
+            "code": "archived-is-a-flag"
+          }
+        ]
+      },
+      "note": "Axis errors are independent; a valid axis keeps its value."
+    }
+  ]
+}
