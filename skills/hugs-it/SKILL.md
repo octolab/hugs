@@ -21,9 +21,9 @@ compatibility: >-
   local checkouts offline. Changes on GitHub run under the owner's own gh.
 metadata:
   author: octolab
-  version: "0.2.5"
+  version: "0.2.6"
   tool: hugs-it
-  tool-version-range: ">=0.2.5 <0.3.0"
+  tool-version-range: ">=0.2.6 <0.3.0"
   summary: Deploy and keep a family of Hugs showcases, read their refusals, and send each project to the skill of its channel.
   platforms: macos linux
 ---
