@@ -84,7 +84,7 @@ jobs:
           fi
       - name: Check the skill
         if: steps.skill.outputs.present == 'true'
-        uses: octomation/skills-action@bbe682300faf47a2935ca8533b16f7a150233f26 # v0.4.1
+        uses: octomation/skills-action@cb81497973cdc69d287bb128bb8da3d320867750 # v0.4.4
         with:
           command: check
           tool: hugs-it
