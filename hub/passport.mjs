@@ -1,6 +1,6 @@
 import { forProduct } from './actions.mjs';
 import { groups, key, label, links, panel, reference } from './series.mjs';
-import { entity, actions, axes, guides, references } from './discovery.mjs';
+import { entity, actions, actionVariants, axes, guides, references } from './discovery.mjs';
 // The front door of a product: one record of everything the catalogs say about it,
 // in three forms: a page for a person, a Markdown twin and a plan for an agent, a small file for the program.
 // Nothing here is typed in by hand: a passport is the union of the product's cards in the showcases of the family
@@ -292,7 +292,7 @@ export const productSchema = (site) => ({
           record: { enum: ['published', 'derived'], description: 'published: written by the product’s own release; derived: written once when the catalog was filled.' },
           written_by: { type: 'string' },
           plan: {
-            type: 'object', required: ['pick', 'ways', 'platforms_by'],
+            type: 'object', required: ['pick', 'ways', 'platforms_by'], oneOf: actionVariants,
             description: 'How to get the product through this channel. Every command is composed by the rule of the showcase from the checked fields of the record; a role the rule gives no command for is absent.',
             properties: {
               requires: { type: 'array', items: { type: 'string' } },
@@ -301,7 +301,7 @@ export const productSchema = (site) => ({
               ways: {
                 type: 'array',
                 items: {
-                  type: 'object', required: ['with', 'install'],
+                  type: 'object', required: ['id', 'with', 'install'],
                   properties: {
                     id: { type: 'string', description: 'The id of the command in the record: curl, wget, brew, go-install, go-get, claude, codex, skills, binary.' }, with: { type: 'string', description: 'The tool this way needs.' }, part: { type: 'string', description: 'What this way installs, when every way installs its own part.' },
                     install: { type: 'string' }, start: { type: 'string' }, open: { type: 'string', description: 'Opens what was started.' }, update: { type: 'string' }, check: { type: 'string', description: 'Shows that the install worked.' }, pin: { type: 'string', description: 'Installs this version and no other.' }, stop: { type: 'string', description: 'Stops what was started.' }, remove: { type: 'string' },

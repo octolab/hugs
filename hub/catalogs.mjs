@@ -1,3 +1,4 @@
+import { operations, readers } from './instrument.mjs';
 import { entity } from './discovery.mjs';
 import { actionOf, advice, alternative, effects, exactWays, intent, EXACT, REVIEW, SKILLS } from './actions.mjs';
 // A showcase of cards on the kit, of the types install, brew, vanity and skills (the changelog has its own module):
@@ -314,20 +315,24 @@ const INSTRUMENT_TITLE = { install: 'Compose the line', brew: 'From install to u
 
 function instrument(view, items, ctx) {
   const featured = items.filter((item) => item.status === 'active' && item.published).sort((a, b) => cmp(b.published, a.published)).slice(0, 4);
-  const data = featured.map((item) => ({ name: item.name, path: item.path, title: item.title, emoji: item.emoji, about: item.about, tag: item.tag, primary: item.plan.primary, ways: item.plan.ways, module: item.record.module || null, skills: item.skills || null, range: item.record.tool_version_range || null, binaries: item.record.binaries || null, platforms: item.plan.platforms || null, repository: item.repository, twin: view === 'go' ? productMarkdown(item, ctx).split('\n').slice(0, 5) : undefined }));
-  const modes = { install: [['curl', 'curl'], ['wget', 'wget'], ['pin', 'pin a release']], brew: [['install', 'Install'], ['service', 'Run'], ['upgrade', 'Upgrade'], ['remove', 'Remove']], go: [['person', 'A person'], ['go', 'The go command'], ['agent', 'An agent']], skills: [['claude', 'Claude Code'], ['codex', 'Codex'], ['skills', 'skills CLI'], ...(data.some((entry) => entry.ways.some((way) => way.id === 'binary')) ? [['binary', 'The binary']] : [])] }[view];
-  const first = featured[0];
-  const still = first ? [`<div class="ln c"># ${esc(first.about)}</div>`, ...(first.plan.primary ? [`<div class="ln">${esc(first.plan.primary.instructions)}</div>`] : rows(first.plan).all.slice(0, 2).map((entry) => `<div class="ln p">${breaks(entry.command)}</div>`))].join('') : '';
-  return `<div class="instrument rise" data-instrument="${view}" data-tabs-scope style="--i:2">
-  <div class="instrument-top">
-    <div class="seg accent-on" data-tabs aria-label="${attr(INSTRUMENT_TITLE[view])}">${modes.map(([id, label], index) => `<button type="button" data-tab="${id}" aria-selected="${index === 0}">${esc(label)}</button>`).join('')}</div>
-  </div>
-  <div class="term">
-    <div class="term-head"><span class="dots"><i></i><i></i><i></i></span><span data-instrument-title>${esc(INSTRUMENT_TITLE[view])}</span><span class="where" data-instrument-where></span></div>
-    <div class="term-body" data-instrument-out data-tabs-shared>${still}</div>
-  </div>
-  <div class="instrument-picks" role="group" aria-label="Pick a product" data-needs-js>${data.map((entry, index) => `<button type="button" class="chip plain" data-pick="${index}" aria-pressed="${index === 0}"><span aria-hidden="true">${esc(entry.emoji)}</span> ${esc(entry.title)}</button>`).join('')}</div>
-  <script type="application/json" data-instrument-data>${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+  if (!featured.length) return '';
+  const binary = featured.some((item) => actionOf(item.plan).ways.some((way) => way.id === 'binary'));
+  const title = esc(INSTRUMENT_TITLE[view]);
+  const terminals = featured.map((item, pick) => {
+    const tabs = view === 'go' ? readers(item, ctx.base, productMarkdown(item, ctx).split('\n').slice(0, 5)) : operations(view, item, binary);
+    return `<div class="instrument-product" data-tabs-scope data-record="${attr(item.path)}index.json"${pick ? ' hidden' : ''}>
+    <div class="instrument-top" data-needs-js>
+      <div class="seg accent-on" data-tabs aria-label="${title}">${tabs.map(({ id, label }, i) => `<button type="button" data-tab="${id}" aria-selected="${i === 0}">${esc(label)}</button>`).join('')}</div>
+    </div>
+    <div class="term">
+      <div class="term-head"><span class="dots"><i></i><i></i><i></i></span><span>${title}</span><span class="where">${esc(item.tag)}</span></div>
+      ${tabs.map(({ id, body }, i) => `<section class="term-body" data-panel="${id}"${i ? ' data-off' : ''}>${body}</section>`).join('\n')}
+    </div>
+  </div>`;
+  });
+  return `<div class="instrument rise" data-instrument="${view}" style="--i:2">
+  ${terminals.join('\n')}
+  <div class="instrument-picks" role="group" aria-label="Pick a product" data-needs-js>${featured.map((entry, index) => `<button type="button" class="chip plain" data-pick="${index}" aria-pressed="${index === 0}"><span aria-hidden="true">${esc(entry.emoji)}</span> ${esc(entry.title)}</button>`).join('')}</div>
 </div>`;
 }
 

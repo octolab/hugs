@@ -1344,3 +1344,88 @@ test('series are scoped by family and lead to the other passports in all three f
     assert.deepEqual(passport.related.map((r) => r.id), group.members.map((r) => r.id).filter((id) => id !== item.id));
   }
 });
+
+test('a plan matches exactly one action shape in both public schemas', () => {
+  for (const [site, path] of [['example/install', 'catalog/rocket/index.json'], ['family', 'rocket/index.json']]) {
+    for (const mutate of [
+      (plan) => { plan.ways = []; },
+      (plan) => { plan.primary = { kind: 'stop', instructions: 'Ask.', guide: null }; },
+      (plan) => { plan.secondary = { kind: 'install-demo', ways: plan.ways, exact: [], pick: 'one', stop_if: [{ id: 'stop', text: 'Stop.' }] }; },
+    ]) {
+      const texts = textsOf(site);
+      const doc = json(site, path);
+      mutate(doc.plan ?? doc.channels[0].plan);
+      texts.set(path, JSON.stringify(doc));
+      assert.ok(verify(texts, writtenOf(site)).some((error) => error.includes('plan must match exactly one variant')), path);
+    }
+  }
+});
+
+// Compare static answers with the record a reader gets. No browser or client script is involved.
+test('every template tab has its own answer from the right action, including when it is not first', async () => {
+  for (const [repo, path, modes] of [
+    ['install', 'catalog/rocket/', ['create', 'curl', 'wget', 'pin']],
+    ['homebrew-tap', 'catalog/rocket/', ['create', 'install', 'service', 'upgrade', 'remove']],
+    ['vanity', 'rocket/', ['person', 'go', 'agent']],
+    ['skills', 'catalog/rocket/', ['create', 'claude', 'codex', 'skills', 'binary']],
+  ]) {
+    const repository = 'example/' + repo;
+    const root = copyOf(repository);
+    const out = join(scratch, 'hero-' + repo);
+    edit(join(root, 'catalog/rocket/index.json'), ({ project }) => Object.assign(project, {
+      kind: 'template', guides: { human: 'guide/', agent: 'agent/' },
+    }));
+    await buildShowcase({ root, repository, out, family: EXAMPLE_LOCK, facts: {}, vet });
+    const html = readFileSync(join(out, 'index.html'), 'utf8');
+    const block = html.split(`data-record="${path}index.json"`)[1].split(/class="instrument-(?:product|picks)"/)[0];
+    const { plan } = JSON.parse(readFileSync(join(out, path, 'index.json'), 'utf8'));
+    assert.deepEqual(plan.ways, []);
+    const ways = plan.secondary.ways;
+    const buttons = [...block.matchAll(/data-tab="([^"]+)" aria-selected="(true|false)">([^<]+)</g)];
+    const answers = [...block.matchAll(/data-panel="([^"]+)"( data-off)?>([\s\S]*?)<\/section>/g)];
+    assert.deepEqual(buttons.map((m) => m[1]), modes, repo);
+    assert.deepEqual(answers.map((m) => m[1]), modes, repo);
+    const panels = new Map();
+    for (const [i, [, mode, off, body]] of answers.entries()) {
+      assert.equal(buttons[i][2], String(i === 0));
+      assert.equal(Boolean(off), i !== 0);
+      if (i && repo !== 'vanity') assert.match(buttons[i][3], /^Demo · /);
+      panels.set(mode, body.replace(/<[^>]+>/g, '').replaceAll('&amp;', '&'));
+    }
+    assert.equal(new Set(panels.values()).size, modes.length);
+    const first = panels.get(modes[0]);
+    for (const field of ['instructions', 'source', 'guide']) assert.ok(first.includes(plan.primary[field]), field);
+    for (const way of ways) assert.ok(!first.includes(way.install));
+    if (repo === 'vanity') {
+      assert.ok(panels.get('go').includes(`GET https://${plan.module}?go-get=1`));
+      assert.ok(panels.get('go').includes(`${plan.module} git ${plan.primary.source}`));
+      assert.ok(panels.get('agent').includes(`GET https://${plan.module}/index.md`));
+      assert.ok(panels.get('agent').includes(plan.primary.agents));
+    } else if (repo === 'homebrew-tap') {
+      for (const [id, role] of [['install', 'install'], ['service', 'start'], ['upgrade', 'update'], ['remove', 'stop'], ['remove', 'remove']]) {
+        assert.ok(ways[0][role] && panels.get(id).includes(ways[0][role]), role);
+      }
+    } else {
+      for (const way of ways) assert.ok(panels.get(way.id).includes(way.install), way.id);
+      if (repo === 'install') assert.ok(panels.get('pin').includes(ways[0].pin));
+    }
+  }
+});
+
+test('instrument data refuses missing methods, and gives no substitute command for a missing capability', async () => {
+  const { operations } = await import('./instrument.mjs');
+  const item = { name: 'demo', title: 'Demo', kind: 'cli', tag: 'v1.0.0', record: {}, plan: { ways: [{ id: 'curl', install: 'curl example.org' }] } };
+  assert.throws(() => operations('install', item, false), /wget/);
+  item.plan.ways.push({ id: 'wget', install: 'wget example.org' });
+  const pin = operations('install', item, false).find((entry) => entry.id === 'pin');
+  assert.match(pin.body, /no command to pin/);
+  assert.doesNotMatch(pin.body, /class="ln p"/);
+  const ways = [{ id: 'brew', install: 'brew install demo' }];
+  item.plan = { ways };
+  const run = operations('brew', item, false).find((entry) => entry.id === 'service');
+  assert.match(run.body, /not a service/);
+  assert.doesNotMatch(run.body, /class="ln p"/);
+  const { intent } = await import('./actions.mjs');
+  item.plan = intent({ kind: 'template' }, ways, 'one', []);
+  assert.deepEqual(operations('brew', item, false).map((entry) => entry.id), ['create']);
+});

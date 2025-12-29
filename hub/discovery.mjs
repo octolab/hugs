@@ -25,14 +25,26 @@ const grouped = (required, options) => {
   return shape;
 };
 const stop_if = array(object({ id: string, text: string }));
-const ways = array(object({ id: string, with: string, install: string }));
+const ways = array(grouped({ id: string, with: string, install: string },
+  { start: string, stop: string, update: string, remove: string, pin: string }));
 const exact = array(object({ version: string, ways: array(object({ id: string, command: string })) }));
 export const actions = {
-  primary: grouped({ kind: { enum: ['create-project', 'stop'] }, instructions: string, guide: optional }, { source: optional, agents: optional }),
-  secondary: object({ kind: { enum: ['install-demo', 'add-dependency'] }, pick: string, ways: { ...ways, minItems: 1 }, exact, stop_if }),
+  primary: {
+    ...grouped({ kind: { enum: ['create-project', 'stop'] }, instructions: string, guide: optional }, { source: guide, agents: guide }),
+    oneOf: [
+      { required: ['source'], properties: { kind: { const: 'create-project' }, guide } },
+      { properties: { kind: { const: 'stop' }, guide: { const: null }, source: false, agents: false } },
+    ],
+  },
+  secondary: object({ kind: { enum: ['install-demo', 'add-dependency'] }, pick: string, ways: { ...ways, minItems: 1 }, exact, stop_if: { ...stop_if, minItems: 1 } }),
   exact,
 };
-const plan = object({ ways, pick: string, platforms_by: string });
+// The default action and an opt-in alternative never compete for a reader's first command.
+export const actionVariants = [
+  { required: ['exact'], properties: { ways: { minItems: 1 }, primary: false, secondary: false } },
+  { required: ['primary', 'secondary'], properties: { ways: { maxItems: 0 }, exact: false } },
+];
+const plan = { ...object({ ways, pick: string, platforms_by: string }), oneOf: actionVariants };
 Object.assign(plan.properties, actions);
 const listing = array(object({ page: string, record: string }));
 const types = {
@@ -73,6 +85,15 @@ export function discover(texts, site, write) {
 // The output schemas use this small subset. Check the emitted bytes, including nested
 // requirements, without adding a package or fetching remote references during a build.
 function validate(schema, value, field, fail) {
+  if (schema === false) return fail(`${field} is forbidden`);
+  if (schema.oneOf) {
+    const matches = schema.oneOf.filter((option) => {
+      let valid = true;
+      validate(option, value, field, () => { valid = false; });
+      return valid;
+    });
+    if (matches.length !== 1) fail(`${field} must match exactly one variant`);
+  }
   const type = Array.isArray(value) ? 'array' : value === null ? 'null' : typeof value;
   if (schema.type && ![schema.type].flat().includes(type) && !(schema.type === 'integer' && Number.isInteger(value))) return fail(`${field} has type ${type}`);
   if (Object.hasOwn(schema, 'const') && value !== schema.const) fail(`${field} must be ${schema.const}`);
@@ -89,6 +110,7 @@ function validate(schema, value, field, fail) {
     }
   }
   if (type === 'array') {
+    if (value.length > schema.maxItems) fail(`${field} has too many entries`);
     if (value.length < schema.minItems) fail(`${field} has too few entries`);
     if (schema.items) value.forEach((v, i) => validate(schema.items, v, `${field}[${i}]`, fail));
   }

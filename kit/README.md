@@ -9,7 +9,7 @@ The shared look and behaviour of the line: hugs.octolab.net and the catalogs ins
 | `motion.css`, `motion.js` | What moves: page transitions, the reading hairline, headings that arrive word by word, cards that tilt, tickers, scroll scenes, numbers that count up. |
 | `relief.js` | Pictures with volume: a picture and its depth map, one fragment shader, a light that follows the pointer. |
 | `catalog.css` | The skeleton of a catalog and of a product page. |
-| `instruments.js` | The instrument of each catalog: the one question only that channel answers. |
+| `instruments.js` | Product selection and local platform hints. The catalog builds each tab with its answer. |
 | `changelog.css`, `changelog.js` | The changelog: the log, an announcement, and the instrument "Since your version". |
 | `landing.css`, `landing.js` | The landing and the front door of a product. |
 | [`art/`](art/README.md) | Glossy pictures in one hand: an object per catalog, the logo and the door, each with its depth map and its icon. `art/make/` holds the prompts and the scripts that made them. |

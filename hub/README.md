@@ -128,6 +128,14 @@ Every root publishes `robots.txt`, `sitemap.xml` and `llms.txt`. Follow the JSON
 
 Read `stop_if`. For a precise version, use only an entry of the chosen action's `exact` list with a matching part, method and platform. Check the tool range of that same release for a skill. An empty list (including Homebrew) cannot satisfy the request. A release announcement proves no installation method. Any project can declare a human guide, an agent guide or both in its [card](../schema/README.md#project-guides). A record and a passport expose the resolved URLs as `guides.human` and `guides.agent` when supplied. These links do not change installation commands. For a template, `primary.guide` opens the human guide or falls back to the repository. An agent guide also appears as `primary.agents` when supplied.
 
+### Catalog tabs
+
+The record and passport schemas allow exactly one action shape. An ordinary plan has nonempty `ways` and its own `exact`. A template has empty `ways`, a primary goal and a separate action with its own methods and versions. A stop goal offers no demo in the catalog.
+
+The build pairs each tab with its answer in `instrument.mjs` before writing HTML. The person reading a Go template sees how to start a project. The Go client sees the import address, and the agent sees the Markdown twin. For other templates, the first tab starts a project. A separate demo tab names each method explicitly. Browser code selects a product and adds local platform hints.
+
+The tests compare the generated panels with the public record. To check the projection types with a local TypeScript compiler, run `tsc --allowJs --noEmit --strict --target es2022 --module nodenext hub/instrument.mjs`.
+
 ### Series of projects
 
 The family index lists each series by family and slug. In HTML the link is `#series-<family>--<slug>`. In JSON each member has a repository id, a path to its passport relative to the index and quoted information from its maker. A passport lists other members under `related`, with paths relative to that passport. Each project keeps its own plans and versions. A catalog filters only the cards it holds.

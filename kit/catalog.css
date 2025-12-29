@@ -8,9 +8,11 @@
 @media (max-width: 960px) { .hero-in { grid-template-columns: minmax(0, 1fr); } }
 
 /* the instrument: the one thing a catalog does that no other does */
-.instrument { display: grid; gap: 12px; min-width: 0; }
+.instrument, .instrument-product { display: grid; gap: 12px; min-width: 0; }
 .instrument-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; overflow-x: auto; scrollbar-width: none; }
+.instrument .seg { flex-wrap: wrap; border-radius: var(--r-3); }
 .instrument .term-body { min-height: 196px; }
+.instrument [data-off] { display: none; }
 .hero .stats { text-wrap: balance; }
 .instrument-picks { display: flex; flex-wrap: wrap; gap: 6px; }
 .instrument .term-body { overflow-x: auto; scrollbar-width: none; }
@@ -93,5 +95,5 @@
 .rec-row-what p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 900px) { .rec-row { grid-template-columns: 36px minmax(0, 1fr); } .rec-row .chips { display: none; } .rec-row .cmd { grid-column: 1 / -1; } }
 
-/* the modes of an instrument work only once its script has drawn the first answer */
+/* Product selection needs the script. The first answer is present in the HTML. */
 .js .instrument:not([data-ready]) .instrument-top, .js .instrument:not([data-ready]) .instrument-picks { visibility: hidden; }
