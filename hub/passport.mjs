@@ -29,7 +29,7 @@ export const DOORS = {
 };
 
 // What a passport says about stopping depends on what its channels record.
-const stopOf = (product) => ({ template: product.kind === 'template', install: product.channels.some((c) => c.type === 'install'), skills: product.channels.some((c) => c.type === 'skills'), platforms: product.channels.some((channel) => channel.plan.platforms), announced: product.announced?.ahead === true });
+const stopOf = (product) => ({ template: product.kind === 'template', install: product.channels.some((c) => c.type === 'install'), skills: product.channels.some((c) => c.type === 'skills'), platforms: product.channels.some((channel) => channel.plan?.platforms), announced: product.announced?.ahead === true });
 
 const ORIGIN = { published: 'published by the product’s own release', derived: 'derived once, when the showcase was filled; the next release replaces it' };
 
@@ -45,7 +45,26 @@ function mainsOf(member) {
   return member.items.filter((item) => { const group = groups.get(item.repository); return group.length === 1 || main(group) === item; });
 }
 
-// What it can add is a warning: a version that was announced and that no channel holds yet.
+// Use the highest announced release per changelog. A changelog with only
+// milestones or revivals still has a channel and links to its newest event.
+function changelogChannels(entries) {
+  const selected = new Map();
+  for (const entry of entries) {
+    const prior = selected.get(entry.showcase);
+    const version = entry.kind === 'release' ? entry.tag : null;
+    const previous = prior?.kind === 'release' ? prior.tag : null;
+    const order = Number(Boolean(version)) - Number(Boolean(previous)) || newer(version, previous);
+    if (!prior || order > 0 || (order === 0 && entry.published_at > prior.published_at)) selected.set(entry.showcase, entry);
+  }
+  return [...selected.values()].map((entry) => ({
+    id: selected.size > 1 ? `changelog:${entry.showcase}` : 'changelog',
+    type: 'changelog', view: 'changelog', label: selected.size > 1 ? `${VIEWS.changelog.door} · ${entry.catalog}` : VIEWS.changelog.door,
+    catalog: entry.catalog, showcase: entry.showcase, file: entry.file, page: entry.url,
+    version: entry.kind === 'release' ? entry.tag : null, recorded_at: entry.published_at,
+  }));
+}
+
+// Announcements can warn of a version no delivery channel holds yet.
 // members: the showcases of cards, each { repository, type, view, site, host, items }, in the order of the family.
 export function passports(members, facts = {}, announcements = [], warnings = []) {
   const byRepo = new Map();
@@ -78,7 +97,8 @@ export function passports(members, facts = {}, announcements = [], warnings = []
     const told = announcements.filter((entry) => identity && entry.repository_id === identity.record.repository_id);
     const loudest = told.filter((entry) => entry.kind === 'release' && entry.tag).sort((a, b) => newer(b.tag, a.tag))[0];
     const announced = loudest ? { version: loudest.tag, published_at: loudest.published_at, slogan: loudest.slogan, url: loudest.url, ahead: !latest || newer(loudest.tag, latest.version) > 0 } : null;
-    const story = told.length ? { url: told[0].story, count: told.length } : null;
+    const stories = [...new Set(told.map((entry) => entry.story))].map((url) => ({ url, count: told.filter((entry) => entry.story === url).length }));
+    const news = changelogChannels(told);
     const about = facts[repository] || {};
     const repo = `https://github.com/${repository}`;
     const doors = [
@@ -100,7 +120,7 @@ export function passports(members, facts = {}, announcements = [], warnings = []
       id: `github.com/${repository}`, repository, repository_id: identity?.record.repository_id, name: repository.split('/')[1], title: lead.title, about: lead.about, description: lead.description || '',
       emoji: lead.emoji, icon: items.find((item) => item.icon)?.icon || null, site: lead.site, kind: lead.kind, theme: lead.theme, family: lead.family, series: lead.series, guides: lead.guides, status: lead.status, license: lead.license,
       fork: items.some((item) => item.fork), upstream: items.find((item) => item.upstream)?.upstream || null, archived: items.some((item) => item.archived),
-      latest, announced, story, drift: channels.some((channel) => channel.behind === true), channels, doors, versions: [...versions.values()].sort((a, b) => newer(b.version, a.version)), sha: lead.record.sha || null,
+      latest, announced, stories, drift: channels.some((channel) => channel.behind === true), channels: [...channels, ...news], doors, versions: [...versions.values()].sort((a, b) => newer(b.version, a.version)), sha: lead.record.sha || null,
     });
   }
   const seen = new Map();
@@ -132,7 +152,7 @@ export const passportJson = (product, asOf = {}, site = '') => ({
   channels: product.channels.map((channel) => ({
     id: channel.id, type: channel.type, catalog: channel.catalog, page: channel.page, source: { repository: channel.showcase, path: channel.file },
     version: channel.version || null, recorded_at: channel.recorded_at || undefined, behind: channel.behind,
-    record: channel.record || undefined, written_by: channel.writer || undefined, plan: planOf(channel),
+    record: channel.record || undefined, written_by: channel.writer || undefined, plan: channel.plan && planOf(channel),
   })),
   doors: product.doors.map((door) => ({ id: door.id, href: door.href })),
   versions: product.versions.map((entry) => ({ version: entry.version, published_at: entry.published_at || undefined, channels: entry.channels, notes: entry.notes || undefined })),
@@ -141,30 +161,35 @@ export const passportJson = (product, asOf = {}, site = '') => ({
 });
 
 // The third reader, an installed program, needs one small answer. No program asks yet: the file is ahead of its reader.
-export const latestJson = (product) => ({ schema: 1, document: 'latest', id: product.id, name: product.name, version: product.latest?.version || null, published_at: product.latest?.published_at || undefined, notes: product.latest?.notes || undefined, channels: product.channels.map((channel) => ({ id: channel.id, version: channel.version || null })) });
+export const latestJson = (product) => ({ schema: 1, document: 'latest', id: product.id, name: product.name, version: product.latest?.version || null, published_at: product.latest?.published_at || undefined, notes: product.latest?.notes || undefined, channels: product.channels.filter((channel) => channel.type !== 'changelog').map((channel) => ({ id: channel.id, version: channel.version || null })) });
 
 const summaryChip = (product) => {
-  const known = product.channels.length - blank(product).length; const none = blank(product).length;
+  const known = deliveryChannels(product).length - blank(product).length; const none = blank(product).length;
   if (product.drift) return '<span class="chip warn">▲ channels disagree</span>';
   if (!known) return '<span class="chip">○ no version recorded</span>';
   return `<span class="chip status-live">● ${known === 1 ? 'one channel' : `${known} channels`} in step</span>${none ? `<span class="chip">○ ${none} without a version</span>` : ''}`;
 };
 // Whether the channels hold the same version, said without claiming more than the records show.
-const blank = (product) => product.channels.filter((channel) => channel.behind === null).map((channel) => channel.id);
-const agreement = (product) => (product.drift ? 'no' : blank(product).length === product.channels.length ? 'not known: no channel records a version' : blank(product).length ? `yes, among those that record a version; ${blank(product).join(', ')} records none` : 'yes');
+const deliveryChannels = (product) => product.channels.filter((channel) => channel.type !== 'changelog');
+const blank = (product) => deliveryChannels(product).filter((channel) => channel.behind === null).map((channel) => channel.id);
+const agreement = (product) => (product.drift ? 'no' : blank(product).length === deliveryChannels(product).length ? 'not known: no channel records a version' : blank(product).length ? `yes, among those that record a version; ${blank(product).join(', ')} records none` : 'yes');
 const stateChip = (channel) => (channel.behind === true ? '<span class="chip warn">▲ behind the latest</span>' : channel.behind === null ? '<span class="chip">○ no version recorded</span>' : '<span class="chip status-live">● in step</span>');
+
+export const channelFacts = (product) => product.channels.map((channel) => channel.type === 'changelog'
+  ? `${channel.id} ${channel.version || 'event'} announced ([record](${channel.page}))`
+  : `${channel.id} ${channel.version || 'no version (not compared)'}${channel.behind ? ' (behind the latest)' : ''}`).join(', ');
 
 export function passportMarkdown(product, asOf = {}) {
   const lines = [`# ${product.name}`, '', ...HOW_TO_READ, '## Facts', ''];
   lines.push(`- Id: ${product.id}`, `- Latest: ${product.latest ? `${product.latest.version}${product.latest.published_at ? ` (${product.latest.published_at.slice(0, 10)})` : ''}` : 'not released through the catalogs'}`, `- Kind: ${product.kind}; status: ${product.status}${product.family ? `; family: ${product.family}` : ''}`);
   if (product.license) lines.push(`- License: ${product.license}`);
-  lines.push(`- Channels: ${product.channels.map((channel) => `${channel.id} ${channel.version || 'no version (not compared)'}${channel.behind ? ' (behind the latest)' : ''}`).join(', ')}`);
+  lines.push(`- Channels: ${channelFacts(product)}`);
   lines.push(`- Channels agree: ${agreement(product)}`);
   lines.push(...guideMarkdown(product));
-  if (product.announced) lines.push(`- Announced: ${product.announced.version} (${product.announced.published_at.slice(0, 10)}), ${product.announced.url}${product.announced.ahead ? ' — announced, not delivered: no channel holds this version yet' : ''}`);
+  if (product.announced) lines.push(`- Announced: ${product.announced.version} (${product.announced.published_at.slice(0, 10)}), ${product.announced.url}${product.announced.ahead ? ' — announced, not delivered: no delivery channel holds this version yet' : ''}`);
   if (asOf.records) lines.push(`- Records read on: ${asOf.snapshot || 'unknown'}; newest release among them: ${asOf.records}; doors read on: ${asOf.doors || 'unknown'}`);
   lines.push('', '## Plan', '');
-  for (const channel of product.channels) {
+  for (const channel of deliveryChannels(product)) {
     lines.push(`### ${channel.label} (${channel.catalog})`, '', `Version in this channel: ${channel.version || 'not recorded, so it is not compared with the latest'}${channel.behind ? ' — behind the latest' : ''}. Record: ${ORIGIN[channel.record] || 'unknown origin'}.`, '');
     if (channel.plan.requires && !channel.plan.primary) lines.push(`Requires: ${channel.plan.requires.join(', ')}.`, '');
     lines.push(...planMarkdown({ ...channel.plan, channel: channel.type }));
@@ -184,6 +209,11 @@ const iconOf = (product, prefix, size) => (product.icon ? `<img src="${attr(pref
 export function doorPanel(product, { prefix = '', heading = 'h3', channelHref = (channel) => channel.page, head = true } = {}) {
   const tabs = product.channels.map((channel, index) => `<button type="button" data-tab="${attr(channel.id)}" aria-selected="${index === 0}" style="--dot:${VIEWS[channel.view].hue}">${esc(channel.label)}</button>`).join('');
   const panels = product.channels.map((channel, index) => {
+    if (channel.type === 'changelog') return `<div class="door-panel hued" data-panel="${attr(channel.id)}" data-chan-version="${attr(channel.version || '')}" data-chan-state="announced" style="--hue:${VIEWS.changelog.hue}"${index === 0 ? '' : ' data-off'}>
+    <${heading} class="vh">${esc(channel.label)}</${heading}>
+    <p class="door-state"><span class="chip">announced</span><span class="small muted">${esc(channel.catalog)} announced <b>${esc(channel.version || 'an event')}</b>, recorded ${esc(day(channel.recorded_at))}</span></p>
+    <p class="small dim door-origin"><a class="accent" href="${attr(channelHref(channel))}">Read the announcement in ${esc(channel.catalog)} →</a></p>
+  </div>`;
     const facts = [...channel.facts.map(([key, value]) => `<span>${esc(key)} <b>${esc(value)}</b></span>`), channel.plan.requires ? `<span>${channel.plan.primary ? 'alternative requires' : 'requires'} <b>${esc(channel.plan.requires.join(', '))}</b></span>` : ''].join('');
     return `<div class="door-panel hued" data-panel="${attr(channel.id)}" data-chan-version="${attr(channel.version || '')}" data-chan-state="${channel.behind === true ? 'behind' : channel.behind === null ? 'unknown' : 'in-step'}" style="--hue:${VIEWS[channel.view].hue}"${index === 0 ? '' : ' data-off'}>
     <${heading} class="vh">${esc(channel.label)}</${heading}>
@@ -201,7 +231,7 @@ export function doorPanel(product, { prefix = '', heading = 'h3', channelHref = 
     ${product.latest ? `<p class="rec-ver"><b>${esc(product.latest.version)}</b>${esc(day(product.latest.published_at) || '')}</p>` : ''}
   </header>` : ''}
   ${product.latest?.slogan ? `<p class="news"><b>${esc(product.latest.version)}</b><span>${esc(product.latest.slogan)}</span></p>` : ''}
-  <div class="door-tabs" data-tabs aria-label="Ways to get ${attr(product.title)}">${tabs}</div>
+  <div class="door-tabs" data-tabs aria-label="Channels for ${attr(product.title)}">${tabs}</div>
   ${panels}
   <div class="door-doors"><span class="mono small dim">doors</span><span class="doors">${doors}</span></div>
 </div>`;
@@ -229,10 +259,10 @@ export function passportPage(product, ctx) {
         ${guideHtml(product)}
         <h2 class="subtitle">${product.kind === 'template' ? 'Create a project' : 'Get it, and keep it current'}</h2>
         ${doorPanel(product, { prefix: '../', heading: 'h3', head: false, channelHref: (channel) => ctx.channelHref(channel, '../') })}
-        ${product.announced?.ahead ? `<p class="small muted announced"><b>${esc(product.announced.version)} was announced. No channel offers it yet.</b> The commands above install what the channels hold.</p>` : ''}
+        ${product.announced?.ahead ? `<p class="small muted announced"><b>${esc(product.announced.version)} was announced. No delivery channel offers it yet.</b> The commands above install what the delivery channels hold.</p>` : ''}
         ${product.series ? `<h2 class="subtitle"><a class="accent" href="../#series-${attr(key(product))}">Series · ${esc(label(product))}</a></h2>${panel(product.related, '../')}` : ''}
         ${versions ? `<h2 class="subtitle">Versions, and where each one went</h2><ol class="versions wide">${versions}</ol>` : ''}
-        ${product.story ? `<p class="small"><a class="accent" href="${attr(product.story.url)}">${product.story.count === 1 ? 'One announcement' : `${product.story.count} announcements`} in the changelog <span class="arr">→</span></a></p>` : ''}
+        ${product.stories.map(({ url, count }) => `<p class="small"><a class="accent" href="${attr(url)}">${count === 1 ? 'One announcement' : `${count} announcements`} in the changelog <span class="arr">→</span></a></p>`).join('')}
       </div>
       <aside class="product-side">
         ${product.site ? `<a class="btn primary" href="${attr(product.site)}">${esc(product.site.replace(/^https?:\/\/|\/$/g, ''))} <span class="arr">↗</span></a>` : ''}
@@ -278,17 +308,21 @@ export const productSchema = (site) => ({
     fork: { type: 'object', description: 'Present when the repository is a fork.', properties: { upstream: { type: ['string', 'null'], description: 'The repository it was forked from, as owner/name.' } } },
     archived: { type: 'boolean', description: 'Present and true when the repository is archived: read-only, no new releases.' },
     as_of: { type: 'object', description: 'How fresh the facts are.', properties: { snapshot: { type: 'string', description: 'Date the records of the showcases were read for this site. A release made after it is not here.' }, records: { type: 'string', description: 'Date of the newest release among those records.' }, doors: { type: 'string', description: 'Date the repository settings behind the doors were read.' } } },
-    latest: { type: 'object', required: ['version'], properties: { version: { type: 'string' }, published_at: { type: ['string', 'null'] }, commit: { type: 'string' }, notes: { type: 'string' } }, description: 'The newest version any channel holds.' },
+    latest: { type: 'object', required: ['version'], properties: { version: { type: 'string' }, published_at: { type: ['string', 'null'] }, commit: { type: 'string' }, notes: { type: 'string' } }, description: 'The newest version any delivery channel holds.' },
     announced: { type: 'object', required: ['version', 'delivered'], description: 'The newest release the changelog announced. An announcement adds words to a version and never sets latest.', properties: { version: { type: 'string' }, published_at: { type: 'string' }, url: { type: 'string' }, delivered: { type: 'boolean', description: 'false: this version was announced and no channel holds it yet.' } } },
-    drift: { type: 'boolean', description: 'True when at least one channel is known to hold an older version than latest. Channels with behind: null are not compared.' },
+    drift: { type: 'boolean', description: 'True when a delivery channel is known to hold an older version than latest. Delivery channels with behind: null and changelog channels are not compared.' },
     channels: {
       type: 'array',
       items: {
-        type: 'object', required: ['id', 'type', 'catalog', 'source', 'behind', 'plan'],
+        type: 'object', required: ['id', 'type', 'catalog', 'source'],
+        oneOf: [
+          { required: ['page', 'version', 'recorded_at'], properties: { type: { const: 'changelog' }, plan: false, behind: false } },
+          { required: ['behind', 'plan'], properties: { type: { enum: ['install', 'brew', 'vanity', 'skills'] } } },
+        ],
         properties: {
-          id: { type: 'string', description: 'The type of the showcase; with its repository after a colon when two showcases of one type hold the product.' }, type: { enum: ['install', 'brew', 'vanity', 'skills'] }, catalog: { type: 'string' }, page: { type: 'string' },
+          id: { type: 'string', description: 'The type of the showcase; with its repository after a colon when two showcases of one type hold the product.' }, type: { enum: ['install', 'brew', 'vanity', 'skills', 'changelog'] }, catalog: { type: 'string' }, page: { type: 'string' },
           source: { type: 'object', required: ['repository', 'path'], description: 'The record these facts come from: a path in the repository of the showcase, not an address on this site.', properties: { repository: { type: 'string' }, path: { type: 'string' } } },
-          version: { type: ['string', 'null'], description: 'null: the channel records no version.' }, recorded_at: { type: 'string' }, behind: { type: ['boolean', 'null'], description: 'true: this channel holds an older version than latest. false: it holds latest. null: it records no version, so it is not compared.' },
+          version: { type: ['string', 'null'], description: 'Version delivered or announced by this channel. Null means the channel records no version.' }, recorded_at: { type: 'string' }, behind: { type: ['boolean', 'null'], description: 'true: this channel holds an older version than latest. false: it holds latest. null: it records no version, so it is not compared.' },
           record: { enum: ['published', 'derived'], description: 'published: written by the product’s own release; derived: written once when the catalog was filled.' },
           written_by: { type: 'string' },
           plan: {
@@ -319,7 +353,7 @@ export const productSchema = (site) => ({
       },
     },
     doors: { type: 'array', items: { type: 'object', required: ['id', 'href'], properties: { id: { enum: Object.keys(DOORS) }, href: { type: 'string' } } }, description: 'Present only when a fact stands behind it.' },
-    versions: { type: 'array', description: 'Every release the showcases hold a record of, newest first. A release they never recorded is not here.', items: { type: 'object', required: ['version', 'channels'], properties: { version: { type: 'string' }, published_at: { type: 'string' }, channels: { type: 'array', items: { type: 'string' } }, notes: { type: 'string' } } } },
+    versions: { type: 'array', description: 'Every release a delivery showcase records, newest first.', items: { type: 'object', required: ['version', 'channels'], properties: { version: { type: 'string' }, published_at: { type: 'string' }, channels: { type: 'array', items: { type: 'string' } }, notes: { type: 'string' } } } },
     stop_if: { type: 'array', description: 'Conditions under which a client stops and asks.', items: { type: 'object', required: ['id', 'text'], properties: { id: { type: 'string' }, field: { type: 'string', description: 'The field of this passport the condition reads.' }, text: { type: 'string' } } } },
     prose: { type: 'object', required: ['origin', 'title', 'about'], properties: { origin: { const: 'maker' }, note: { type: 'string' }, title: { type: 'string' }, about: { type: 'string' }, description: { type: 'string' }, whats_new: { type: 'string' } } },
   },

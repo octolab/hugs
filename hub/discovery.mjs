@@ -169,7 +169,10 @@ export function checkDiscovery(texts, files, say) {
     }
     for (const rule of doc.stop_if || []) {
       if (!rule.field) continue;
-      let values = [doc];
+      // Changelogs carry announcements; plan and version-comparison stops
+      // refer to delivery channels. They still apply to every delivery plan.
+      const delivery = doc.document === 'product' && /^channels\[\]\.(plan\.|behind$)/.test(rule.field);
+      let values = [delivery ? { ...doc, channels: doc.channels.filter((channel) => channel.type !== 'changelog') } : doc];
       for (const step of rule.field.split('.')) {
         const key = step.replace(/\[\]$/, '');
         if (values.some((value) => !Object.hasOwn(value || {}, key))) say(path, `unknown stop field ${rule.field}`);

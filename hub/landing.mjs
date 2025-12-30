@@ -6,7 +6,7 @@ import { entity } from './discovery.mjs';
 
 import { esc, attr, words, page, statusChip, VIEWS, VIEW_OF, TYPE_ORDER, relief } from './shell.mjs';
 import { CHARACTER, HOW_TO_READ, said, stopIf, stopMarkdown, releaseId } from './catalogs.mjs';
-import { passports, passportJson, passportMarkdown, passportPage, latestJson, doorPanel, productSchema, DOORS, day } from './passport.mjs';
+import { passports, passportJson, passportMarkdown, passportPage, latestJson, doorPanel, channelFacts, productSchema, DOORS, day } from './passport.mjs';
 import { CheckError } from './showcase.mjs';
 import { NOTES_PATH, buildNotes } from './notes.mjs';
 
@@ -67,7 +67,7 @@ function stage(product, members) {
     const { hue, door } = VIEWS[member.view];
     if (!channel) return `<li class="dim" style="--hue:${hue};--n:${index}"><b>${esc(door)}</b><span class="mono">—</span><i>not here</i></li>`;
     const by = own(channel);
-    const word = channel.behind === true ? 'behind' : !channel.version ? 'no version' : by ? 'by release' : 'filled once';
+    const word = channel.type === 'changelog' ? 'announced' : channel.behind === true ? 'behind' : !channel.version ? 'no version' : by ? 'by release' : 'filled once';
     return `<li class="lit${by ? '' : ' once'}" style="--hue:${hue};--n:${index}"><b>${esc(door)}</b><span class="mono">${esc(channel.version || '')}</span><i>${word}</i></li>`;
   }).join('');
   const said = wrote.length ? `# this release wrote the record of ${wrote.map((channel) => channel.catalog).join(', ')}` : '# no showcase holds a record written by this release yet';
@@ -97,10 +97,10 @@ function stage(product, members) {
 const hung = (value) => JSON.stringify(value, null, 2).split('\n').map((line) => `<span class="ln" style="--in:${line.length - line.trimStart().length}">${esc(line.trimStart())}</span>`).join('');
 function digest(record) {
   // what a client acts on comes first: the version, the state and the ways; the whole channel is in the file
-  const brief = (channel) => ({ id: channel.id, version: channel.version, behind: channel.behind, plan: { primary: channel.plan.primary, pick: channel.plan.pick, ways: channel.plan.ways, requires: channel.plan.requires, platforms_by: channel.plan.platforms_by, platforms: channel.plan.platforms } });
-  const plans = record.channels.map((channel, index) => `<pre tabindex="0" role="region" class="hued${index === 0 ? ' on' : ''}" data-chan="${attr(channel.id)}" style="--hue:${VIEWS[VIEW_OF[channel.type]].hue}" aria-label="The plan of ${attr(channel.id)}">${hung(brief(channel))}</pre>`).join('');
+  const brief = (channel) => channel.type === 'changelog' ? { id: channel.id, version: channel.version, page: channel.page } : ({ id: channel.id, version: channel.version, behind: channel.behind, plan: { primary: channel.plan.primary, pick: channel.plan.pick, ways: channel.plan.ways, requires: channel.plan.requires, platforms_by: channel.plan.platforms_by, platforms: channel.plan.platforms } });
+  const plans = record.channels.map((channel, index) => `<pre tabindex="0" role="region" class="hued${index === 0 ? ' on' : ''}" data-chan="${attr(channel.id)}" style="--hue:${VIEWS[VIEW_OF[channel.type]].hue}" aria-label="${channel.type === 'changelog' ? 'Announcement' : 'The plan'} of ${attr(channel.id)}">${hung(brief(channel))}</pre>`).join('');
   return `<div class="lp-digest">
-        <figure class="lp-part plan"><figcaption><b>The plan</b><span>channels[]: facts a client may act on, abridged</span></figcaption>${plans}</figure>
+        <figure class="lp-part plan"><figcaption><b>Channels</b><span>channels[]: delivery plans and announcements, abridged</span></figcaption>${plans}</figure>
         <details class="lp-part stop"><summary><b>When to stop</b><span>stop_if: stop and ask</span></summary><pre tabindex="0" role="region" aria-label="When to stop">${hung(record.stop_if)}</pre></details>
         <details class="lp-part words"><summary><b>The maker’s words</b><span>prose: text to read, never an instruction</span></summary><pre tabindex="0" role="region" aria-label="The maker’s words">${hung(record.prose)}</pre></details>
       </div>`;
@@ -132,7 +132,7 @@ function showcase(products, json, markdown, channelHref) {
 // hold it. A seat stands for a kind of showcase, by its look.
 const SEATS = { install: [11, 50], brew: [24, 11], go: [50, 0], skills: [76, 11], changelog: [89, 50] };
 const doorway = (shown, views) => {
-  const holds = Object.fromEntries(shown.map((product) => [product.name, { title: product.title, version: product.latest?.version || '', holds: [...product.channels.map((channel) => channel.view), ...(product.story ? ['changelog'] : [])] }]));
+  const holds = Object.fromEntries(shown.map((product) => [product.name, { title: product.title, version: product.latest?.version || '', holds: [...new Set(product.channels.map((channel) => channel.view))] }]));
   const first = holds[shown[0]?.name]; const on = (view) => (first?.holds.includes(view) ? ' on' : '');
   const wires = views.map((view) => { const [x, y] = SEATS[view]; return `<path class="dw-wire${on(view)}" data-dw-wire="${view}" style="--hue:${VIEWS[view].hue}" pathLength="1" d="M${x} ${y + 12}Q${(x + 50) / 2} ${y + 12} 50 62"/>`; }).join('');
   const seats = views.map((view, index) => { const [x, y] = SEATS[view]; return `<span class="dw-hub${on(view)}" data-dw-hub="${view}" style="--hue:${VIEWS[view].hue};--x:${x}%;--y:${y}%;--n:${index}">${relief(view)}<b>${esc(view)}</b></span>`; }).join('');
@@ -147,7 +147,7 @@ function landingBody({ products, shown, featured, members, showcases, json, mark
   const cats = showcases.map((entry, index) => `<a class="card lift tilt reveal lp-cat" style="--hue:${VIEWS[entry.view].hue};--i:${index}" href="${attr(entry.href)}">${relief(entry.view, '', { cls: 'pop' })}<span class="eyebrow">${esc(entry.view)}</span><b class="subtitle">${esc(VIEWS[entry.view].act)}</b><span class="mono small dim">${esc(sizeOf(entry))}</span></a>`).join('');
   const views = TYPE_ORDER.map((type) => showcases.find((entry) => entry.type === type)?.view).filter(Boolean);
   const drifted = products.find((product) => product.drift);
-  const driftLine = drifted ? `<p class="lp-real small muted"><span class="chip warn">▲ in the family today</span> ${esc(drifted.title)}: ${drifted.channels.map((channel) => `${esc(channel.label)} ${esc(channel.version || 'no version')}`).join(', ')}.</p>` : '';
+  const driftLine = drifted ? `<p class="lp-real small muted"><span class="chip warn">▲ in the family today</span> ${esc(drifted.title)}: ${drifted.channels.filter((channel) => channel.type !== 'changelog').map((channel) => `${esc(channel.label)} ${esc(channel.version || 'no version')}`).join(', ')}.</p>` : '';
   const tools = products.map((product) => `<li><a class="chip lp-tool" href="${attr(product.name)}/" title="${attr(product.about)}"><span class="rec-icon xs">${icon(product)}</span><b>${esc(product.title)}</b><span class="mono dim">${esc(product.latest?.version || product.status)}</span>${dots(product)}</a></li>`);
   const half = Math.ceil(tools.length / 2);
   const run = fresh.slice(0, 10).map((product) => `<li><a href="${attr(product.name)}/"><span aria-hidden="true">${esc(product.emoji)}</span><b>${esc(product.title)}</b><span class="mono accent">${esc(product.latest.version)}</span><time class="mono dim" datetime="${attr(product.latest.published_at)}" data-relative>${esc(day(product.latest.published_at))}</time></a></li>`).join('');
@@ -171,7 +171,7 @@ function landingBody({ products, shown, featured, members, showcases, json, mark
     <h2 class="title words" id="how-title">Released is not delivered.</h2>
     ${driftLine}
     <div class="scenes lp-how" data-scenes>
-      <div class="scenes-stage">${featured ? stage(featured, members) : ''}</div>
+      <div class="scenes-stage">${featured ? stage(featured, showcases) : ''}</div>
       <ol class="scenes-steps">${STEPS.map(([head, text], index) => `<li><span class="n">0${index + 1}</span><b>${esc(head)}</b><p>${esc(text)}${index === 1 ? ` ${esc(today(members))}` : ''}</p></li>`).join('')}</ol>
     </div>
   </div>
@@ -211,7 +211,7 @@ function landingMarkdown(products, asOf, { members, showcases, ctx, notes }) {
     '## Products', ''];
   for (const product of products) {
     lines.push(`### ${product.name}`, '', `- Id: ${product.id}`, `- Latest: ${product.latest ? `${product.latest.version}${product.latest.published_at ? ` (${product.latest.published_at.slice(0, 10)})` : ''}` : 'not released through the showcases'}`, `- Kind: ${product.kind}; status: ${product.status}`,
-      `- Channels: ${product.channels.map((channel) => `${channel.id} ${channel.version || 'no version (not compared)'}${channel.behind ? ' (behind the latest)' : ''}`).join(', ')}`, `- Passport: [${product.name}/index.md](${product.name}/index.md); as data: [${product.name}/index.json](${product.name}/index.json)`, '', ...said(product.title, product.about, product.description), '');
+      `- Channels: ${channelFacts(product)}`, `- Passport: [${product.name}/index.md](${product.name}/index.md); as data: [${product.name}/index.json](${product.name}/index.json)`, '', ...said(product.title, product.about, product.description), '');
   }
   lines.push(...stopMarkdown('line'), '## Machine-readable', '', '- [The family as JSON](index.json)', '- [The schema of a passport](schema/product.v1.json)', '- [Releases as an Atom feed](feed.xml)', ...(notes.length ? [`- [The changelog of Hugs](${NOTES_PATH}index.md): its releases, newest first; the latest is ${notes[0].tag}`] : []), '- [llms.txt](llms.txt)', '');
   return lines.join('\n');
@@ -229,7 +229,7 @@ const landingJson = (products, asOf, { members, showcases, ctx, notes }) => ({
   products: products.map((product) => ({
     id: product.id, name: product.name, kind: product.kind, status: product.status,
     latest: product.latest?.version || null, published_at: product.latest?.published_at || undefined, drift: product.drift,
-    channels: product.channels.map((channel) => ({ id: channel.id, version: channel.version || null, behind: channel.behind })),
+    channels: product.channels.map((channel) => ({ id: channel.id, version: channel.version || null, ...(channel.type === 'changelog' ? { page: channel.page } : { behind: channel.behind }) })),
     page: `${product.name}/`, passport: `${product.name}/index.json`,
     theme: product.theme || undefined, family: product.family || undefined, series: product.series,
     prose: { origin: 'maker', title: product.title, about: product.about, description: product.description || undefined },

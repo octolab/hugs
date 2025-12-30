@@ -142,6 +142,7 @@ test('changelog: an announcement links to the showcases of its release, as the l
   assert.deepEqual(record.neighbors.map((entry) => [entry.type, entry.page]), [
     ['install', 'https://install.example.org/catalog/rocket/'], ['brew', 'https://brew.example.org/catalog/rocket/'],
     ['vanity', 'https://go.example.org/rocket/'], ['skills', 'https://skills.example.org/catalog/rocket/'],
+    ['changelog', 'https://changelog.example.org/catalog/rocket/2026-11-15-v1.2.0/'],
   ].filter(([type]) => record.neighbors.some((entry) => entry.type === type)));
   assert.equal(record.passport, 'https://hugs.example.org/rocket/');
   assert.deepEqual(record.neighbors.flatMap((entry) => entry.install), [], 'announcing a release offers no commands');
@@ -224,6 +225,7 @@ test('the site of the family is the landing and a front door for every product, 
   assert.deepEqual(rocket.channels.map((channel) => [channel.id, channel.page]), [
     ['install', 'https://install.example.org/catalog/rocket/'], ['brew', 'https://brew.example.org/catalog/rocket/'],
     ['vanity', 'https://go.example.org/rocket/'], ['skills', 'https://skills.example.org/catalog/rocket/'],
+    ['changelog', 'https://changelog.example.org/catalog/rocket/2026-11-15-v1.2.0/'],
   ]);
   const line = json('family', 'index.json');
   assert.equal(line.line, 'Example');
@@ -690,6 +692,27 @@ test('the check sees every way a passport can say more or less than its record',
   assert.ok(broken((texts) => texts.set('rocket/index.html', texts.get('rocket/index.html').replace('</main>', '<p><code>brew install evil/tap/x</code></p></main>'))).some((line) => line.includes('the page shows a command the record does not plan: brew install evil/tap/x')));
 });
 
+test('the check rejects divergence of changelog channels across the passport and index', () => {
+  const broken = (path, change) => {
+    const texts = textsOf('family');
+    texts.set(path, change(texts.get(path)));
+    return verify(texts, family.written).join('\n');
+  };
+  const page = 'https://changelog.example.org/catalog/rocket/2026-11-15-v1.2.0/';
+  const removePage = (body) => body.replaceAll(page, 'https://changelog.example.org/bad/');
+  assert.match(broken('rocket/index.html', removePage), /page does not carry the announcement/);
+  assert.match(broken('rocket/index.md', removePage), /index.md does not carry the announcement/);
+  assert.match(broken('index.md', removePage), /index does not carry the announcement/);
+  assert.match(broken('index.json', removePage), /index and the passport list different channels/);
+  const edited = broken('rocket/index.json', (body) => {
+    const record = JSON.parse(body);
+    record.channels.find(({ type }) => type === 'changelog').plan = record.channels[0].plan;
+    return JSON.stringify(record);
+  });
+  assert.match(edited, /must match exactly one variant/);
+  assert.match(edited, /announcement channel changelog offers a plan or a delivery state/);
+});
+
 test('the check holds the index of a showcase against its records', () => {
   const texts = textsOf('example/homebrew-tap');
   const index = JSON.parse(texts.get('index.json'));
@@ -753,7 +776,7 @@ test('markup made from records is escaped', () => {
 });
 
 test('a command stays with its way, on the page and in the twin', () => {
-  for (const product of family.products) for (const channel of product.channels) {
+  for (const product of family.products) for (const channel of product.channels.filter(({ type }) => type !== 'changelog')) {
     const listed = rows(channel.plan);
     const all = listed.all.map((entry) => entry.command);
     assert.equal(new Set(all).size, all.length, `${product.name}/${channel.id}: a command is listed once`);
@@ -1224,7 +1247,9 @@ test('an announcement ahead of the channel leaves the delivered tag in latest', 
   const item = { repository: record.repository, type: 'install', view: 'install', name, tag, plan, record,
     path: 'catalog/rocket/', facts: [], history: [{ tag }], kind: record.project.kind };
   const channel = { type: 'install', repository: 'example/install', items: [item], host: 'install.example.org', site: 'https://install.example.org' };
-  const announcement = { kind: 'release', repository_id: record.repository_id, tag: 'v5.0.0', published_at: '2026-12-20T10:00:00Z' };
+  const announcement = { kind: 'release', repository_id: record.repository_id, tag: 'v5.0.0', published_at: '2026-12-20T10:00:00Z',
+    showcase: 'example/changelog', catalog: 'changelog.example.org', file: 'history/rocket/2026-12-20-v5.0.0.json',
+    url: 'https://changelog.example.org/catalog/rocket/2026-12-20-v5.0.0/' };
   const [product] = passports([channel], {}, [announcement]);
   const doc = passportJson(product);
   assert.equal(doc.latest.version, tag);

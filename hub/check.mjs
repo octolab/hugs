@@ -74,7 +74,7 @@ export function verify(texts, written = [...texts.keys()]) {
     for (const link of Object.values(record.guides || {})) {
       if (!plain(html).includes(`href="${link}"`) || !markdown.includes(link)) say(path, 'project guide missing from page or twin');
     }
-    const plans = product ? record.channels.map((channel) => [channel.id, channel.catalog, channel.version, channel.plan]) : [[null, record.catalog, record.version, record.plan]];
+    const plans = product ? record.channels.filter((channel) => channel.type !== 'changelog').map((channel) => [channel.id, channel.catalog, channel.version, channel.plan]) : [[null, record.catalog, record.version, record.plan]];
     const inMarkdown = fenced(markdown);
     const onPage = offers(html).filter((entry) => (product ? entry.product === record.name : entry.record === record.name));
     const version = product ? record.latest?.version : record.version;
@@ -122,9 +122,24 @@ export function verify(texts, written = [...texts.keys()]) {
     const quoted = new Set((record.neighbors || []).flatMap((neighbor) => (neighbor?.install || []).map((entry) => entry?.command)));
     for (const piece of loose(html)) if (/\s/.test(piece) && !everything.has(piece) && !quoted.has(piece)) say(posix.join(dir, 'index.html'), `the page shows a command the record does not plan: ${piece}`);
     if (product) {
-      // each channel says its own version and state: in the words of its panel, in its attributes, and in the twin
+      // Every channel appears once in the tabs and states its own version. Only
+      // delivery channels take part in comparison and the install plan.
+      const bar = html.match(/<div class="door-tabs"[^>]*>([\s\S]*?)<\/div>/)?.[1] || '';
+      const tabs = [...bar.matchAll(/data-tab="([^"]+)"/g)].map((match) => plain(match[1]));
+      if (JSON.stringify(tabs) !== JSON.stringify(record.channels.map(({ id }) => id))) say(path, 'the page and the passport list different channels');
       for (const channel of record.channels) {
-        const panel = html.match(new RegExp(`data-panel="${channel.id}" data-chan-version="([^"]*)" data-chan-state="([^"]*)"[\\s\\S]*?class="door-state">([\\s\\S]*?)</p>`));
+        if (channel.type === 'changelog') {
+          if ('plan' in channel || 'behind' in channel || onPage.some((entry) => entry.channel === channel.id))
+            say(path, `announcement channel ${channel.id} offers a plan or a delivery state`);
+          const panel = html.match(new RegExp(`data-panel="${literal(channel.id)}" data-chan-version="([^"]*)" data-chan-state="announced"[^>]*>([\\s\\S]*?)</div>`));
+          if (!panel || plain(panel[1]) !== (channel.version || '') || !text(panel[2]).includes(`announced ${channel.version || 'an event'}`) ||
+              !plain(panel[2]).includes(`href="${channel.page}"`))
+            say(path, `the page does not carry the announcement of ${channel.id}`);
+          if (!markdown.includes(`${channel.id} ${channel.version || 'event'} announced ([record](${channel.page}))`))
+            say(path, `index.md does not carry the announcement of ${channel.id}`);
+          continue;
+        }
+        const panel = html.match(new RegExp(`data-panel="${literal(channel.id)}" data-chan-version="([^"]*)" data-chan-state="([^"]*)"[\\s\\S]*?class="door-state">([\\s\\S]*?)</p>`));
         if (!panel) { say(path, `the page has no panel for ${channel.id}`); continue; }
         if (plain(panel[1]) !== (channel.version || '')) say(path, `the page says ${channel.id} holds ${panel[1] || 'no version'}, the passport says ${channel.version || 'no version'}`);
         const visible = text(panel[3]).match(/ has (\S+?)(?:,|$| version)/);
@@ -142,7 +157,17 @@ export function verify(texts, written = [...texts.keys()]) {
       if (record.announced && record.latest && !waiting && !record.versions.some((entry) => entry.version === record.announced.version) && record.announced.version !== record.latest.version) say(path, `the passport calls ${record.announced.version} delivered, and no channel holds it`);
       const latest = texts.get(posix.join(dir, 'latest.json'));
       if (!latest) say(path, 'has no latest.json next to it');
-      else if (JSON.parse(latest).version !== (record.latest?.version || null)) say(path, 'latest.json names another version');
+      else {
+        const data = JSON.parse(latest);
+        if (data.version !== (record.latest?.version || null)) say(path, 'latest.json names another version');
+        const deliveries = record.channels.filter(({ type }) => type !== 'changelog');
+        if (JSON.stringify(data.channels) !== JSON.stringify(deliveries.map(({ id, version }) => ({ id, version }))))
+          say(path, 'latest.json names different delivery channels');
+        if (record.drift !== deliveries.some(({ behind }) => behind === true))
+          say(path, 'the passport does not derive drift from its delivery channels');
+        if (record.versions.some(({ channels }) => channels.some((id) => !deliveries.some((channel) => channel.id === id))))
+          say(path, 'a version names a channel that does not deliver');
+      }
     }
     // what a twin tells an agent about stopping is what the record tells it
     for (const condition of record.stop_if || []) if (!markdown.includes(condition.text)) say(path, `index.md does not carry the condition to stop "${condition.id}"`);
@@ -288,6 +313,12 @@ export function verify(texts, written = [...texts.keys()]) {
       if (others && (!product.family || !texts.get(`${product.name}/index.html`)?.includes(`href="../#series-${key(product)}">Series · ${label(product)}</a></h2>${panel(others, '../')}`)
         || !texts.get(`${product.name}/index.md`)?.includes([`## Series · ${label(product)}`, '', ...links(others, '../')].join('\n')))) say(product.passport, 'inconsistent series links');
       if (passport.drift !== product.drift) say('index.json', `${product.name}: the index and the passport disagree about drift`);
+      const channels = passport.channels.map(({ id, type, version, behind, page }) => ({ id, version, ...(type === 'changelog' ? { page } : { behind }) }));
+      if (!same(product.channels, channels)) say('index.json', `${product.name}: the index and the passport list different channels`);
+      const section = texts.get('index.md')?.split(`### ${product.name}\n`)[1]?.split(/^### /m)[0];
+      for (const { id, version, page, type } of passport.channels) if (type === 'changelog' &&
+          !section?.includes(`${id} ${version || 'event'} announced ([record](${page}))`))
+        say('index.md', `${product.name}: the index does not carry the announcement of ${id}`);
     }
     const data = structured(texts.get('index.html') || '');
     const list = data ? (data['@graph'] || []).find((node) => node['@type'] === 'ItemList') : null;

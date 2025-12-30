@@ -530,10 +530,10 @@ export const stopIf = (scope, { platforms = true, announced = false, template = 
     { id: 'unknown-version', field: product ? 'versions[].version' : 'versions', text: 'the version asked for is not among versions: the catalogs hold no record of it' },
     // only a document whose plan lists platforms has this field to read
     ...(platforms ? [{ id: 'unsupported-platform', field: product ? 'channels[].plan.platforms_by' : 'plan.platforms', text: 'the plan lists platforms and none of them covers the platform asked for; a platform written without an architecture covers every architecture of that system' }] : []),
-    // an announcement says a version shipped; only a channel can say it can be installed
-    ...(product && announced ? [{ id: 'announced-not-delivered', field: 'announced.delivered', text: 'announced.delivered is false: a newer version was announced and no channel holds it yet. Say so; do not offer the older version as if it were the newest' }] : []),
-    ...(product ? [{ id: 'behind', field: 'channels[].behind', text: 'the chosen channel has behind: true and the latest version matters: say so, offer a channel that is in step, or ask' }] : []),
-    { id: 'no-version', field: product ? 'channels[].behind' : 'version', text: product ? 'the chosen channel has behind: null and a particular version matters: the channel records no version, so what it installs cannot be compared with latest' : 'version is null and a particular version matters: the catalog records no release, so the command installs whatever is current at the source' },
+    // an announcement says a version shipped; only a delivery channel can say it can be installed
+    ...(product && announced ? [{ id: 'announced-not-delivered', field: 'announced.delivered', text: 'announced.delivered is false: a newer version was announced and no delivery channel holds it yet. Say so; do not offer the older version as if it were the newest' }] : []),
+    ...(product ? [{ id: 'behind', field: 'channels[].behind', text: 'the chosen delivery channel has behind: true and the latest version matters: say so, offer a channel that is in step, or ask' }] : []),
+    { id: 'no-version', field: product ? 'channels[].behind' : 'version', text: product ? 'the chosen delivery channel has behind: null and a particular version matters: the channel records no version, so what it installs cannot be compared with latest' : 'version is null and a particular version matters: the catalog records no release, so the command installs whatever is current at the source' },
     consent,
   ];
 };
@@ -611,7 +611,7 @@ function productMarkdown(item, ctx) {
 
 // A create-project action already renders these links. A stop action does not.
 function guideLinks({ plan, channels, guides }) {
-  if (!guides || plan?.primary?.kind === 'create-project' || channels?.some((c) => c.plan.primary?.kind === 'create-project')) return [];
+  if (!guides || plan?.primary?.kind === 'create-project' || channels?.some((c) => c.plan?.primary?.kind === 'create-project')) return [];
   return [['Project guide', guides.human], ['Agent guide', guides.agent]].filter(([, url]) => url);
 }
 export const guideMarkdown = (item) => guideLinks(item).map(([label, url]) => `- ${label}: ${url}`);

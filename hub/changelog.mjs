@@ -37,7 +37,7 @@ export function announcementsOf(show, family = null) {
     const neighbors = neighborsOf(record, family, show, { where: file, warn: (line) => show.warnings.push(line) });
     const entry = {
       // the order of two announcements of one day: by project, then by key
-      order: `${project}-${keyOf(record)}`, name, file, showcase: show.repository,
+      order: `${project}-${keyOf(record)}`, name, file, showcase: show.repository, catalog: hostOf(show.config.site),
       kind: record.kind, milestone: record.milestone, project: { name: record.project.name, emoji: record.project.emoji || '', about: record.project.about || '', kind: record.project.kind || null, url: record.project.url || null },
       repository: record.repository, repository_id: record.repository_id, tag: record.tag, sha: record.sha, published_at: record.published_at,
       slogan: record.slogan, description: record.description || '', links: Object.fromEntries(Object.entries(record.links).filter(([, href]) => href)),
@@ -56,7 +56,7 @@ export function announcementsOf(show, family = null) {
 }
 
 const STOP = [
-  { id: 'announcement-is-not-a-channel', text: 'An announcement says that a version shipped. It does not say that a channel carries it: read the front door of the product before you offer a command.' },
+  { id: 'announcement-does-not-deliver', text: 'A changelog channel announces a release and offers no installation plan. Read a delivery channel in the front door of the product before you offer a command.' },
   { id: 'no-consent', text: 'The person you work for did not ask to install or upgrade anything.' },
 ];
 const label = (entry) => (entry.kind === 'release' ? entry.tag : entry.kind === 'milestone' ? (entry.milestone || 'milestone') : 'revival');
