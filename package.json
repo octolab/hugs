@@ -12,8 +12,16 @@
     "record-core/",
     "schema/*.cue"
   ],
+  "scripts": {
+    "test": "node --test --test-concurrency=2 'hub/*.test.mjs' 'schema/*.test.mjs'"
+  },
   "exports": {
     ".": "./record-core/index.mjs",
+    "./build": "./record-core/build.mjs",
+    "./contract": "./record-core/contract.mjs",
+    "./cue": "./record-core/cue.mjs",
+    "./project": "./record-core/project.mjs",
+    "./test": "./record-core/wiring.mjs",
     "./schema/*.cue": "./schema/*.cue",
     "./fixtures/*.json": "./record-core/fixtures/*.json"
   }

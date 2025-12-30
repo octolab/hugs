@@ -5,7 +5,9 @@
 // it and says to publish it again; with no way, it is refused. A document of a later number is refused: this Hugs is
 // older than the contract of the showcase. The package schema/ holds only this number; the steps run before cue vet.
 
-export const CONTRACT = 1;
+import { CONTRACT } from '../record-core/contract.mjs';
+
+export { CONTRACT };
 
 // UPGRADES[n](document, definition) reads a document of contract n as one of contract n + 1; definition names what the
 // document is (#Showcase, #Lock, #Family, #InstallRecord and the rest). A step that only adds an optional field is

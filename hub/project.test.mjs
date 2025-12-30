@@ -3,7 +3,8 @@ import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { additions, resolveGuides, workingGuide, remoteGuide } from './project.mjs';
+import { projectCard } from '@octolab/hugs';
+import { additions, resolveGuides, workingGuide, remoteGuide } from '@octolab/hugs/project';
 
 const template = { kind: 'template', url: 'https://example.org/rust?a#b', family: 'lab' };
 const bytes = Buffer.from('{"guides":{"agent":"start/"}}');
@@ -35,6 +36,11 @@ test('check reads a bounded ordinary file and refuses symlinks', (t) => {
   rmSync(path);
   symlinkSync('../other', path);
   assert.throws(read);
+  const preview = projectCard({}, { previewGuide: read });
+  assert.deepEqual(preview.diagnostics.at(-1), {
+    field: 'project.guides', class: 'form-error', code: 'invalid-declaration',
+    detail: '.github/hugs.json: expected a regular file up to 4096 bytes',
+  });
   rmSync(folder, { recursive: true });
   symlinkSync('.', folder);
   assert.throws(read);
@@ -57,7 +63,7 @@ test('publish requires complete trees, a regular blob and the resolved SHA', asy
 });
 
 test('a committed guide is read from its tree and bounded before reading its blob', async (t) => {
-  const { committedGuide } = await import('./project.mjs');
+  const { committedGuide } = await import('@octolab/hugs/project');
   const { execFileSync } = await import('node:child_process');
   const root = mkdtempSync(join(tmpdir(), 'guide-tree-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -74,15 +80,4 @@ test('a committed guide is read from its tree and bounded before reading its blo
   symlinkSync('../other', path);
   assert.throws(() => committedGuide(root, tree()), /regular file/);
   assert.deepEqual(committedGuide(root, first), bytes);
-});
-
-test('preview preserves diagnostics and null topics are absence', async () => {
-  const { cardFields } = await import('./project.mjs');
-  const diagnostics = [{ field: 'project.family' }];
-  assert.deepEqual(additions(template, null), {});
-  assert.deepEqual(cardFields(template, ['series--a', 'series--b'], undefined, () => bytes, diagnostics), {});
-  assert.equal(diagnostics[1].field, 'project.series');
-  assert.deepEqual(cardFields(template, [], undefined, () => Buffer.from('bad'), diagnostics), {});
-  assert.equal(diagnostics[2].field, 'project.guides');
-  assert.equal(diagnostics[0].field, 'project.family');
 });

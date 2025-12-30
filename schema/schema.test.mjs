@@ -5,16 +5,19 @@
 // fails the definition it is written for, for the reason it is written for.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join, relative, sep } from 'node:path';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cueVet, ensureCue } from '../hub/cue.mjs';
+import { ensureCue, schemaFiles, vetFiles } from '@octolab/hugs/cue';
+import { CONTRACT } from '@octolab/hugs/contract';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const examples = join(here, 'examples');
 const cue = await ensureCue();
-const PACKAGE = readdirSync(here).filter((name) => name.endsWith('.cue')).sort();
-const vet = (definition, files) => cueVet(cue, ['-c', '-d', definition, ...PACKAGE, ...files], { cwd: here });
+const schemas = schemaFiles(here);
+const PACKAGE = schemas.map((file) => basename(file));
+const vet = (definition, files) => vetFiles(cue, definition, PACKAGE, files, { cwd: here });
 
 const walk = (dir) => readdirSync(dir).flatMap((name) => {
   const path = join(dir, name);
@@ -79,6 +82,53 @@ test('the package is the seven files of the contract with their definitions', ()
   }
   for (const text of PACKAGE.map((name) => readFileSync(join(here, name), 'utf8'))) {
     assert.match(text, /^package hugs$/m);
+  }
+});
+
+test('all CUE contract numbers agree with the publisher constant', () => {
+  const declarations = schemas.flatMap((file) => (
+    [...readFileSync(file, 'utf8').matchAll(/^\s*schema!:\s*(.+)$/gm)].map((match) => match[1].trim())
+  ));
+  assert.ok(declarations.length > 0);
+  for (const value of declarations) assert.equal(value, String(CONTRACT));
+});
+
+test('vetFiles ignores an empty group and treats a leading hyphen in a path as positional', (t) => {
+  assert.deepEqual(vetFiles('/there/is/no/cue', '#Showcase', schemas, []), []);
+  const root = mkdtempSync(join(tmpdir(), 'hugs vet é-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const name = '-showcase.json';
+  const input = json(join(examples, 'example/install/hugs.json'));
+  writeFileSync(join(root, name), JSON.stringify(input));
+  assert.deepEqual(vetFiles(cue, '#Showcase', schemas, [name], { cwd: root }), []);
+  writeFileSync(join(root, name), JSON.stringify({ ...input, type: 'unknown' }));
+  assert.match(vetFiles(cue, '#Showcase', schemas, [name], { cwd: root }).join('\n'), /type:/);
+});
+
+test('the channels carry exactly their own media fields', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'hugs media é-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const sample = join(root, 'record.json');
+  const matrix = {
+    '#InstallRecord': ['icon'],
+    '#BrewRecord': ['icon', 'thumb'],
+    '#VanityRecord': ['thumb'],
+    '#SkillsRecord': ['thumb'],
+    '#ChangelogVersion': ['thumb'],
+  };
+  for (const [definition, carried] of Object.entries(matrix)) {
+    const original = json(join(here, byDefinition[definition][0]));
+    assert.deepEqual(['icon', 'thumb'].filter((field) => Object.hasOwn(original, field)), carried);
+    writeFileSync(sample, JSON.stringify(original));
+    assert.deepEqual(vetFiles(cue, definition, schemas, [sample], { cwd: root }), []);
+    for (const field of ['icon', 'thumb']) {
+      const changed = { ...original };
+      if (carried.includes(field)) delete changed[field];
+      else changed[field] = null;
+      writeFileSync(sample, JSON.stringify(changed));
+      const error = vetFiles(cue, definition, schemas, [sample], { cwd: root }).join('\n');
+      assert.match(error, new RegExp(`\\b${field}:`), definition);
+    }
   }
 });
 

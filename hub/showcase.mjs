@@ -19,17 +19,15 @@ import { resolveGuides } from './project.mjs';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { cueVet, ensureCue } from './cue.mjs';
+import { ensureCue, schemaDirectory, schemaFiles, vetFiles } from './cue.mjs';
 import { CONTRACT, UPGRADES, admit } from './contract.mjs';
 import { ruleOf } from './types/index.mjs';
 import { nameOf } from './types/changelog.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
 // The contract this Hugs reads (contract.mjs): the package schema/ next to it.
 export { CONTRACT };
-export const SCHEMA_DIR = resolve(here, '..', 'schema');
-const PACKAGE = readdirSync(SCHEMA_DIR).filter((name) => name.endsWith('.cue')).sort().map((name) => join(SCHEMA_DIR, name));
+export const SCHEMA_DIR = schemaDirectory();
+const PACKAGE = schemaFiles(SCHEMA_DIR);
 export const REPOSITORY = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
 // The definitions of the records of each type.
 const DEFINITION = { install: 'Install', brew: 'Brew', vanity: 'Vanity', skills: 'Skills', changelog: 'Changelog' };
@@ -69,8 +67,7 @@ const readJson = (root, rel) => {
 export async function vetter() {
   const cue = await ensureCue();
   return (definition, root, files) => {
-    if (!files.length) return;
-    const vet = (list) => cueVet(cue, ['-c', '-d', definition, ...PACKAGE, ...list.map((rel) => join(root, rel))]);
+    const vet = (list) => vetFiles(cue, definition, PACKAGE, list.map((rel) => join(root, rel)));
     if (!vet(files).length) return;
     for (const rel of files) {
       const said = vet([rel]);

@@ -1,8 +1,16 @@
 import { AXIS_VALUE, isUrl } from './fields.mjs';
 
-const file = '.github/hugs.json';
-const limit = 4096;
-const refuse = (reason) => { throw new Error(`${file}: ${reason}`); };
+export const file = '.github/hugs.json';
+export const limit = 4096;
+export class DeclarationError extends Error {
+  constructor(field, message) {
+    super(message);
+    this.name = 'DeclarationError';
+    this.field = field;
+  }
+}
+
+export const refuse = (reason) => { throw new DeclarationError('project.guides', `${file}: ${reason}`); };
 const path = /^[A-Za-z0-9_~-][A-Za-z0-9._~-]*(\/[A-Za-z0-9_~-][A-Za-z0-9._~-]*)*\/?$/;
 
 const plain = (value) => value && typeof value === 'object' && !Array.isArray(value);
@@ -31,11 +39,15 @@ export function additions(project, topics = [], bytes) {
   const series = (topics ?? []).filter((t) => t.startsWith('series--')).map((t) => t.slice(8));
   if (series.length) {
     if (series.length !== 1 || !AXIS_VALUE.test(series[0]) || !project.family || !AXIS_VALUE.test(project.family))
-      throw new Error('project.series needs one series--<slug> and one family--<slug> topic');
+      throw new DeclarationError('project.series', 'project.series needs one series--<slug> and one family--<slug> topic');
     fields.series = series[0];
   }
   if (bytes !== undefined) {
-    if (bytes.length > limit) refuse('over 4096 bytes');
+    const shared = typeof SharedArrayBuffer !== 'undefined' && bytes instanceof SharedArrayBuffer;
+    if (!ArrayBuffer.isView(bytes) && !(bytes instanceof ArrayBuffer) && !shared) {
+      throw new TypeError('guideFile must contain bytes');
+    }
+    if (bytes.byteLength > limit) refuse('over 4096 bytes');
     let config;
     try { config = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); }
     catch { refuse('invalid UTF-8 JSON'); }

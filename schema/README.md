@@ -55,4 +55,4 @@ A single `series--<slug>` topic adds `project.series` to a **card**. It needs a 
 
 A publisher admitted to a showcase declares membership. It conveys neither trust nor permission to run a command. The pair of slugs identifies a series within one showcase network. The list in `family.json` describes that network, independently of the projects' topics.
 
-Publishers vendor this directory's seven CUE files and, for a channel that writes cards, [project.mjs](../hub/project.mjs) as `scripts/project.mjs` from the same reviewed release commit. Compare each copy byte for byte before releasing the publisher.
+Publisher builds take the CUE files and the project declaration reader from the [Hugs package](../record-core/README.md). Run `npm run check:dist` in the publisher to check the shipped schema, entry points and resources against a clean build.
