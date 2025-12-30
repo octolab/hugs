@@ -52,3 +52,7 @@ A project may have separate instructions for people and agents. When a project m
 <!-- 2026-12-23T11:40Z
 The three Go templates shipped v1.2.2. Hugs v0.2.6 shipped the template tab fix after Carbon review, 226 tests and the full Pages rehearsal. The full snapshot shows the three Go templates together and both guides on each of their passports. All seven current cards carry both guide paths and the `typical-go` series. The two release announcements and the `hugs-it` card and history entry point to the v0.2.6 commit. The five showcase pins and the final family snapshot are still pending the HUGS-99 and HUGS-102 work. Keep this issue open until the live rollout and acceptance checks are complete.
 -->
+
+<!-- 2026-12-24T10:19Z
+The [live index](https://hugs.octolab.net/index.json) lists six members of hugs and three of typical-go. All three Go template passports expose the human and agent guides. The five showcase changes passed local review. Deployment against the released readers, Skills bundle verification and the final family refresh and audit are pending.
+-->

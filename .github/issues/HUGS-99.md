@@ -69,3 +69,7 @@ Try the build in one action first. Use it to settle the package exports and the 
 <!-- 2026-12-23T11:40Z
 The shared package and the changelog-action pilot are implemented locally and approved by Carbon High. The pilot passed 224 tests on Node 24, two clean builds produced identical output, and the packed action and CLI worked without installed dependencies. Next, release Hugs with the shared package, pin and rebuild the pilot against that release, then migrate the other four actions. The pilot currently uses a local package build.
 -->
+
+<!-- 2026-12-24T10:19Z
+Hugs v0.2.7 shipped the shared record core. Changelog v0.4.4, Install v0.4.2, Brew and Vanity v0.3.2 and Skills v0.4.5 all pin 3773b21. The v0.2.8 candidate centralizes CUE, builds and update verification. Carbon High approved the local changes across Hugs, five publishers and five showcases. Hugs passed all 366 tests. The publishers passed 1,649 tests with six skips against a local package. The released pins, rebuilt distributions and live Dependabot pilot still need verification.
+-->

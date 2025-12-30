@@ -68,3 +68,7 @@ The page of the note of a released tag answers 200 when its release run is green
 <!-- 2026-12-23T11:40Z
 The v0.2.6 release delivered the public note through [its own Pages run](https://github.com/octolab/hugs/actions/runs/51314291285) before the announcement jobs. Compared with the [reviewed full deployment](https://github.com/octolab/hugs/actions/runs/51313228624), 19 file hashes changed, all in the release stream or its discovery links. The snapshot kept the same five inputs and every passport hash. The landing still derives its featured products from the records, and the full workflow does not show the list of changed pages before deploying.
 -->
+
+<!-- 2026-12-24T10:19Z
+The [v0.2.7 note](https://hugs.octolab.net/changelog/v0.2.7/) is live. The historical runs cited above were deleted along with their artifacts. The v0.2.8 rehearsal needs a new full Pages deployment and its receipt and snapshot from the release commit. The featured selection and pre-deployment change preview remain separate work.
+-->

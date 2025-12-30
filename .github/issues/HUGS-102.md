@@ -51,3 +51,7 @@ The projects count otherwise. The landing pages of octomation/go-module, octomat
 <!-- 2026-12-23T11:40Z
 Implemented locally and approved by Carbon High. The 228-test suite and a full build from the five reviewed v0.2.6 inputs passed. The three Go template passports showed 2, 4 and 4 channels respectively, with delivery metadata unchanged and byte-identical `latest.json` files. The published family still needs the change and a live verification.
 -->
+
+<!-- 2026-12-24T10:19Z
+[Hugs v0.2.7](https://github.com/octolab/hugs/releases/tag/v0.2.7) shipped changelog channels. The live passports for [go-module](https://hugs.octolab.net/go-module/index.json), [go-tool](https://hugs.octolab.net/go-tool/index.json) and [go-service](https://hugs.octolab.net/go-service/index.json) show 2, 4 and 4 channels. Each includes the version and announcement URL for v1.2.2. Compare these counts with the template landing pages again after the showcase rollout.
+-->
