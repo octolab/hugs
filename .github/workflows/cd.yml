@@ -42,16 +42,10 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-      # the version Hugs writes as the builder of a bundle is the tag; a tag
-      # from before hub/release.mjs has none to check
       - name: Check the version
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          if [ ! -f hub/release.mjs ]; then
-            echo "::notice::${TAG} holds no hub/release.mjs: no version to check"
-            exit 0
-          fi
           version="$(node --input-type=module -e 'import { VERSION } from "./hub/release.mjs"; process.stdout.write(VERSION)')"
           if [ "v${version}" != "${TAG}" ]; then
             echo "::error::${TAG}: hub/release.mjs is at v${version}; set VERSION to the tag without v"
@@ -62,7 +56,7 @@ jobs:
 
   # the skill at the tag passes what the skills showcase asks of it, its
   # version the tag's, before the release locks the tag: the job hub publishes
-  # it only after the release. A tag from before the skill has none to check.
+  # it only after the release.
   skill:
     name: Checking the skill
     runs-on: ubuntu-24.04
@@ -74,16 +68,7 @@ jobs:
         with:
           ref: refs/tags/${{ inputs.tag || github.ref_name }}
           persist-credentials: false
-      - name: Look for the skill
-        id: skill
-        run: |
-          if [ -f skills/hugs-it/SKILL.md ]; then
-            echo "present=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "::notice::the tag holds no skill: nothing to check"
-          fi
       - name: Check the skill
-        if: steps.skill.outputs.present == 'true'
         uses: octomation/skills-action@cb81497973cdc69d287bb128bb8da3d320867750 # v0.4.4
         with:
           command: check
