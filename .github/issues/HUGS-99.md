@@ -16,7 +16,7 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-12-18T07:37:31Z
-updatedAt: 2026-12-22T15:03:26Z
+updatedAt: 2026-12-24T11:56:06Z
 lastEditedAt: 2026-12-22T15:03:26Z
 closedAt: null
 ---
@@ -66,18 +66,18 @@ Try the build in one action first. Use it to settle the package exports and the 
 - The gate and `ownership.yml`, which the actions also keep each on its own: a task of its own.
 - The kit of the sites (`kit/`) and the contract itself: no field of the schema changes.
 
-<!-- 2026-12-23T11:40Z
+<!-- 2026-12-23T11:40Z https://github.com/octolab/hugs/issues/99#issuecomment-8032051338
 The shared package and the changelog-action pilot are implemented locally and approved by Carbon High. The pilot passed 224 tests on Node 24, two clean builds produced identical output, and the packed action and CLI worked without installed dependencies. Next, release Hugs with the shared package, pin and rebuild the pilot against that release, then migrate the other four actions. The pilot currently uses a local package build.
 -->
 
-<!-- 2026-12-24T10:19Z
+<!-- 2026-12-24T10:19Z https://github.com/octolab/hugs/issues/99#issuecomment-8032052270
 Hugs v0.2.7 shipped the shared record core. Changelog v0.4.4, Install v0.4.2, Brew and Vanity v0.3.2 and Skills v0.4.5 all pin 3773b21. The v0.2.8 candidate centralizes CUE, builds and update verification. Carbon High approved the local changes across Hugs, five publishers and five showcases. Hugs passed all 366 tests. The publishers passed 1,649 tests with six skips against a local package. The released pins, rebuilt distributions and live Dependabot pilot still need verification.
 -->
 
-<!-- 2026-12-24T11:23Z
+<!-- 2026-12-24T11:23Z https://github.com/octolab/hugs/issues/99#issuecomment-8032053161
 Changelog Action v0.4.5 and Install Action v0.4.3 shipped with Hugs v0.2.8. Both release archives matched their tested distributions. The [Changelog Dependabot run](https://github.com/octolab/changelog/actions/runs/51568724728) found the nested reader. The publisher update paths still need real PRs. Continue the rollout and verify each path when its first update arrives.
 -->
 
-<!-- 2026-12-24T11:52Z
+<!-- 2026-12-24T11:52Z https://github.com/octolab/hugs/issues/99#issuecomment-8032054180
 All five publishers now use Hugs v0.2.8. Vanity v0.3.3, Brew v0.3.3 and Skills v0.4.6 joined the two pilots. The tagged distributions matched the local builds. All five showcases deployed the pinned readers. Live verification of package-changing and reader-only Dependabot PRs remains open.
 -->
