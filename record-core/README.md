@@ -10,6 +10,7 @@ The repository root is the private npm package `@octolab/hugs`. Publisher action
 | `@octolab/hugs/cue` | The pinned CUE CLI, schema file discovery and the common vet invocation. |
 | `@octolab/hugs/build` | The distribution plan and the reproducible build and check for publisher actions. |
 | `@octolab/hugs/test` | Check how the publisher wires the shared action into CI and Dependabot updates. |
+| `@octolab/hugs/presentation.md` | The complete `hub:presentation v1` block for byte comparisons in publisher tests. Skills carry a copy so they can run without npm. |
 
 `projectCard(repo, { readme, guideFile })` accepts README bytes or decoded text. Each publisher chooses the fields and diagnostic order appropriate to its output. For a preview, use `previewGuide` to read the file and report an invalid declaration as a form error. Other reader errors propagate. For publishing, use `guideFile` to pass its bytes and receive a `DeclarationError` if the guide or series is invalid. Release facts, flags, media, installation commands and ownership stay with the publisher.
 

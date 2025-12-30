@@ -21,6 +21,7 @@
     "./contract": "./record-core/contract.mjs",
     "./cue": "./record-core/cue.mjs",
     "./project": "./record-core/project.mjs",
+    "./presentation.md": "./record-core/presentation.md",
     "./test": "./record-core/wiring.mjs",
     "./schema/*.cue": "./schema/*.cue",
     "./fixtures/*.json": "./record-core/fixtures/*.json"

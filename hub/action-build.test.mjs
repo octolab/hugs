@@ -148,10 +148,18 @@ test('the fast-path comparison covers every file in the npm archive', (t) => {
   for (const path of delivered) assert.ok(packageInput(path), path)
   for (const path of [
     'package.json', 'LICENSE', 'record-core/index.mjs', 'record-core/cue.mjs', 'record-core/project.mjs',
-    'record-core/build.mjs', 'record-core/contract.mjs', 'schema/core.cue',
+    'record-core/build.mjs', 'record-core/contract.mjs', 'record-core/presentation.md', 'schema/core.cue',
   ]) assert.ok(delivered.includes(path), path)
   for (const path of ['docs/content/changelog/example.md', 'kit/style.css', 'hub/sync.mjs', 'schema/schema.test.mjs']) {
     assert.ok(!packageInput(path), path)
     assert.ok(!delivered.includes(path), path)
   }
+})
+
+test('the exported presentation block matches the project guide byte for byte', () => {
+  const guide = readFileSync(new URL('../AGENTS.md', import.meta.url), 'utf8')
+  const blocks = [...guide.matchAll(/^<!-- hub:presentation v1 -->\n[\s\S]*?^<!-- \/hub:presentation -->\n/gm)]
+  assert.equal(blocks.length, 1)
+  const exported = readFileSync(new URL(import.meta.resolve('@octolab/hugs/presentation.md')))
+  assert.deepEqual(exported, Buffer.from(blocks[0][0]))
 })
