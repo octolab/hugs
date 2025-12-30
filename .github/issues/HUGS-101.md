@@ -72,3 +72,7 @@ The v0.2.6 release delivered the public note through [its own Pages run](https:/
 <!-- 2026-12-24T10:19Z
 The [v0.2.7 note](https://hugs.octolab.net/changelog/v0.2.7/) is live. The historical runs cited above were deleted along with their artifacts. The v0.2.8 rehearsal needs a new full Pages deployment and its receipt and snapshot from the release commit. The featured selection and pre-deployment change preview remain separate work.
 -->
+
+<!-- 2026-12-24T11:23Z
+The [full build](https://github.com/octolab/hugs/actions/runs/51565466091) and rehearsal passed at 94105db. [Note delivery](https://github.com/octolab/hugs/actions/runs/51566686335) published v0.2.8 with the same five inputs and all 32 passport files byte-identical.
+-->

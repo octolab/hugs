@@ -56,3 +56,11 @@ The three Go templates shipped v1.2.2. Hugs v0.2.6 shipped the template tab fix 
 <!-- 2026-12-24T10:19Z
 The [live index](https://hugs.octolab.net/index.json) lists six members of hugs and three of typical-go. All three Go template passports expose the human and agent guides. The five showcase changes passed local review. Deployment against the released readers, Skills bundle verification and the final family refresh and audit are pending.
 -->
+
+<!-- 2026-12-24T11:23Z
+[Changelog](https://github.com/octolab/changelog/actions/runs/51568719359) and [Install](https://github.com/octolab/install/actions/runs/51571064960) deployed Hugs v0.2.8. All 537 packaged Changelog files matched the local build. Install matched all 83 manifest hashes and passed the live smoke test. Vanity, Brew, Skills and the final family refresh remain.
+-->
+
+<!-- 2026-12-24T11:52Z
+[Vanity](https://github.com/octolab/vanity/actions/runs/51575831118), [Brew](https://github.com/octolab/homebrew-tap/actions/runs/51577436505) and [Skills](https://github.com/octolab/skills/actions/runs/51578465260) completed the rollout. The rebuilt bundle matched the published skills and the hugs-it v0.2.8 digest. The [full Pages build](https://github.com/octolab/hugs/actions/runs/51578754303) at 94105db used Install a590d58, Brew 373619c, Vanity 6124f51, Skills 44ccc31 and Changelog 3811784. Verified all 220 snapshot hashes, 32 live passports, retained version history, the root Go import, release notes and the 3 typical-go and 6 hugs members. Both guide URLs and v1.2.2 matched the seven cards across HTML, Markdown and JSON. The 28-check live audit covered all nine sites. All serve Markdown separately and return HTML for Accept: text/markdown. Homebrew cannot pin an exact Formula version.
+-->
