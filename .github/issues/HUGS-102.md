@@ -12,13 +12,13 @@ assignees:
 milestone: null
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-19T07:25:06Z
-updatedAt: 2026-12-24T11:55:47Z
+updatedAt: 2026-12-24T12:48:43Z
 lastEditedAt: null
-closedAt: null
+closedAt: 2026-12-24T12:48:43Z
 ---
 
 # family: a changelog is a channel of a product

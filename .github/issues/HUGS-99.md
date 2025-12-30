@@ -12,13 +12,13 @@ assignees:
 milestone: null
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-18T07:37:31Z
-updatedAt: 2026-12-24T11:56:06Z
+updatedAt: 2026-12-24T12:48:41Z
 lastEditedAt: 2026-12-22T15:03:26Z
-closedAt: null
+closedAt: 2026-12-24T12:48:41Z
 ---
 
 # line: one core of a record for every hub action, taken from Hugs as a package
