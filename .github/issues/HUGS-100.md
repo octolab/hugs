@@ -90,3 +90,7 @@ What moving the announcement into `cd.hub.yml` by hand showed, in octomation/go-
 
 **The skills today.** brew-action, install-action and vanity-action leave the job alone and report "up to date". changelog-action v0.4.1 refuses the project, exit 1, nothing written: "--channel changelog is the name of a job of the workflow or of another type of the line".
 -->
+
+<!-- 2026-12-23T11:40Z
+Verified both release announcements for the Go templates at v1.2.2 and for brew-action v0.3.1, install-action v0.4.1, vanity-action v0.3.1, skills-action v0.4.4 and changelog-action v0.4.3. Each announcement has the expected neighbor links. The OctoLab changelog drops its own link and the personal changelog keeps that link to OctoLab. The released skills still need to connect the hub publication layout, and HUGS-97 still covers missing links.
+-->

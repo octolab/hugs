@@ -64,3 +64,7 @@ The page of the note of a released tag answers 200 when its release run is green
 - The pages of the showcases themselves: each deploys on its own push.
 - The form of a note and of its page: `hub/notes.mjs` stays as it is.
 - The announcement as a hub job in the projects of the line: [[HUGS-100]].
+
+<!-- 2026-12-23T11:40Z
+The v0.2.6 release delivered the public note through [its own Pages run](https://github.com/octolab/hugs/actions/runs/51314291285) before the announcement jobs. Compared with the [reviewed full deployment](https://github.com/octolab/hugs/actions/runs/51313228624), 19 file hashes changed, all in the release stream or its discovery links. The snapshot kept the same five inputs and every passport hash. The landing still derives its featured products from the records, and the full workflow does not show the list of changed pages before deploying.
+-->

@@ -65,3 +65,7 @@ Try the build in one action first. Use it to settle the package exports and the 
 - What a channel adds to the core: the Formula, the installer, the pages of vanity, the skill inventory, the announcement itself.
 - The gate and `ownership.yml`, which the actions also keep each on its own: a task of its own.
 - The kit of the sites (`kit/`) and the contract itself: no field of the schema changes.
+
+<!-- 2026-12-23T11:40Z
+The shared package and the changelog-action pilot are implemented locally and approved by Carbon High. The pilot passed 224 tests on Node 24, two clean builds produced identical output, and the packed action and CLI worked without installed dependencies. Next, release Hugs with the shared package, pin and rebuild the pilot against that release, then migrate the other four actions. The pilot currently uses a local package build.
+-->

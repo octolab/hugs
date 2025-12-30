@@ -48,3 +48,7 @@ A project may have separate instructions for people and agents. When a project m
 
 - A common release or installation plan for the members of a series.
 - The place of a changelog among the channels of a product, covered by [[HUGS-102]].
+
+<!-- 2026-12-23T11:40Z
+The three Go templates shipped v1.2.2. Hugs v0.2.6 shipped the template tab fix after Carbon review, 226 tests and the full Pages rehearsal. The full snapshot shows the three Go templates together and both guides on each of their passports. All seven current cards carry both guide paths and the `typical-go` series. The two release announcements and the `hugs-it` card and history entry point to the v0.2.6 commit. The five showcase pins and the final family snapshot are still pending the HUGS-99 and HUGS-102 work. Keep this issue open until the live rollout and acceptance checks are complete.
+-->

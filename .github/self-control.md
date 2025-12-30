@@ -1,0 +1,6 @@
+# Self-control
+
+Open release checks. Remove each item when its evidence is recorded with the issue.
+
+- [ ] **After HUGS-99 and HUGS-102 pass review and their required releases are available**, update the five showcases to the same released Hugs commit and their required publisher pins. Verify CI, each live deployment and its manifest. Rebuild the Skills bundle from its reviewed sources and verify that its recorded `hugs-it` digest matches the published skill. Compare the template tabs and their HTML, Markdown and JSON with the source cards. If a deployment or a manifest fails, fix it in that showcase before refreshing the family. [HUGS-103](issues/HUGS-103.md)
+- [ ] **After all five showcase deployments are verified**, record their reviewed SHAs and perform a full family Pages refresh. Verify all seven Go template cards, both guides on each of the three passports, the three-member `typical-go` series, the six-member `hugs` series, preserved history, root Go metadata and release notes. Rerun the 28-metric audit on the six Hugs sites and three Go template sites. If a check fails, compare the live output with the reviewed snapshot and correct its source before closing the issue. [HUGS-103](issues/HUGS-103.md)

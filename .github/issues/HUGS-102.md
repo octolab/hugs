@@ -47,3 +47,7 @@ The projects count otherwise. The landing pages of octomation/go-module, octomat
 
 - The records of the changelog showcases and octomation/changelog-action.
 - The cards of the products in the other showcases.
+
+<!-- 2026-12-23T11:40Z
+Implemented locally and approved by Carbon High. The 228-test suite and a full build from the five reviewed v0.2.6 inputs passed. The three Go template passports showed 2, 4 and 4 channels respectively, with delivery metadata unchanged and byte-identical `latest.json` files. The published family still needs the change and a live verification.
+-->
