@@ -17,6 +17,8 @@ on:
       - family.lock.json
       - family.facts.json
       - .github/workflows/**
+      - .github/dependabot.yml
+      - .github/pins.test.mjs
   pull_request:
     paths:
       - hub/**
@@ -31,6 +33,8 @@ on:
       - family.lock.json
       - family.facts.json
       - .github/workflows/**
+      - .github/dependabot.yml
+      - .github/pins.test.mjs
   workflow_dispatch:
     inputs:
       revisions:
@@ -76,7 +80,7 @@ jobs:
           node-version: 24
 
       - name: Test
-        run: node --test 'hub/*.test.mjs' 'schema/*.test.mjs'
+        run: node --test .github/pins.test.mjs 'hub/*.test.mjs' 'schema/*.test.mjs'
 
       # A showcase runs Hugs through the action: its first run is here, on an example of the contract.
       - name: Build an example through the action

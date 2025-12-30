@@ -1,0 +1,16 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '05:00'
+      timezone: UTC
+    commit-message:
+      prefix: 'ci/cd'
+      include: 'scope'
+    groups:
+      github-actions:
+        patterns: [ 'actions/*' ]
