@@ -136,6 +136,53 @@ test('skills: the hub is the showcase, the marketplace comes from hugs.json, and
   assert.deepEqual(plan('example/skills', 'catalog/rocket/').at(-1), { id: 'binary', with: 'rocket', install: 'rocket skill install --agent claude-code' });
 });
 
+test('an earlier release offers only methods that can pin it', () => {
+  const brew = json('example/homebrew-tap', 'catalog/rocket/index.json');
+  assert.ok(brew.versions.includes('v1.1.0'));
+  assert.deepEqual(brew.plan.exact, []);
+  assert.ok(brew.stop_if.some((rule) => rule.id === 'no-exact-install'));
+
+  const vanity = json('example/vanity', 'rocket/index.json');
+  const go = vanity.plan.exact.find((entry) => entry.version === 'v1.1.0');
+  assert.deepEqual(go.ways.map(({ part, command }) => [part, command]), [
+    ['rocket', 'go install go.example.org/rocket/cmd/rocket@v1.1.0'],
+  ]);
+
+  const skills = json('example/skills', 'catalog/rocket/index.json');
+  const pin = skills.plan.exact.find((entry) => entry.version === 'v1.1.0');
+  assert.equal(pin.ref, 'rocket--v1.1.0');
+  assert.equal(pin.supports, '>=1.1.0 <1.2.0');
+  assert.ok(skills.stop_if.some((rule) => rule.id === 'tool-version'));
+  assert.ok(pin.ways.length);
+  for (const way of pin.ways) {
+    assert.notEqual(way.id, 'binary');
+    assert.ok(way.command.includes(pin.ref), way.command);
+  }
+});
+
+function checkPublicationDate(root, path, when) {
+  const html = readFileSync(join(root, path, 'index.html'), 'utf8');
+  const markdown = readFileSync(join(root, path, 'index.md'), 'utf8');
+  const data = html.match(/<script type="application\/ld\+json">(.+?)<\/script>/s);
+  assert.ok(data, path);
+  assert.equal(JSON.parse(data[1]).datePublished, when, path);
+  assert.ok(html.replace(data[0], '').includes(when), path);
+  assert.ok(markdown.includes(when.slice(0, 10)), path);
+}
+
+test('the publication date agrees across the record, HTML, JSON-LD and Markdown', () => {
+  for (const [site, path] of [
+    ['family', 'rocket'],
+    ['example/install', 'catalog/rocket'],
+    ['example/changelog', 'catalog/rocket/2026-11-15-v1.2.0'],
+  ]) {
+    const doc = json(site, `${path}/index.json`);
+    const when = (doc.record ?? doc.latest ?? doc).published_at;
+    assert.ok(when, path);
+    checkPublicationDate(site === 'family' ? familyOut : built[site].out, path, when);
+  }
+});
+
 test('changelog: an announcement links to the showcases of its release, as the lock places them', () => {
   const record = json('example/changelog', 'catalog/rocket/2026-11-15-v1.2.0/index.json');
   assert.equal(record.url, 'https://changelog.example.org/catalog/rocket/2026-11-15-v1.2.0/');
@@ -990,6 +1037,8 @@ test('every card of a public module links its documentation on pkg.go.dev, the r
   const index = JSON.parse(readFileSync(join(out, 'index.json'), 'utf8'));
   const card = index.items.find((item) => item.name === 'rocket');
   assert.equal(card.page, '_hub/root/');
+  assert.equal(card.record, '_hub/root/index.json');
+  assert.doesNotMatch(readFileSync(join(out, card.page, 'index.html'), 'utf8'), /name="go-import"/);
   assert.ok(existsSync(join(out, card.page, 'index.html')));
   const head = readFileSync(join(out, 'index.html'), 'utf8').split('</head>')[0];
   assert.match(head, /name="go-import" content="go.example.org git /);
@@ -1164,6 +1213,10 @@ test('template readers stop before installation and only an explicit choice sele
   const ways = [{ id: 'go-get', install: 'go get go.example.org/gears@v1.0.0' }];
   const plan = intent({ kind: 'template', repository: 'example/gears' }, ways, 'one', []);
   assert.equal(plan.primary.guide, 'https://github.com/example/gears');
+  assert.equal(plan.primary.kind, 'create-project');
+  assert.match(plan.primary.instructions, /main/);
+  assert.match(plan.primary.instructions, /visibility/);
+  assert.ok(plan.secondary.stop_if.some((rule) => rule.id === 'wrong-goal'));
   assert.deepEqual(plan.ways, []);
   assert.equal(plan.secondary.kind, 'add-dependency');
   assert.deepEqual(plan.secondary.ways, ways);
@@ -1193,6 +1246,9 @@ test('a note touches only the stream and pointers, retains newer notes and refus
   const passport = readFileSync(join(dir, 'rocket/index.json'));
   const next = { ...NOTES, releases: { ...releases, 'v0.10.0': '2026-03-01T00:00:00Z' } };
   const changed = updateNotes(dir, result.render, next, 'v0.10.0');
+  const note = JSON.parse(readFileSync(join(dir, 'changelog/v0.10.0/index.json'), 'utf8'));
+  assert.equal(note.published_at, next.releases[note.tag]);
+  checkPublicationDate(dir, 'changelog/v0.10.0', note.published_at);
   assert.deepEqual(readFileSync(join(dir, 'rocket/index.json')), passport);
   assert.deepEqual(updateNotes(dir, result.render, next, 'v0.2.0'), changed);
   assert.throws(() => updateNotes(dir, result.render, { ...NOTES, releases }, 'v0.9.0'), /roll back/);
