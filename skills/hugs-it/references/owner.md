@@ -120,7 +120,7 @@ the starter run `transition`.
    survey lists none, or `vet` in transition prints no warning.
 2. Check it locally: `npx --yes github:octomation/skills-action#<sha> vet . --mode strict`,
    at the commit the workflows pin.
-3. One commit sets `mode: strict` in every workflow that runs `vet`.
+3. One commit sets `mode: strict` in `.github/actions/reader/action.yml`.
 
 Under `strict` a delivery that reads `main` between the commit of a
 publication and its tag `<tool>--vX.Y.Z` is refused when the checkout holds

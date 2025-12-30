@@ -66,23 +66,18 @@ survey names a workflow that deploys to Pages without the guard.
 
 ## A release of an action
 
-The action keeps the CUE files of `schema/` byte for byte, and skills-action
-also the example of skills: a change of the contract reaches the actions
-after Hugs has it.
+The publisher builds its CLI and action with the shared Hugs package.
+A new Hugs pin comes through a Dependabot pull request. If the package
+changes, the updater tests a fresh example against the versions of the
+channel action and Hugs that the showcase uses. A missing or ambiguous
+reader stops the update. Fix the reader or the incompatibility first.
 
-1. The showcase of its type moves the pin of the action's check. How it
-   moves depends on the form:
-
-   | Form | Where | Who moves it |
-   | --- | --- | --- |
-   | `uses: octomation/<action>@<sha> # vX.Y.Z` | skills | Dependabot |
-   | `"changelog-action": "github:octomation/changelog-action#<sha>"` in `package.json` | changelog | Dependabot of npm, with `package-lock.json` |
-   | `npx … github:octomation/<action>#<sha> … # vX.Y.Z` | install, vanity | by hand |
-   | a checkout of `octomation/<action>` at `ref: <sha> # vX.Y.Z` | brew | by hand |
-
-   A showcase that pins the action in several workflows moves them in one
-   commit; the CI of the skills showcase refuses two versions.
-
+1. Pin a signed, immutable release that accepts `command: vet` in
+   `.github/actions/reader/action.yml`. The starter shows its complete form.
+   Call `./.github/actions/reader` from CI and before the site build.
+   Cover `/` and `/.github/actions/*` in Dependabot's GitHub Actions entry.
+   Keep other uses of the same action, such as discovery in skills, at
+   that release. Check the site before moving any publishing workflow.
 2. The publishers move their pins of the action. The skill of the channel
    rewrites the areas of `cd.hub.yml` and the blocks of `AGENTS.md` when the
    form changed; a plain bump is a pull request of Dependabot in the project.

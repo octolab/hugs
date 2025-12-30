@@ -46,9 +46,10 @@ write the starter with the commit of a release of Hugs, v0.2.0 or later:
 
 ```sh
 git ls-remote https://github.com/octolab/hugs 'refs/tags/vX.Y.Z^{}'
-node <this skill>/scripts/showcase.mjs --type <type> --site https://<host> --hugs <sha> --tag vX.Y.Z --write <dir>
+node <this skill>/scripts/showcase.mjs --type <type> --site https://<host> --hugs <sha> --tag vX.Y.Z --reader <action-sha> --reader-tag <action-tag> --write <dir>
 ```
 
+Choose a signed release of the channel action that accepts `command: vet`. Give its peeled commit to `--reader`.
 Skills adds `--marketplace <name>`, and `--owner <name>` for the owner in
 the header of `.claude-plugin/marketplace.json`.
 
@@ -68,8 +69,8 @@ The starter is a showcase with no records, and `check` passes it. It holds:
   attempt, and waits in one concurrency group that cancels nothing,
   `queue: max`;
 - `.github/actionlint.yaml`, since actionlint does not know `queue` yet;
-- `.github/dependabot.yml`, `.gitignore` and a README; for changelog also
-  `package.json` and `package-lock.json`, which pin its check.
+- `.github/dependabot.yml`, `.gitignore` and a README;
+- `.github/actions/reader/action.yml`, the one check both workflows call.
 
 The README of each starter says what its first publication must be (step
 4).
@@ -97,13 +98,11 @@ the line of that name. The starter runs it before Hugs in `ci.yml` and in
 the first job of `cd.docs.yml`, pinned by the commit of a release of the
 action, as the OctoLab showcases run it:
 
-| Type | The check | Pin |
-| --- | --- | --- |
-| install | `npx -y github:octomation/install-action#<sha> check --root . # vX.Y.Z` with `GH_TOKEN: ${{ github.token }}` | by hand |
-| brew | `node .brew-action/scripts/catalog-check.mjs .` after a checkout of octomation/brew-action at `ref: <sha> # vX.Y.Z` into `.brew-action` | by hand |
-| vanity | `npx --yes github:octomation/vanity-action#<sha> vet . # vX.Y.Z` | by hand |
-| skills | `uses: octomation/skills-action@<sha> # vX.Y.Z` with `command: vet` and `mode: transition`, after a checkout with `fetch-depth: 0` for the tags, and the name of the marketplace held to `hugs.json`; in CI also `command: discovery` on a listing of the skills CLI | Dependabot |
-| changelog | `changelog-action` in `package.json` as `github:octomation/changelog-action#<sha>`, then `npm ci` and `npm run check` | Dependabot (npm) |
+Both workflows call `./.github/actions/reader`. The composite runs
+`octomation/<type>-action@<sha> # vX.Y.Z` with `command: vet` and `path: .`.
+Dependabot follows the workflows and the local actions. For skills,
+fetch the tags with `fetch-depth: 0`, compare the marketplace name with
+`hugs.json`, and keep the discovery check in CI.
 
 No check of a showcase reads its gate: who may publish is decided when the
 action writes. The README of each action and its documentation site carry

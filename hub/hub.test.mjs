@@ -799,7 +799,7 @@ test('the code of Hugs names no host and no repository of a family', () => {
       // the shared file of the cue CLI names the actions it ships with and its cache, and no host
       .replace(/octolab-cue-/g, '').replace(/OctoLab hub actions/g, '')
       // the name of the digest of a skill, and Hugs naming itself as the builder of a bundle
-      .replace(/octolab-skill-sha256-v1/g, '').replace(/`octolab\/hugs@v\$\{VERSION\}`/g, '');
+      .replace(/octolab-skill-sha256-v1/g, '').replace(file === 'release.mjs' ? "export const REPOSITORY = 'octolab/hugs';" : '', '');
     assert.ok(!/octolab/i.test(text), `${file} names octolab`);
   }
 });

@@ -144,16 +144,7 @@ test('the skill: nothing in it that a showcase or an agent would take for its ow
 
 const options = (type, extra = {}) => {
   const config = readJson(join(EXAMPLES, 'example', FOLDER[type], 'hugs.json'));
-  return { type, site: config.site, hugs: SHA, tag: 'v0.2.0', ...(type === 'skills' ? { marketplace: config.marketplace } : {}), ...extra };
-};
-
-// The check of each channel as the starter writes it: the step of today's showcase of that type, at its release.
-const CHANNEL = {
-  install: /npx -y github:octomation\/install-action#c6dd7d69429b2f4bfb6d6397e24e17f6bab6e5d8 check --root \. # v0\.4\.0/,
-  brew: /repository: octomation\/brew-action\n {10}ref: 0a5df22ca9608a76a20a15f7a73294629a96e519 # v0\.3\.0\n[^]*node \.brew-action\/scripts\/catalog-check\.mjs \./,
-  vanity: /if: steps\.modules\.outputs\.present == 'true'\n {8}run: npx --yes github:octomation\/vanity-action#45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d vet \. # v0\.3\.0/,
-  skills: /uses: octomation\/skills-action@59518b4be55050f7b8e7e92fcb1a104b022c54d8 # v0\.4\.0\n {8}with:\n {10}command: vet\n {10}mode: transition/,
-  changelog: /if: steps\.history\.outputs\.present == 'true'\n {8}run: npm ci\n[^]*if: steps\.history\.outputs\.present == 'true'\n {8}run: npm run check/,
+  return { type, site: config.site, hugs: SHA, tag: 'v0.2.0', reader: SHA, readerTag: 'v0.4.6', ...(type === 'skills' ? { marketplace: config.marketplace } : {}), ...extra };
 };
 
 for (const type of Object.keys(TYPES)) {
@@ -163,7 +154,7 @@ for (const type of Object.keys(TYPES)) {
     // the starter declares no bundles: a showcase builds them once it has tools
     const { bundles, ...example } = readJson(join(EXAMPLES, 'example', FOLDER[type], 'hugs.json'));
     assert.deepEqual(JSON.parse(byPath['hugs.json']), example);
-    assert.deepEqual(Object.keys(byPath).sort(), ['.github/actionlint.yaml', '.github/dependabot.yml', '.github/workflows/cd.docs.yml', '.github/workflows/ci.yml', '.gitignore', 'README.md', 'hugs.json', 'ownership.yml', ...(type === 'skills' ? ['.claude-plugin/marketplace.json'] : []), ...(type === 'changelog' ? ['package-lock.json', 'package.json'] : [])].sort());
+    assert.deepEqual(Object.keys(byPath).sort(), ['.github/actionlint.yaml', '.github/dependabot.yml', '.github/workflows/cd.docs.yml', '.github/workflows/ci.yml', '.gitignore', 'README.md', 'hugs.json', 'ownership.yml', ...(type === 'skills' ? ['.claude-plugin/marketplace.json'] : []), '.github/actions/reader/action.yml'].sort());
     assert.equal(byPath['ownership.yml'], '', 'ownership.yml: empty, no name claimed yet');
     assert.ok(!Object.keys(byPath).includes('.github/settings.yml'));
     for (const { path, content } of files) {
@@ -174,7 +165,7 @@ for (const type of Object.keys(TYPES)) {
     for (const path of ['.github/workflows/ci.yml', '.github/workflows/cd.docs.yml']) {
       const uses = [...byPath[path].matchAll(/^\s*(?:- )?uses: (\S+)(.*)$/gm)];
       assert.ok(uses.length > 0);
-      for (const [, ref, rest] of uses) assert.match(`${ref}${rest}`, /@[0-9a-f]{40} # v[0-9]+\.[0-9]+\.[0-9]+$/, `${path}: ${ref}`);
+      for (const [, ref, rest] of uses.filter(([, ref]) => !ref.startsWith('./'))) assert.match(`${ref}${rest}`, /@[0-9a-f]{40} # v[0-9]+\.[0-9]+\.[0-9]+$/, `${path}: ${ref}`);
       assert.ok(uses.filter(([, ref]) => ref.startsWith('octolab/hugs@')).every(([, ref, rest]) => ref === `octolab/hugs@${SHA}` && rest === ' # v0.2.0'));
     }
     // the deploy: one queue that cancels nothing, and the guard of Hugs as the last step before deploy-pages, which
@@ -196,24 +187,18 @@ for (const type of Object.keys(TYPES)) {
     assert.match(docs, /^ {6}- 'family\.lock\.json'$/m);
     // the check of the channel, pinned, in both workflows and in the job the build waits for
     const check = docs.slice(docs.indexOf('\n  check:\n'), docs.indexOf('\n  build:\n'));
-    for (const text of [check, byPath['.github/workflows/ci.yml']]) assert.match(text, CHANNEL[type], `${type}: the check of its channel`);
-    for (const path of ['.github/workflows/ci.yml', '.github/workflows/cd.docs.yml']) {
-      // npx of an action and a checkout of one at ref: by the commit, with the tag in a comment
-      for (const [line] of byPath[path].matchAll(/^.*(?:github:octomation\/[a-z-]+#|^\s*ref: (?!\$)).*$/gm)) {
-        assert.match(line, /(?:github:octomation\/[a-z-]+#|ref: )[0-9a-f]{40}\b.* # v[0-9]+\.[0-9]+\.[0-9]+$/, `${path}: ${line}`);
-      }
-    }
+    for (const text of [check, byPath['.github/workflows/ci.yml']]) assert.match(text, /uses: \.\/\.github\/actions\/reader$/m);
+    const reader = byPath['.github/actions/reader/action.yml'];
+    assert.ok(reader.includes(`uses: octomation/${type}-action@${SHA} # v0.4.6`));
+    assert.match(reader, /command: vet\n +path: \./);
+    assert.match(byPath['.github/dependabot.yml'], /'\/\.github\/actions\/\*'/);
+    if (type === 'skills') assert.match(reader, /mode: transition/);
+    if (type === 'vanity') assert.ok(check.includes("if: steps.modules.outputs.present == 'true'\n        uses: ./.github/actions/reader"));
+    if (type === 'changelog') assert.ok(check.includes("if: steps.history.outputs.present == 'true'\n        uses: ./.github/actions/reader"));
     if (type === 'skills') {
       assert.match(byPath['.github/workflows/ci.yml'], /command: discovery/);
       assert.match(byPath['.github/workflows/ci.yml'], /must pin exactly one version of octomation\/skills-action/);
       assert.match(byPath['.github/workflows/ci.yml'], /fetch-depth: 0/);
-    }
-    if (type === 'changelog') {
-      const pin = JSON.parse(byPath['package.json']).devDependencies['changelog-action'];
-      const lock = JSON.parse(byPath['package-lock.json']);
-      assert.equal(lock.packages[''].devDependencies['changelog-action'], pin, 'package-lock.json: the pin of package.json');
-      assert.ok(lock.packages['node_modules/changelog-action'].resolved.endsWith(pin.split('#')[1]));
-      assert.match(byPath['.github/dependabot.yml'], /- package-ecosystem: npm/);
     }
     assert.match(byPath['.github/dependabot.yml'], /exclude-patterns: \[ 'octolab\/hugs' \]/);
     if (type === 'skills') assert.equal(readJson(join(write(files, fresh()), '.claude-plugin', 'marketplace.json')).name, example.marketplace);
@@ -258,7 +243,7 @@ test('the starter of skills: both workflows hold the marketplace of hugs.json to
   for (const path of ['.github/workflows/ci.yml', '.github/workflows/cd.docs.yml']) {
     const workflow = files.find((file) => file.path === path).content;
     const job = path.endsWith('cd.docs.yml') ? workflow.slice(workflow.indexOf('\n  check:\n'), workflow.indexOf('\n  build:\n')) : workflow;
-    assert.ok(job.indexOf('- name: Check the name of the marketplace') < job.indexOf('command: vet'), `${path}: the name before vet`);
+    assert.ok(job.indexOf('- name: Check the name of the marketplace') < job.indexOf('uses: ./.github/actions/reader'), `${path}: the name before vet`);
     const same = write(files, fresh());
     runStep(workflow, 'Check the name of the marketplace', same, { by: 'name' });
     const other = write(files, fresh());
@@ -417,6 +402,21 @@ function surveyed() {
 }
 
 const has = (result, showcase, pattern) => result.findings.some((finding) => finding.showcase === showcase && pattern.test(finding.text));
+
+test('the survey distinguishes a missing reader from an uncovered composite pin', async () => {
+  const { family, from } = surveyed();
+  const repo = 'example/install';
+  const offline = () => survey({ family, from, offline: true });
+  assert.ok(has(await offline(), repo, /missing .*actions\/reader/));
+  from[repo] = write(showcase(options('install')), fresh());
+  const clean = await offline();
+  assert.ok(!has(clean, repo, /reader|coverage/));
+  writeFileSync(join(from[repo], '.github/dependabot.yml'), 'updates:\n  - package-ecosystem: github-actions\n    directory: /\n');
+  const uncovered = await offline();
+  assert.ok(has(uncovered, repo, /coverage/));
+  const shown = uncovered.showcases.find((row) => row.repository === repo);
+  assert.equal(shown.pins.find((pin) => pin.file.includes('/reader/')).moved_by, 'by hand');
+});
 
 test('the survey, offline: pins, cards, writers and findings of the example family', async () => {
   const { family, from } = surveyed();

@@ -3,4 +3,5 @@
 // its builder names it.
 
 export const VERSION = '0.2.7';
-export const BUILDER = `octolab/hugs@v${VERSION}`;
+export const REPOSITORY = 'octolab/hugs';
+export const BUILDER = `${REPOSITORY}@v${VERSION}`;

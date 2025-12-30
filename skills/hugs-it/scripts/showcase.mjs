@@ -2,11 +2,11 @@
 // A starter showcase of one type: hugs.json, an empty ownership.yml, a CI workflow and a docs workflow that run the
 // check of the action of the channel and take octolab/hugs by the commit of a release tag, check and build with it
 // and guard the deploy with it, the configuration of actionlint, Dependabot, .gitignore, a README, for skills the
-// header of the marketplace, and for changelog the package.json that pins the check of changelog-action. It prints
+// header of the marketplace, and a reader pinned by the commit of the action of the channel. It prints
 // the files, or writes them into a folder that holds none of them yet, through no symbolic link. It reads nothing but
 // its templates.
 //
-//   node showcase.mjs --type <type> --site https://<host> --hugs <sha> --tag vX.Y.Z
+//   node showcase.mjs --type <type> --site https://<host> --hugs <sha> --tag vX.Y.Z --reader <sha> --reader-tag vX.Y.Z
 //                     [--marketplace <name>] [--owner <name>] [--write <dir>]
 //
 // --marketplace is required for skills and refused for any other type; --owner names the owner of the marketplace,
@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 const TEMPLATES = join(dirname(fileURLToPath(import.meta.url)), '..', 'templates', 'showcase');
 const CHECKS = join(dirname(fileURLToPath(import.meta.url)), '..', 'templates', 'checks');
 // The files of one type only.
-const ONLY = { 'claude-plugin': 'skills', 'package.json': 'changelog', 'package-lock.json': 'changelog' };
+const ONLY = { 'claude-plugin': 'skills' };
 const REAL = { github: '.github', 'claude-plugin': '.claude-plugin', gitignore: '.gitignore' };
 
 export class ShowcaseError extends Error {}
@@ -75,7 +75,7 @@ export const TYPES = {
     ],
   },
   changelog: {
-    paths: ['history/**', 'package.json', 'package-lock.json'],
+    paths: ['history/**'],
     gate: 'PUB_CHANGELOG',
     layout: [
       ['`history/<project>/<day>-<key>.json`', 'octomation/changelog-action: one announcement, with its picture `<day>-<key>.png`'],
@@ -99,7 +99,7 @@ const older = (a, b) => {
 const ONE_ACTION = (action) => `# every workflow checks with one version of ${action}
 - name: Check that the workflows pin one version of ${action.split('/')[1]}
   run: |
-    pins="$(grep -rhoE 'uses:[[:space:]]*${action}@[^[:space:]]+' .github/workflows | sed -E 's/^uses:[[:space:]]*//' | sort -u)"
+    pins="$(grep -rhoE 'uses:[[:space:]]*${action}@[^[:space:]]+' .github/workflows .github/actions | sed -E 's/^uses:[[:space:]]*//' | sort -u)"
     echo "\${pins}"
     if [ "$(grep -c . <<<"\${pins}")" -ne 1 ]; then
       echo '::error::.github/workflows must pin exactly one version of ${action}'
@@ -110,17 +110,10 @@ const ONE_ACTION = (action) => `# every workflow checks with one version of ${ac
 const BOOTSTRAP = {
   install: 'The first publication needs nothing before it: the check passes an empty showcase.',
   brew: 'The first publication needs nothing before it: the check passes an empty showcase.',
-  skills: 'The first publication needs nothing before it: `vet` passes an empty showcase. Both workflows run `vet` in `mode: transition`, as the OctoLab showcase does: a card derived by `describe` and a tag of a published version not in the checkout yet are warnings there. Turn `mode: strict` on in both workflows together once `vet` reports no warning on `main`; strict then refuses a delivery that reads `main` between the commit of a publication and its tag, once the checkout holds any tag `<name>--vX.Y.Z` (with none at all, `vet` warns in either mode that it did not check the tags), and a run of `cd.docs.yml` by hand delivers it.',
+  skills: 'The first publication needs nothing before it: `vet` passes an empty showcase. Both workflows run `vet` in `mode: transition`, as the OctoLab showcase does: a card derived by `describe` and a tag of a published version not in the checkout yet are warnings there. Turn `mode: strict` on in .github/actions/reader/action.yml once `vet` reports no warning on `main`; strict then refuses a delivery that reads `main` between the commit of a publication and its tag, once the checkout holds any tag `<name>--vX.Y.Z` (with none at all, `vet` warns in either mode that it did not check the tags), and a run of `cd.docs.yml` by hand delivers it.',
   vanity: 'The first publication is the root module, `{{HOST}}` itself: vanity-action refuses a catalog without `modules/{{HOST}}.json`, a submodule published first included. Until `modules/` exists the workflows skip the check of the catalog and the site shows no module.',
   changelog: 'The first announcement starts the site: Hugs builds no changelog without one, and changelog-action refuses a showcase without `history/`. Until `history/` exists the workflows check the contract only, and `cd.docs.yml` builds and deploys nothing.',
 };
-
-// Dependabot of npm, for the check of changelog-action that package.json pins.
-const NPM = `# changelog-action: the check of the announcements, pinned in package.json
-- package-ecosystem: npm
-  directory: /
-  schedule:
-    interval: weekly`;
 
 // A line that is a placeholder alone takes a value of several lines at its indentation, or goes when the value is
 // empty; a placeholder inside a line takes a value of one line. A placeholder with no value is an error.
@@ -153,7 +146,7 @@ function walk(dir, root = dir, out = []) {
 }
 
 // The files of a starter showcase, [{ path, content }], from the options; refuses what the contract would refuse.
-export function showcase({ type, site, hugs, tag, marketplace, owner } = {}) {
+export function showcase({ type, site, hugs, tag, reader, readerTag, marketplace, owner } = {}) {
   if (!Object.hasOwn(TYPES, type ?? '')) fail(`--type ${type ?? '(none)'}: one of ${Object.keys(TYPES).join(', ')}`);
   if (!SITE.test(site ?? '')) fail(`--site ${site ?? '(none)'}: https and a host in lower case, no path and no final slash`);
   if (!SHA.test(hugs ?? '')) fail(`--hugs ${hugs ?? '(none)'}: the commit of a release tag of octolab/hugs, 40 hex digits`);
@@ -164,6 +157,7 @@ export function showcase({ type, site, hugs, tag, marketplace, owner } = {}) {
   if (owner !== undefined && (!owner.trim() || /[\n\r]/.test(owner))) fail('--owner: one line, not empty');
   if (older(tag, GUARD_SINCE)) fail(`--tag ${tag}: the guard of the deploy comes with Hugs ${GUARD_SINCE}; pin ${GUARD_SINCE} or later`);
 
+  if (!SHA.test(reader ?? '') || !TAG.test(readerTag ?? '')) fail('--reader and --reader-tag: the 40 hex commit and release tag vX.Y.Z of the channel action with vet');
   const spec = TYPES[type];
   const values = {
     TYPE: type,
@@ -176,9 +170,10 @@ export function showcase({ type, site, hugs, tag, marketplace, owner } = {}) {
     FETCH: type === 'skills' ? 'fetch-depth: 0' : '',
     CHECK_OUTPUTS: type === 'changelog' ? 'announced: ${{ steps.history.outputs.present }}' : '',
     BUILD_IF: type === 'changelog' ? "if: needs.check.outputs.announced == 'true'" : '',
-    CI_EXTRA: type === 'skills' ? readFileSync(join(CHECKS, 'skills.ci.yml'), 'utf8').replace(/\n$/, '') : '',
-    IGNORE: { changelog: '/node_modules/', brew: '/.brew-action/' }[type] ?? '',
-    NPM: type === 'changelog' ? NPM : '',
+    CI_EXTRA: type === 'skills' ? render(readFileSync(join(CHECKS, 'skills.ci.yml'), 'utf8').trimEnd(), { READER_SHA: reader, READER_TAG: readerTag }) : '',
+    READER_SHA: reader,
+    READER_TAG: readerTag,
+    MODE: type === 'skills' ? 'mode: transition' : '',
     BOOTSTRAP: BOOTSTRAP[type].replaceAll('{{HOST}}', new URL(site).host),
     GATE: spec.gate,
     TAGS: spec.tags ? '- A tag ruleset for `refs/tags/*--v*`: restrict updates and deletions, so a publication creates the tag `<name>--vX.Y.Z` of its version and nobody moves it.' : '',
@@ -245,7 +240,7 @@ export function write(files, dir) {
   return root;
 }
 
-const FLAGS = { '--type': 'type', '--site': 'site', '--hugs': 'hugs', '--tag': 'tag', '--marketplace': 'marketplace', '--owner': 'owner', '--write': 'write' };
+const FLAGS = { '--type': 'type', '--site': 'site', '--hugs': 'hugs', '--tag': 'tag', '--reader': 'reader', '--reader-tag': 'readerTag', '--marketplace': 'marketplace', '--owner': 'owner', '--write': 'write' };
 
 export function parse(argv) {
   const options = {};

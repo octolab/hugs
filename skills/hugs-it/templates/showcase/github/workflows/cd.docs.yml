@@ -16,6 +16,7 @@ on:
       # the lock of a family other than OctoLab, with its family.json
       - 'family.json'
       - 'family.lock.json'
+      - '.github/actions/reader/**'
       {{PATHS}}
       - '.github/workflows/cd.docs.yml'
   workflow_dispatch:

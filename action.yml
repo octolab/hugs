@@ -1,5 +1,5 @@
 name: Check, build and guard a showcase
-description: Checks a showcase of Hugs against its contract, builds its site, builds the bundles of a showcase of skills, and guards its deploy to GitHub Pages.
+description: Checks a showcase of Hugs against its contract, builds its site, builds the bundles of a showcase of skills, guards its deploy to GitHub Pages, and updates Hugs in publishers.
 author: OctoLab
 
 # A showcase takes this action by the commit of a release tag, as it takes any
@@ -30,7 +30,7 @@ author: OctoLab
 
 inputs:
   command:
-    description: check, to check the showcase, build, to check it and build its site, bundle, to build the bundles of a showcase of skills, or guard, to refuse a deploy that would put an older site over the live one.
+    description: check, to check the showcase, build, to check it and build its site, bundle, to build the bundles of a showcase of skills, guard, to refuse a deploy that would put an older site over the live one, or sync, to update a publisher’s Hugs pin and package.
     required: false
     default: build
   root:
@@ -62,7 +62,7 @@ inputs:
     required: false
     default: ''
   token:
-    description: The token that reads the deployments, the commits and the comparison of two commits; guard only.
+    description: A GitHub API token for guard or sync, scoped to the phase.
     required: false
     default: ${{ github.token }}
   mode:
@@ -70,14 +70,35 @@ inputs:
     required: false
     default: write
   plan:
-    description: The file to write the plan into, a new one outside the showcase; bundles-plan.json in the temporary folder of the runner by default; bundle with mode plan only.
+    description: The file to write the plan into, a new one outside the showcase; bundles-plan.json in the temporary folder of the runner by default for bundle. Required for sync build.
     required: false
     default: ''
+  phase:
+    description: The sync phase, inspect, build, sign, advance or clean.
+    required: false
+  target:
+    description: The Hugs release commit returned by sync inspect, for build.
+    required: false
+  artifact:
+    description: The build artifact ID of this workflow attempt, for sync sign.
+    required: false
+  candidate:
+    description: The signed publisher commit returned by sync sign, for advance and clean.
+    required: false
+  created:
+    description: The temporary branch returned by sync sign, for advance and clean.
+    required: false
+  showcase:
+    description: The owner/repo whose deployed readers validate the replay, for sync build.
+    required: false
+  replay-extra:
+    description: Additional directories to validate with the showcase's publisher reader, one per line.
+    required: false
 
 outputs:
   changed:
-    description: The bundles write wrote, separated by spaces; bundle only.
-    value: ${{ steps.run.outputs.changed }}
+    description: The changed bundles, or whether sync inspect requires a rebuild.
+    value: ${{ steps.sync.outputs.changed || steps.run.outputs.changed }}
   removed:
     description: The bundles write removed, no longer declared, separated by spaces; bundle only.
     value: ${{ steps.run.outputs.removed }}
@@ -87,11 +108,21 @@ outputs:
   plan:
     description: The file plan wrote; bundle with mode plan only.
     value: ${{ steps.run.outputs.plan }}
+  target:
+    description: The accepted Hugs release commit, returned by sync inspect.
+    value: ${{ steps.sync.outputs.target }}
+  candidate:
+    description: The verified build's signed commit, returned by sync sign.
+    value: ${{ steps.sync.outputs.candidate }}
+  created:
+    description: The temporary branch, returned by sync sign.
+    value: ${{ steps.sync.outputs.created }}
 
 runs:
   using: composite
   steps:
     - name: Check, build, bundle or guard
+      if: inputs.command != 'sync'
       id: run
       shell: bash
       env:
@@ -123,5 +154,37 @@ runs:
             node "$GITHUB_ACTION_PATH/hub/hugs.mjs" "$@"
             if [ "$MODE" = plan ]; then echo "plan=$PLAN" >> "$GITHUB_OUTPUT"; fi ;;
           guard) GH_TOKEN="$TOKEN" node "$GITHUB_ACTION_PATH/hub/hugs.mjs" guard --repository "$REPOSITORY" --sha "$SHA" --started "$STARTED" --attempt "$ATTEMPT" ;;
-          *) echo "the command is check, build, bundle or guard, not $COMMAND" >&2; exit 1 ;;
+          *) echo "unknown Hugs command: $COMMAND" >&2; exit 1 ;;
         esac
+    - name: Build the updated publisher
+      if: inputs.command == 'sync' && inputs.phase == 'build'
+      shell: bash
+      env:
+        SYNC_TARGET: ${{ inputs.target }}
+        SYNC_PLAN: ${{ inputs.plan }}
+      run: node "$GITHUB_ACTION_PATH/hub/sync.mjs" build
+    - name: Replay against the showcase readers
+      if: inputs.command == 'sync' && inputs.phase == 'build'
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        SHOWCASE: ${{ inputs.showcase }}
+        ROOT: ${{ inputs.root }}
+        EXTRA: ${{ inputs.replay-extra }}
+      run: |
+        set -- "$SHOWCASE" "$ROOT"
+        while IFS= read -r directory; do
+          if [ -n "$directory" ]; then set -- "$@" "$directory"; fi
+        done <<< "$EXTRA"
+        node "$GITHUB_ACTION_PATH/hub/replay.mjs" "$@"
+    - name: Inspect, sign or finish the Hugs update
+      if: inputs.command == 'sync' && inputs.phase != 'build'
+      id: sync
+      shell: bash
+      env:
+        PHASE: ${{ inputs.phase }}
+        GITHUB_TOKEN: ${{ inputs.token }}
+        SYNC_ARTIFACT: ${{ inputs.artifact }}
+        SYNC_CANDIDATE: ${{ inputs.candidate }}
+        SYNC_CREATED: ${{ inputs.created }}
+      run: node "$GITHUB_ACTION_PATH/hub/sync.mjs" "$PHASE"

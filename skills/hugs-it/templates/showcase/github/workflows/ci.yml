@@ -28,11 +28,11 @@ jobs:
       # every uses: by the SHA of a release with its version in a comment
       - name: Check that every action is pinned by its SHA
         run: |
-          bad="$(grep -rnE '^[[:space:]-]*uses:[[:space:]]*[^.[:space:]][^[:space:]]*@' .github/workflows \
+          bad="$(grep -rnE '^[[:space:]-]*uses:[[:space:]]*[^.[:space:]][^[:space:]]*@' .github/workflows .github/actions \
             | grep -vE '@[0-9a-f]{40} # v[0-9]+\.[0-9]+\.[0-9]+$' || true)"
           if [ -n "${bad}" ]; then
             echo "${bad}"
-            echo '::error::pin every action of .github/workflows as @<sha> # vX.Y.Z'
+            echo '::error::pin every action of .github/workflows and .github/actions as @<sha> # vX.Y.Z'
             exit 1
           fi
       # cd.docs.yml and this workflow build with one version of Hugs

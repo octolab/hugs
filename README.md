@@ -50,10 +50,11 @@ Every page has a twin for an agent in the same folder: `index.md` and `index.jso
 | Path | What it holds |
 | --- | --- |
 | [`hub/`](hub/README.md) | The check and the build of any showcase, the site of a family, and the tests. |
+| [`record-core/`](record-core/README.md) | Shared record rules and build tools for publishers. |
 | [`schema/`](schema/) | The contract: one CUE package for `hugs.json`, the records of each type, a family and its lock, with examples. |
 | [`kit/`](kit/README.md) | The shared styles, scripts and pictures of the sites. |
 | [`skills/hugs-it/`](skills/hugs-it/SKILL.md) | The agent skill of Hugs: deploy a family of showcases, keep it moving, read its refusals, and send each project to the skill of its channel. |
-| [`action.yml`](action.yml) | The check, the build and the guard of the deploy as an action, for a showcase that builds its own site with it, and the bundles of a showcase of skills. |
+| [`action.yml`](action.yml) | The publisher update, the check, the build and the guard of the deploy as an action, for a showcase that builds its own site with it, and the bundles of a showcase of skills. |
 | `family.json`, `family.lock.json` | The family of this repository and the `hugs.json` of its showcases. |
 | `.github/workflows/pages.yml` | Tests on every change; builds the site of the family from its showcases and deploys it to GitHub Pages when asked. |
 

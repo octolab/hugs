@@ -14,7 +14,7 @@
       await s.dispose()
     " "${RUNNER_TEMP}/skills-cli/node_modules/skills/dist/index.mjs" "${GITHUB_WORKSPACE}" >"${RUNNER_TEMP}/skills-listing.json"
 - name: Compare it with the published skills
-  uses: octomation/skills-action@59518b4be55050f7b8e7e92fcb1a104b022c54d8 # v0.4.0
+  uses: octomation/skills-action@{{READER_SHA}} # {{READER_TAG}}
   with:
     command: discovery
     listing: ${{ runner.temp }}/skills-listing.json

@@ -273,6 +273,74 @@ export function pinsOf(path, text) {
   return pins.map((pin) => ({ ...pin, sha: SHA.test(pin.ref) ? pin.ref : null, tag: pin.tag ?? (TAG.test(pin.ref) ? pin.ref : null) }));
 }
 
+export const READER = '.github/actions/reader/action.yml';
+
+// Only the small, declarative reader made by the starter can be replayed.
+// A pin in a comment, a shell block or an unused local action is no reader.
+export function readerOf(files, publisher) {
+  const text = files.get(READER);
+  if (!text || files.has('.github/actions/reader/action.yaml')) fail('expected one ' + READER);
+  const pins = pinsOf(READER, text);
+  const [pin] = pins;
+  if (pins.length !== 1 || pin.repository !== publisher || pin.form !== 'uses' || !pin.sha || !TAG.test(pin.tag)) fail(READER + ': expected one pinned release of ' + publisher);
+  const lines = readFile(text).lines.filter((line) => !skip(line));
+  const mode = lines.at(-1)?.match(/^        mode: (transition|strict)$/)?.[1];
+  if (mode) lines.pop();
+  const shape = ['runs:', '  using: composite', '  steps:', '    - uses: ' + publisher + '@' + pin.sha + ' # ' + pin.tag,
+    '      with:', '        command: vet', '        path: .'];
+  if (lines.length !== shape.length + 2 || !/^name: [\w .-]+$/.test(lines[0]) || !/^description: [\w .-]+$/.test(lines[1])
+      || shape.some((line, i) => lines[i + 2] !== line)) fail(READER + ': expected a single vet step on the showcase root');
+
+  const builds = [];
+  let deployed = false;
+  for (const [file, body] of files) {
+    if (!/^\.github\/workflows\/[^/]+\.ya?ml$/.test(file)) continue;
+    const read = readFile(body);
+    if (!body || read.bad) fail(file + ': unreadable workflow');
+    const actions = pinsOf(file, body);
+    if (actions.some((item) => same(item.repository, publisher) && (item.sha !== pin.sha || item.tag !== pin.tag))) fail(file + ': conflicting release of ' + publisher);
+    const hugs = actions.filter((item) => same(item.repository, HUGS));
+    if (hugs.some((item) => !item.sha || !TAG.test(item.tag) || item.form !== 'uses')) fail(file + ': expected a pinned Hugs release');
+    builds.push(...hugs);
+    const deploy = actions.some((item) => same(item.repository, 'actions/deploy-pages'));
+    // A separate catalog CI is optional. A job running a single-card
+    // smoke test (ci.install.yml) is not the check of the full catalog.
+    if (!deploy && !/\/ci\.ya?ml$/.test(file)) continue;
+    // CI pin checks mention action names in shell scripts. Keep the
+    // deployment proof strict, including its check for unread mentions.
+    const lines = deploy ? read.lines : read.lines.map((line, i) => read.block.has(i) ? '' : line);
+    const jobs = jobsOf(lines) ?? [];
+    const steps = jobs.flatMap(({ id, from, to }) => {
+      const job = factsOf(lines, read.block, from, to);
+      return (job.steps ?? []).map((step) => ({ id, job, step, uses: step.keys.get('uses')?.value }));
+    });
+    const calls = steps.filter(({ uses }) => uses === './.github/actions/reader');
+    if (calls.length !== 1) fail(file + ': expected one call to the catalog reader');
+    const [call] = calls;
+    const condition = call.step.keys.get('if')?.value;
+    if ((condition && !/^steps\.(?:history|modules)\.outputs\.present == 'true'$/.test(condition)) ||
+        call.step.keys.has('continue-on-error') || call.job.keys.has('continue-on-error')) {
+      fail(file + ': the catalog reader must be a required check');
+    }
+    if (!deploy) continue;
+    const built = steps.filter(({ uses, step }) => actionOf(uses)?.name === HUGS && step.with.get('command')?.value === 'build');
+    if (built.length !== 1 || !hugs.length) fail(file + ': deployment must build once with Hugs');
+    const [build] = built;
+    if (!(call.id === build.id ? call.step.line < build.step.line : build.job.needs.includes(call.id))) {
+      fail(file + ': the build must wait for the reader');
+    }
+    deployed = true;
+  }
+  if (!deployed || new Set(builds.map((item) => item.sha + '@' + item.tag)).size !== 1) fail('expected one version of Hugs across workflows');
+  return { pin, mode, hugs: builds[0] };
+}
+
+function coversReader(text) {
+  const updates = text.replace(/ *#.*$/gm, '').split(/^ *- package-ecosystem: */m).slice(1);
+  return updates.some((entry) => /^['"]?github-actions['"]? *$/m.test(entry.split('\n')[0]) &&
+    /^ +directories: *\[ *['"]?\/['"]? *, *['"]?\/\.github\/actions\/(?:\*|reader)['"]? *\] *$/m.test(entry));
+}
+
 // Who moves a pin: Dependabot reads uses: of github-actions and the dependencies of npm; npx and a checkout at ref:
 // it does not read.
 function moverOf(pin, ecosystems) {
@@ -1100,7 +1168,18 @@ async function readShowcase(repository, source) {
     }
   }
   shown.deploys = deploys.map(({ file, writes, ...deploy }) => ({ ...deploy, outside: deploy.at, at: `${file}:${deploy.line}` }));
-  shown.pins = workflow.filter((path) => files.get(path) !== null).flatMap((path) => pinsOf(path, files.get(path))).map((pin) => ({ ...pin, moved_by: moverOf(pin, ecosystems) }));
+  const covered = coversReader(dependabot);
+  if (!files.has(READER)) {
+    shown.readerProblem = 'missing ' + READER + ': pin the catalog action once for CI and delivery';
+  } else {
+    try { readerOf(files, `octomation/${type}-action`); }
+    catch (error) {
+      if (!(error instanceof SurveyError)) throw error;
+      shown.readerProblem = error.message;
+    }
+    if (!covered) shown.coverageProblem = 'check Dependabot coverage of / and /.github/actions/* for github-actions';
+  }
+  shown.pins = workflow.filter((path) => files.get(path) !== null).flatMap((path) => pinsOf(path, files.get(path))).map((pin) => ({ ...pin, moved_by: pin.file === READER && !covered ? 'by hand' : moverOf(pin, ecosystems) }));
   shown.records = records.filter((path) => files.get(path) !== null).map((path) => {
     const record = json(files.get(path), `${repository}/${path}`) ?? {};
     return { file: path, repository: record.repository ?? null, name: record.project?.name ?? null, tag: record.tag ?? null, profile: record.profile ?? null, written_by: record.written_by ?? null, ...(type === 'changelog' ? { project: path.split('/')[1], published_at: record.published_at ?? null } : {}) };
@@ -1219,6 +1298,8 @@ export async function survey({ family, from = {}, offline = false, net = null, c
     const { repository } = shown;
     for (const path of shown.unread) say(repository, `${path}: listed in the tree, and the read gives no file; run the survey again`);
     if (!shown.config) { say(repository, 'has no hugs.json: it is not a showcase of Hugs'); continue; }
+    if (shown.readerProblem) say(repository, shown.readerProblem);
+    if (shown.coverageProblem) say(repository, shown.coverageProblem);
     if (!shown.ownership) say(repository, 'has no ownership.yml: the actions refuse to publish into it until it holds one, empty for no names');
     for (const { path, line, why } of shown.unreadable) say(repository, `${path}:${line} is unreadable for the survey (${why}): it reads nothing of ${path}, pins and deploys included; a person reads it`);
     for (const deploy of shown.deploys) {

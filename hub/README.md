@@ -1,6 +1,6 @@
 # The build of Hugs
 
-`hub/` checks a showcase against its contract, builds its site and guards its deploy, for any showcase of the five types: install, brew, vanity, skills and changelog; it also builds the bundles of a showcase of skills. It also builds the site of a family: the landing and the front door of every product, at hugs.octolab.net for the family of this repository. Everything is static and comes from the records of the showcases. There are no dependencies: Node 22 or newer is enough, and the build downloads the `cue` it checks records with, at a pinned version and by its SHA-256 (`cue.mjs`; `CUE_BIN` names one already there).
+`hub/` checks a showcase against its contract, builds its site and guards its deploy, for any showcase of the five types: install, brew, vanity, skills and changelog; it also builds the bundles of a showcase of skills. It also builds the site of a family: the landing and the front door of every product, at hugs.octolab.net for the family of this repository. Everything is static and comes from the records of the showcases. There are no dependencies: Node 22 or newer is enough, and the build downloads the `cue` it checks records with, at a pinned version and by its SHA-256 (`../record-core/cue.mjs`; `CUE_BIN` names one already there).
 
 ```sh
 node hub/hugs.mjs check --root <dir> --repository <owner/repo>
@@ -52,6 +52,19 @@ A showcase of skills builds its bundles with the same action (below):
 ```
 
 Dependabot of the showcase moves the commit with a pull request; a build that fails leaves what is deployed, and a change of this repository never reaches a showcase by itself. A release tag is set on a change of `hub/`, `kit/`, `schema/` or of the lock of the family, and `hub/release.mjs` holds its version.
+
+## Updating a publisher
+
+Keep one external Hugs action in the publisher's `.github/actions/hugs/action.yml`. Its default command checks a complete example. The publisher pins the build package separately in `devDependencies` by the commit that last changed a build input. The [package guide](../record-core/README.md) describes the entries, resources and local checks.
+
+A successful Dependabot pull request CI starts `hugs.yml` through `workflow_run`. Only a single signed bot commit on the current main that replaces the Hugs pin with a newer immutable release can advance. Each phase uses the composite from the event's base. The workflow supplies the showcase repository, toolchain and any additional replay directories.
+
+- `inspect` verifies the PR, signature and tag and compares package inputs with the actual npm pin. If they match, `advance` can take the bot commit after repeating those checks.
+- Otherwise `build` installs with lifecycle scripts disabled in a read-only job. It rebuilds, checks the output and tests the publisher without refreshing expected records. The replay reads the showcase at one revision and checks both signed release pins. It runs the released action's `vet` on the example and any additional records, then the showcase's Hugs check on the complete example. The publisher never runs a workflow from the showcase.
+- `sign` checks the PR again and reads one artifact by ID, attempt and digest. The trusted base manifest limits what can change. The job installs nothing and executes no candidate code. It writes a signed child of the bot commit on a temporary branch.
+- A read-only call to the publisher's own CI rebuilds that exact commit, including the proposed Hugs check. Only then can `advance` move main. Both `advance` and `clean` compare the expected old commit when updating a ref. The bot branch remains available for a rebase.
+
+If the branch moved, rebase the PR. If a reader refused a new field, deploy compatible readers first. For an invalid package or bundle, fix the source and release a corrected version. Never move a release tag. No scheduled job is needed.
 
 ## A showcase and its family
 
@@ -193,7 +206,7 @@ A re-run of a run's check of the live site (its smoke test) after a newer run de
 
 Every refusal and every takeover is an annotation of the run (`::error::`, `::warning::`, `::notice::`); a refusal exits with 1. Any other answer of the API fails the guard, after one retry of a 5xx or of a request or body that timed out: a 422 of a comparison is no proof of a rewrite.
 
-The guard holds while the deploys of a showcase take turns in one concurrency group that cancels nothing and keeps the pending runs (`queue: max`): with one pending run per group, a re-run of an old run would cancel the newest run waiting. `queue: max` keeps at most 100 pending runs and orders them by when they began waiting, which GitHub does not guarantee; when a newer run overtakes an older one, the older one is refused as behind, red, and the site stays right. GitHub re-runs a run with its own workflow file for 30 days, so a run made before a showcase took the guard can still deploy without it until those runs are deleted. A dispatch at an old tag runs that tag's workflow, without the guard, so the environment `github-pages` of every showcase must allow deployments from the default branch only.
+The guard holds while the deploys of a showcase take turns in one concurrency group that cancels nothing and keeps the pending runs (`queue: max`): with one pending run per group, a re-run of an old run would cancel the newest run waiting. `queue: max` keeps at most 100 pending runs and orders them by when they began waiting, which GitHub does not guarantee; when a newer run overtakes an older one, the older one is refused as behind, red, and the site stays right. A dispatch at an old tag runs that tag's workflow, without the guard, so the environment `github-pages` of every showcase must allow deployments from the default branch only.
 
 ## The parts
 
@@ -214,7 +227,7 @@ The guard holds while the deploys of a showcase take turns in one concurrency gr
 | `notes.mjs` | The release notes of Hugs on the site of a family: a small Markdown, read and escaped. |
 | `shell.mjs` | The head, the bar and the foot every site shares, the look of each type, the mark and the line drawings. |
 | `guard.mjs`, `check.mjs` | The tripwire on a maker's text, and what the build promises about itself. |
-| `cue.mjs` | The `cue` the check runs, at its pinned version. |
+| `../record-core/cue.mjs` | The `cue` the check runs, at its pinned version. |
 | `version.mjs` | One order of versions, by the rules of Semantic Versioning. |
 | `take.mjs` | Reads the facts of the repositories. |
 | `deploy.mjs` | The guard of a deploy to GitHub Pages. |

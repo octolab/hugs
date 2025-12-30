@@ -13,4 +13,4 @@
 # ownership.yml and the agreement of the records
 - name: Check the catalog
   if: steps.modules.outputs.present == 'true'
-  run: npx --yes github:octomation/vanity-action#45cf5bd1e76b59b7d067b9b1f4ff9b735d84bb0d vet . # v0.3.0
+  uses: ./.github/actions/reader

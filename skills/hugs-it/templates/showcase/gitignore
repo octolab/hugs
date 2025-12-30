@@ -1,4 +1,3 @@
 # the site Hugs builds, and its manifest
 /_site/
 /site.manifest.json
-{{IGNORE}}

@@ -1,0 +1,10 @@
+name: Check the showcase
+description: Check the published records with the action that writes them.
+runs:
+  using: composite
+  steps:
+    - uses: octomation/{{TYPE}}-action@{{READER_SHA}} # {{READER_TAG}}
+      with:
+        command: vet
+        path: .
+        {{MODE}}

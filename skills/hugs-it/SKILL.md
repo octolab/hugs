@@ -138,9 +138,10 @@ The starter of a showcase, pinned to a release of Hugs, v0.2.0 or later:
 ```sh
 git ls-remote https://github.com/octolab/hugs 'refs/tags/<tag>^{}'   # the commit of the tag
 node <this skill>/scripts/showcase.mjs --type skills --site https://skills.example.org \
-  --hugs <sha> --tag <tag> --marketplace example --write ../skills
+  --hugs <sha> --tag <tag> --reader <action-sha> --reader-tag <action-tag> --marketplace example --write ../skills
 ```
 
+Use the commit and tag of a signed, immutable release of the channel action that supports `command: vet`.
 Without `--write` it prints the files. It refuses a folder that holds one of
 them already.
 

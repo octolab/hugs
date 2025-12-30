@@ -29,7 +29,7 @@ Who may publish is the organization variable `{{GATE}}`, shared with this reposi
 
 ## Check and build
 
-Both workflows run the check of the records by the action of the channel, pinned by the commit of its release: it holds the rules the contract cannot see, `ownership.yml` among them. Then Hugs checks the contract; `cd.docs.yml` builds and deploys only after both, from the commit the check read. A new version of an action or of Hugs moves the pin in every workflow at once.
+Both workflows run the check of the records by the action of the channel, pinned by the commit of its release: it holds the rules the contract cannot see, `ownership.yml` among them. Then Hugs checks the contract; `cd.docs.yml` builds and deploys only after both, from the commit the check read. Both call `./.github/actions/reader`. Dependabot checks that action and the workflows. Keep all uses of Hugs at one commit.
 
 {{BOOTSTRAP}}
 
