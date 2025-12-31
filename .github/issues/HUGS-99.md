@@ -16,7 +16,7 @@ state: CLOSED
 stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-18T07:37:31Z
-updatedAt: 2026-12-24T12:48:41Z
+updatedAt: 2026-12-25T09:43:02Z
 lastEditedAt: 2026-12-22T15:03:26Z
 closedAt: 2026-12-24T12:48:41Z
 ---
@@ -80,4 +80,8 @@ Changelog Action v0.4.5 and Install Action v0.4.3 shipped with Hugs v0.2.8. Both
 
 <!-- 2026-12-24T11:52Z https://github.com/octolab/hugs/issues/99#issuecomment-8032054180
 All five publishers now use Hugs v0.2.8. Vanity v0.3.3, Brew v0.3.3 and Skills v0.4.6 joined the two pilots. The tagged distributions matched the local builds. All five showcases deployed the pinned readers. Live verification of package-changing and reader-only Dependabot PRs remains open.
+-->
+
+<!-- 2026-12-25T09:42Z https://github.com/octolab/hugs/issues/99#issuecomment-8062585714
+Dependabot proposed Hugs v0.2.9 in [Changelog Action PR #20](https://github.com/octomation/changelog-action/pull/20). [Update Hugs](https://github.com/octomation/changelog-action/actions/runs/51756895747) rebuilt the package, verified the distribution and replayed the example with both showcase readers. The build produced matching package and lockfile changes, and the rebuilt distribution matched the committed output byte for byte. CI passed on the verified signed child `d25cfb9d1336367a73d3e25eedfd4d2a67c3b592`. The workflow automatically advanced `main` to the signed child, marked the PR as merged and removed the temporary branch. The maintainer replaced the automated update with a [reviewed commit](https://github.com/octomation/changelog-action/commit/ea9b3dd04b0361160039705b2ee71d094bbe0b84) and restored the default cooldown.
 -->
