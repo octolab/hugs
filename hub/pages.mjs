@@ -22,12 +22,94 @@ const stable = /^v\d+\.\d+\.\d+$/;
 const gitSha = /^[0-9a-f]{40}$/;
 const env = process.env;
 const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 16 << 20 }).trim();
-const api = (path) => JSON.parse(gh('api', `repos/${env.GITHUB_REPOSITORY}/${path}`));
+const api = (path) => {
+  requireThat(Boolean(env.GITHUB_REPOSITORY), 'GITHUB_REPOSITORY is required (owner/repo)');
+  return JSON.parse(gh('api', `repos/${env.GITHUB_REPOSITORY}/${path}`));
+};
+
+export class NoLiveDeploymentError extends Error {}
+export class MissingSnapshotReceiptError extends Error {}
 
 export function validateBase(state, dir, render, site, commit, repositories) {
   requireThat(state.format === 1 && state.commit === commit && gitSha.test(commit) && state.render === sha(render), 'wrong snapshot, render data or SHA');
   requireThat(repositories.every((repo) => gitSha.test(state.inputs[repo])), 'missing showcase revision');
   requireThat(JSON.stringify(state.files) === JSON.stringify(sums(dir, site)), 'snapshot files differ from manifest');
+}
+
+// Compare two site manifests ({ "<site>/<path>": "<sha256>" }) into sorted site-relative paths.
+export function diffManifest(before = {}, after = {}, site = '') {
+  const prefix = site ? `${site.replace(/\/+$/, '')}/` : '';
+  const rel = (url) => (prefix && url.startsWith(prefix) ? url.slice(prefix.length) : url);
+  const added = [];
+  const changed = [];
+  const removed = [];
+  let unchanged = 0;
+  for (const url of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    const a = Object.hasOwn(before, url) ? before[url] : null;
+    const b = Object.hasOwn(after, url) ? after[url] : null;
+    if (a === null) added.push(rel(url));
+    else if (b === null) removed.push(rel(url));
+    else if (a !== b) changed.push(rel(url));
+    else unchanged++;
+  }
+  added.sort(); changed.sort(); removed.sort();
+  return { added, changed, removed, unchanged };
+}
+
+// Human-readable Markdown summary of pages differing from the live site.
+// stdout passes maxEntries: Infinity for the full list; GITHUB_STEP_SUMMARY caps at 200 entries.
+export function formatDiff(diff, { maxEntries = Infinity, note = '' } = {}) {
+  const lines = ['### Pages differing from live site'];
+  if (note) lines.push('', `> [!WARNING]`, `> ${note}`);
+  lines.push(
+    '',
+    `- Added: ${diff.added.length}`,
+    `- Changed: ${diff.changed.length}`,
+    `- Removed: ${diff.removed.length}`,
+    `- Unchanged: ${diff.unchanged}`,
+  );
+  const section = (title, items) => {
+    if (!items.length) return;
+    lines.push('', `#### ${title} (${items.length})`, '');
+    const shown = Number.isFinite(maxEntries) ? items.slice(0, maxEntries) : items;
+    for (const item of shown) lines.push(`- \`${item}\``);
+    if (items.length > shown.length) lines.push(`- ... and ${items.length - shown.length} more (full list in workflow log)`);
+  };
+  section('Added', diff.added);
+  section('Changed', diff.changed);
+  section('Removed', diff.removed);
+  return `${lines.join('\n')}\n`;
+}
+
+// Resolve the live baseline manifest for a full-site diff:
+// - Verified live snapshot -> its file hashes.
+// - Confirmed absence of any prior successful Pages deployment -> empty baseline (bootstrap).
+// - Missing/expired receipt on an existing live site -> fails closed unless allowUnverified is set
+//   (explicit recovery mode), in which case it surfaces an explicit warning note in the report.
+// - Any API failure, missing GITHUB_REPOSITORY, digest mismatch or tampered snapshot -> always fails closed.
+export async function baselineFor(loadLive, { allowUnverified = false } = {}) {
+  try {
+    const restored = await loadLive();
+    return { files: restored.state.files, note: '' };
+  } catch (err) {
+    if (err instanceof NoLiveDeploymentError) {
+      return { files: {}, note: 'No previous live github-pages deployment found; treating all files as added.' };
+    }
+    if (err instanceof MissingSnapshotReceiptError && allowUnverified) {
+      return {
+        files: {},
+        note: `No live comparison available (${err.message}); recovery mode enabled, so removals cannot be detected against the live site.`,
+      };
+    }
+    throw err;
+  }
+}
+
+function writeDiffReport(diff, note) {
+  process.stdout.write(formatDiff(diff, { maxEntries: Infinity, note }));
+  if (env.GITHUB_STEP_SUMMARY) {
+    writeFileSync(env.GITHUB_STEP_SUMMARY, `${formatDiff(diff, { maxEntries: 200, note })}\n`, { flag: 'a' });
+  }
 }
 
 export function updateNotes(dir, render, source, tag) {
@@ -91,14 +173,22 @@ export async function publicNote(site, repo, tag, published, get = fetch) {
     && record.document === 'release-note' && record.tag === tag && record.url === url && record.release === release && !!published && record.published_at === published;
 }
 
-async function live(skip) {
-  for (const deploy of api('deployments?environment=github-pages&per_page=50')) {
-    if (String(deploy.id) === skip) continue;
-    const [status] = api(`deployments/${deploy.id}/statuses?per_page=1`);
-    if (status?.state === 'success') return deploy;
-    requireThat(['failure', 'error', 'inactive'].includes(status?.state), 'unconfirmed Pages deployment');
+export async function findLiveDeployment(readApi, skip) {
+  for (let page = 1; page <= 50; page++) {
+    const batch = await readApi(`deployments?environment=github-pages&per_page=50&page=${page}`);
+    for (const deploy of batch) {
+      if (String(deploy.id) === skip) continue;
+      const [status] = await readApi(`deployments/${deploy.id}/statuses?per_page=1`);
+      if (status?.state === 'success') return deploy;
+      requireThat(['failure', 'error', 'inactive'].includes(status?.state), 'unconfirmed Pages deployment');
+    }
+    if (batch.length < 50) throw new NoLiveDeploymentError('no successful deployment');
   }
-  throw new Error('no successful deployment');
+  throw new Error('live deployment search exceeded 50 pages without finding a successful deployment');
+}
+
+async function live(skip) {
+  return findLiveDeployment(api, skip);
 }
 
 export function trustedRun(run, receipt, deployment, repo) {
@@ -109,7 +199,6 @@ export function trustedRun(run, receipt, deployment, repo) {
 
 async function restore(family, dest) {
   const deployment = await live();
-  requireThat(deployment.sha === env.GITHUB_SHA, 'deploy the reviewed full build from this commit first');
   const runs = api(`actions/workflows/pages.yml/runs?branch=main&event=workflow_dispatch&status=success&head_sha=${deployment.sha}&per_page=100`);
   for (const run of runs.workflow_runs) {
     const usable = (name) => api(`actions/runs/${run.id}/artifacts?name=${name}`).artifacts.some((a) =>
@@ -125,7 +214,7 @@ async function restore(family, dest) {
     if (!trustedRun(run, receipt, deployment, env.GITHUB_REPOSITORY)) continue;
     requireThat(Number.isSafeInteger(receipt.build) && receipt.build > 0 && receipt.build <= receipt.attempt, 'invalid build attempt');
     const snapshot = `snapshot-${receipt.build}`;
-    requireThat(usable(snapshot), 'refresh the full snapshot first');
+    if (!usable(snapshot)) throw new MissingSnapshotReceiptError('snapshot artifact expired or missing: refresh the full snapshot with bootstrap recovery');
     gh('run', 'download', String(run.id), '-n', snapshot, '-D', dest);
     const file = join(dest, 'state.json');
     requireThat(sha(file) === receipt.digest, 'snapshot digest mismatch');
@@ -133,7 +222,7 @@ async function restore(family, dest) {
     validateBase(state, join(dest, 'dist'), join(dest, 'render.json'), family.site, deployment.sha, family.showcases);
     return { state, deployment };
   }
-  throw new Error('missing or expired deployment receipt: refresh the full snapshot first');
+  throw new MissingSnapshotReceiptError('missing or expired deployment receipt: refresh the full snapshot with bootstrap recovery');
 }
 
 async function main(mode) {
@@ -152,6 +241,18 @@ async function main(mode) {
       if (n + 1 < Number(env.TRIES || 12)) await wait(10000);
     }
     throw new Error('public note not ready');
+  }
+  const allowUnverified = env.ALLOW_UNVERIFIED_BASELINE === 'true' || env.ALLOW_UNVERIFIED_BASELINE === '1';
+  if (mode === 'diff') {
+    const builtDir = process.argv[3];
+    requireThat(Boolean(builtDir), 'usage: GITHUB_REPOSITORY=<owner/repo> node hub/pages.mjs diff <built-dir>');
+    const prevDir = mkdtempSync(join(tmpdir(), 'hugs-live-'));
+    let baseline;
+    try {
+      baseline = await baselineFor(() => restore(family, prevDir), { allowUnverified });
+    } finally { rmSync(prevDir, { recursive: true, force: true }); }
+    writeDiffReport(diffManifest(baseline.files, sums(builtDir, family.site), family.site), baseline.note);
+    return;
   }
   requireThat(env.GITHUB_REF === 'refs/heads/main' || mode === 'preflight', 'expected main');
   if (mode === 'confirm') {
@@ -187,6 +288,12 @@ async function main(mode) {
     save('snapshot/releases.json', releases);
     execFileSync('node', ['hub/hugs.mjs', 'site', '--out', dir, ...family.showcases.flatMap((name) => ['--from', `${name}=family/${name}`])],
       { stdio: 'inherit', env: { ...env, HUGS_RELEASES: 'snapshot/releases.json', HUGS_RENDER: render } });
+    const prevDir = mkdtempSync(join(tmpdir(), 'hugs-live-'));
+    let baseline;
+    try {
+      baseline = await baselineFor(() => restore(family, prevDir), { allowUnverified });
+    } finally { rmSync(prevDir, { recursive: true, force: true }); }
+    writeDiffReport(diffManifest(baseline.files, sums(dir, family.site), family.site), baseline.note);
   } else {
     requireThat(stable.test(tag) && commit === env.EXPECTED, 'unexpected tag or SHA');
     if (trial) {
@@ -197,7 +304,7 @@ async function main(mode) {
       requireThat(api(`commits/${tag}`).sha === commit, 'tag and main differ');
     }
     const { state, deployment } = await restore(family, dest);
-    requireThat(state.commit === commit, 'deploy the reviewed full build from this commit first');
+    requireThat(state.commit === deployment.sha, 'snapshot commit disagrees with live Pages deployment');
     inputs = state.inputs;
     updateNotes(dir, json(render), { repository: repo, releases, dir: 'docs/content/changelog', thumb: `${dir}/changelog/thumb.png` }, tag);
     if (trial) {

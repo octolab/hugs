@@ -8,5 +8,14 @@
     "octolab/vanity",
     "octolab/skills",
     "octolab/changelog"
+  ],
+  "featured": [
+    "reminders",
+    "maintainer",
+    "harness",
+    "pulse",
+    "sushi",
+    "go-tool",
+    "skills-action"
   ]
 }

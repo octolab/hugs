@@ -58,6 +58,9 @@ import (
 // A skill of a tool: <plugin>:<skill>, each a name of a skill.
 #BundleSource: =~"^[a-z0-9]+(-[a-z0-9]+)*:[a-z0-9]+(-[a-z0-9]+)*$" & =~"^[a-z0-9-]{1,64}:[a-z0-9-]{1,64}$" & !~"^[0-9]+:" & !~":[0-9]+$"
 
+// A product passport name (the repository segment of #Repository).
+#ProductName: =~"^[A-Za-z0-9._-]+$" & !="." & !=".."
+
 // family.json: the members of a family, written by its owner.
 #Family: {
 	schema!: 1
@@ -66,6 +69,10 @@ import (
 	site!: #Site
 	// The showcase repositories, owner/repo, without repeats.
 	showcases!: [...#Repository] & list.UniqueItems()
+	// Optional ordered list of featured product names for the landing page
+	// stage (first entry) and front door tabs; omitted falls back to the
+	// first five multi-channel products.
+	featured?: [...#ProductName] & list.MinItems(1) & list.UniqueItems()
 }
 
 // family.lock.json: the hugs.json of every member as it was taken, in the

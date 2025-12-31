@@ -16,6 +16,8 @@ A record holds the facts from which Hugs builds addresses and commands. Definiti
 
 The optional `bundles` field in the `hugs.json` of a skills showcase names the plugins the showcase builds from the skills of its tools with `hugs bundle` (a name of a skill, not of digits alone, for each bundle and each skill in it, a skill of a bundle is never named as the bundle, and its value is `<plugin>:<skill>`). A showcase without bundles does not write the key, and the lock of a family does not hold it.
 
+The optional `featured` field in `family.json` (`#Family`) is a non-empty list of unique product passport names (`#ProductName`) chosen by the family owner. When present, its first entry leads the landing page stage (`#how`) and its entries populate the front door tabs (`#door`) in the declared order; every product in the showcases still gets its full passport pages and appears in the automatic release/tool tickers, command palette and machine-readable indices.
+
 A repository has one card in a showcase of brew, vanity or skills; in a showcase of install it may have several, one per build of the project, and the card named as the repository, else the one of the newest tag, stands for it. The check of Hugs holds this, not the package.
 
 `examples/` is a made-up family: six showcases, one folder each (`hugs.json`, `catalog/`, `history/` and the inventory of the type, with a bundle in the showcase of skills), three projects, `family.json` and its lock. `negative/` holds records with one error each.

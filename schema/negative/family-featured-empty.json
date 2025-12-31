@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "name": "Example",
+  "site": "https://example.org",
+  "showcases": ["example/install"],
+  "featured": []
+}

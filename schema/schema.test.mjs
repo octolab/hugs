@@ -224,6 +224,9 @@ const NEGATIVE = [
   ['showcase-bundle-skill-not-of-a-plugin', '#Showcase', /^bundles\.crew\.skills\.review: invalid value "pilot-review"/m],
   ['showcase-bundle-with-version', '#Showcase', /^bundles\.crew\.version: field not allowed/m],
   ['lock-with-bundles', '#Lock', /^showcases\.0\.config\.bundles: a lock holds no bundles/m],
+  ['family-featured-empty', '#Family', /^featured: invalid value \[\] \(does not satisfy list\.MinItems\(1\)\)/m],
+  ['family-featured-duplicate', '#Family', /^featured: .*equal value \("rocket"\)/m],
+  ['family-featured-invalid-name', '#Family', /^featured\.0: invalid value "\.\.\/escape"/m],
 ];
 
 test('every negative example is listed', () => {

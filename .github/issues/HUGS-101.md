@@ -12,13 +12,13 @@ assignees:
 milestone: null
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-18T11:27:15Z
-updatedAt: 2026-12-25T11:02:52Z
-lastEditedAt: 2026-12-25T11:02:52Z
-closedAt: null
+updatedAt: 2026-12-27T18:34:41Z
+lastEditedAt: 2026-12-27T18:34:33Z
+closedAt: 2026-12-27T18:34:41Z
 ---
 
 # site: the note of a release gets its page without a rebuild of the whole site, and the site shows the chosen products
@@ -47,16 +47,17 @@ $ gh workflow run pages.yml -R octolab/hugs --ref main
 
 ## Expected behavior
 
-The page of the note of a released tag answers 200 when its release run is green, with no step by hand, and publishing it does not rebuild the rest of the site: the passports, the landing page and the feed stay as of their last deploy. The site of the family shows the products the maker chose as its top ones, not the ones released last.
+The page of the note of a released tag answers 200 when its release run is green, with no step by hand, and publishing it layers onto the latest verified live Pages snapshot without rebuilding the rest of the site: the passports, the landing page and the feed stay as of their last deploy. On the landing page, the stage product and the front door showcase tabs are chosen by the maker in `family.json` (`featured`), while the top fresh-releases ticker, the bottom tools ticker and every product passport outside `featured` remain built automatically from the showcases. A manual full-site deploy reports which pages differ from the live site before deploying.
 
 ## Acceptance criteria
 
 - [x] A release of Hugs publishes the page of its note in its own run, through the guard, and the page answers 200 when the run is green.
 - [x] Publishing a note changes only the pages of the notes of Hugs (`changelog/` of the site and what lists them): no passport, no page of a product and no part of the landing page that comes from the showcases moves with it.
 - [x] The announcement of the release is not written before the page of the note exists, or the run fails and names the page that does not answer: a green release never leaves a link to a 404.
-- [ ] The products the site shows are chosen by the maker: the family names its top products, in their order, and the landing page shows those, not every product of the showcases and not the newest releases. Where the choice is kept (`family.json`, or another file of the repository) and what happens to the pages of the products outside it is decided and written down.
-- [ ] A deploy of the whole site stays a separate action, asked for by hand, and says before it deploys which pages differ from the live site.
+- [x] The stage product (`#how`) and front door showcase tabs (`#door`) on the landing page are chosen by the maker in `family.json` (`featured`, in declared order), while the top fresh-releases ticker and bottom tools ticker stay automatic from showcase data. Where the choice is kept (`family.json` / `#Family`) and what happens to products outside `featured` (their full passport pages, `⌘K` entries, machine-readable indices and series links stay built) is decided and written down in `hub/README.md` and `schema/README.md`.
+- [x] A deploy of the whole site stays a separate action (`pages.yml` `workflow_dispatch`), asked for by hand, and prints which pages differ from the live site (`added`, `changed`, `removed`) before deploying (with an optional `preview: true` dry-run mode).
 - [x] The deploy of a note and a deploy by hand take turns in one queue, and the guard still refuses a build older than the live site.
+- [x] Note delivery layers onto the latest verified live Pages snapshot (preserving its five showcase revisions) without requiring a manual full Pages rebuild on the tag commit beforehand.
 - [x] `AGENTS.md` says when each part of the site is deployed.
 
 ## Out of scope

@@ -1798,3 +1798,122 @@ test('instrument data refuses missing methods, and gives no substitute command f
   item.plan = intent({ kind: 'template' }, ways, 'one', []);
   assert.deepEqual(operations('brew', item, false).map((entry) => entry.id), ['create']);
 });
+
+test('family.json featured orders the landing stage and doorway tabs while preserving automatic tickers and all passports', async () => {
+  const famDir = join(scratch, 'featured-family');
+  mkdirSync(famDir, { recursive: true });
+  const baseFamily = JSON.parse(readFileSync(join(EXAMPLES, 'family.json'), 'utf8'));
+  const baseLock = readFileSync(EXAMPLE_LOCK, 'utf8');
+  writeFileSync(join(famDir, 'family.lock.json'), baseLock);
+  writeFileSync(join(famDir, 'family.json'), `${JSON.stringify({ ...baseFamily, featured: ['pilot', 'rocket'] }, null, 2)}\n`);
+  const out = join(scratch, 'sites', 'featured-ok');
+  const from = Object.fromEntries(members.map((name) => [name, folderOf(name)]));
+  const built = await buildFamily({ out, from, family: join(famDir, 'family.lock.json'), facts: {}, snapshot: '2026-12-10', vet });
+  const html = readFileSync(join(out, 'index.html'), 'utf8');
+  const idx = JSON.parse(readFileSync(join(out, 'index.json'), 'utf8'));
+  assert.deepEqual(idx.featured, ['pilot', 'rocket']);
+  // First featured entry leads the #how stage; #door tabs follow exact featured order.
+  const stageBlock = html.slice(html.indexOf('data-stage'), html.indexOf('id="door"'));
+  assert.match(stageBlock, /href="pilot\/"/);
+  const picksMatch = html.match(/<div class="lp-picks"[^>]*>([\s\S]*?)<\/div>/);
+  assert.ok(picksMatch, 'lp-picks container rendered');
+  const tabs = [...picksMatch[1].matchAll(/data-tab="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(tabs, ['pilot', 'rocket']);
+  // Top fresh-releases ticker and bottom tools ticker stay automatic and include non-featured products too.
+  assert.match(html, /class="ticker lp-run"/);
+  assert.match(html, /id="tools"/);
+  for (const product of built.products) {
+    assert.ok(existsSync(join(out, product.name, 'index.html')), `passport exists for ${product.name}`);
+  }
+  assert.ok(built.products.some((p) => !['pilot', 'rocket'].includes(p.name)), 'non-featured product still built');
+
+  // Unknown featured product fails closed.
+  writeFileSync(join(famDir, 'family.json'), `${JSON.stringify({ ...baseFamily, featured: ['rocket', 'nonexistent'] }, null, 2)}\n`);
+  await assert.rejects(
+    buildFamily({ out: join(scratch, 'sites', 'featured-bad'), from, family: join(famDir, 'family.lock.json'), facts: {}, snapshot: '2026-12-10', vet }),
+    /featured names unknown product "nonexistent"/,
+  );
+});
+
+test('diffManifest, formatDiff and baselineFor distinguish bootstrap, expired receipts and hard errors', async () => {
+  const { diffManifest, formatDiff, baselineFor, NoLiveDeploymentError, MissingSnapshotReceiptError } = await import('./pages.mjs');
+  const site = 'https://example.org';
+  const before = {
+    [`${site}/index.html`]: 'aaa',
+    [`${site}/rocket/index.html`]: 'bbb',
+    [`${site}/old/index.html`]: 'ccc',
+  };
+  const after = {
+    [`${site}/index.html`]: 'aaa',
+    [`${site}/rocket/index.html`]: 'bbb2',
+    [`${site}/changelog/v0.3.0/index.html`]: 'ddd',
+  };
+  const diff = diffManifest(before, after, site);
+  assert.deepEqual(diff, {
+    added: ['changelog/v0.3.0/index.html'],
+    changed: ['rocket/index.html'],
+    removed: ['old/index.html'],
+    unchanged: 1,
+  });
+  const text = formatDiff(diff);
+  assert.match(text, /### Pages differing from live site/);
+  assert.match(text, /- Added: 1/);
+  assert.match(text, /- Changed: 1/);
+  assert.match(text, /- Removed: 1/);
+  assert.match(text, /- Unchanged: 1/);
+  assert.match(text, /`changelog\/v0\.3\.0\/index\.html`/);
+  assert.match(text, /`rocket\/index\.html`/);
+  assert.match(text, /`old\/index\.html`/);
+
+  // Default formatDiff is uncapped for stdout; summary cap adds workflow-log pointer.
+  const many = Object.fromEntries(Array.from({ length: 205 }, (_, i) => [`${site}/p${i}.html`, `h${i}`]));
+  const boot = diffManifest({}, many, site);
+  assert.equal(boot.added.length, 205);
+  assert.doesNotMatch(formatDiff(boot), /\.\.\. and /);
+  assert.match(formatDiff(boot, { maxEntries: 200 }), /\.\.\. and 5 more \(full list in workflow log\)/);
+
+  // baselineFor: verified snapshot returns files cleanly.
+  const ok = await baselineFor(async () => ({ state: { files: before } }));
+  assert.deepEqual(ok, { files: before, note: '' });
+
+  // First deploy (no prior live Pages deployment) is allowed with empty baseline + note.
+  const first = await baselineFor(async () => { throw new NoLiveDeploymentError('no successful deployment'); });
+  assert.deepEqual(first.files, {});
+  assert.match(first.note, /No previous live github-pages deployment/);
+
+  // Missing/expired receipt fails closed by default; explicit recovery surfaces a warning note.
+  await assert.rejects(
+    baselineFor(async () => { throw new MissingSnapshotReceiptError('expired receipt'); }),
+    /expired receipt/,
+  );
+  const recovered = await baselineFor(async () => { throw new MissingSnapshotReceiptError('expired receipt'); }, { allowUnverified: true });
+  assert.deepEqual(recovered.files, {});
+  assert.match(recovered.note, /No live comparison available/);
+  assert.match(formatDiff(diff, { note: recovered.note }), /> \[!WARNING\]/);
+
+  // API errors and digest mismatches ALWAYS fail closed even in recovery mode.
+  await assert.rejects(
+    baselineFor(async () => { throw new Error('snapshot digest mismatch'); }, { allowUnverified: true }),
+    /snapshot digest mismatch/,
+  );
+  await assert.rejects(
+    baselineFor(async () => { throw new Error('GITHUB_REPOSITORY is required'); }, { allowUnverified: true }),
+    /GITHUB_REPOSITORY is required/,
+  );
+
+  // findLiveDeployment paginates past 50 failed deployments to locate the live site on page 2.
+  const { findLiveDeployment } = await import('./pages.mjs');
+  const page1 = Array.from({ length: 50 }, (_, i) => ({ id: i + 1, sha: 'f'.repeat(40) }));
+  const page2 = [{ id: 51, sha: 'a'.repeat(40) }];
+  const found = await findLiveDeployment(async (path) => {
+    if (path === 'deployments?environment=github-pages&per_page=50&page=1') return page1;
+    if (path === 'deployments?environment=github-pages&per_page=50&page=2') return page2;
+    if (path === 'deployments/51/statuses?per_page=1') return [{ state: 'success' }];
+    return [{ state: 'failure' }];
+  });
+  assert.equal(found.id, 51);
+  await assert.rejects(
+    findLiveDeployment(async (path) => (path.startsWith('deployments?environment=') ? (path.endsWith('page=1') ? page1 : []) : [{ state: 'failure' }])),
+    (err) => err instanceof NoLiveDeploymentError,
+  );
+});

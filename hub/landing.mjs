@@ -60,7 +60,8 @@ const icon = (product, prefix = '') => (product.icon ? `<img src="${attr(prefix)
 function stage(product, members) {
   // A channel lights up with the tag only where the product's own release wrote the record.
   // A record written when the catalog was filled is there too, and says so.
-  const own = (channel) => channel.record === 'published' && channel.version === product.latest.version;
+  const version = product.latest?.version || '';
+  const own = (channel) => Boolean(version) && channel.record === 'published' && channel.version === version;
   const wrote = product.channels.filter(own);
   const nodes = members.map((member, index) => {
     const channel = product.channels.find((entry) => entry.showcase === member.repository);
@@ -71,20 +72,21 @@ function stage(product, members) {
     return `<li class="lit${by ? '' : ' once'}" style="--hue:${hue};--n:${index}"><b>${esc(door)}</b><span class="mono">${esc(channel.version || '')}</span><i>${word}</i></li>`;
   }).join('');
   const said = wrote.length ? `# this release wrote the record of ${wrote.map((channel) => channel.catalog).join(', ')}` : '# no showcase holds a record written by this release yet';
+  const stamped = [version, day(product.latest?.published_at)].filter(Boolean).join(' · ');
   return `<div class="lp-scene" data-stage>
   <div class="term lp-tag">
     <div class="term-head"><span class="dots"><i></i><i></i><i></i></span><span>${esc(product.repository)}</span></div>
     <div class="term-body">
-      <div class="ln c" data-line>Release ${esc(product.latest.version)} · distribution example</div>
+      <div class="ln c" data-line>${esc(version ? `Release ${version}` : 'Release')} · distribution example</div>
       <div class="ln c" data-line data-wait="420">${esc(said)}</div>
     </div>
   </div>
-  <ol class="lp-chans" aria-label="Where ${attr(product.title)} ${attr(product.latest.version)} is recorded">${nodes}</ol>
+  <ol class="lp-chans" aria-label="Where ${attr(product.title)}${version ? ` ${attr(version)}` : ''} is recorded">${nodes}</ol>
   <p class="lp-legend small dim"><b>by release</b>: this tag wrote the record. <b>filled once</b>: the next release replaces it.</p>
   <p class="lp-built mono small" aria-hidden="true"><span>index.json</span><span>index.html</span><span>index.md</span></p>
   <a class="lp-door card lift" href="${attr(product.name)}/">
-    <span class="lp-door-head"><span class="rec-icon">${icon(product)}</span><span><b class="rec-name">${esc(product.title)}</b><span class="mono small dim">${esc(product.latest.version)} · ${esc(day(product.latest.published_at))}</span></span></span>
-    ${product.latest.slogan ? `<span class="news"><b>${esc(product.latest.version)}</b><span>${esc(product.latest.slogan)}</span></span>` : ''}
+    <span class="lp-door-head"><span class="rec-icon">${icon(product)}</span><span><b class="rec-name">${esc(product.title)}</b>${stamped ? `<span class="mono small dim">${esc(stamped)}</span>` : ''}</span></span>
+    ${product.latest?.slogan ? `<span class="news"><b>${esc(version)}</b><span>${esc(product.latest.slogan)}</span></span>` : ''}
     <span class="small accent">Open the front door <span class="arr">→</span></span>
   </a>
 </div>`;
@@ -217,7 +219,7 @@ function landingMarkdown(products, asOf, { members, showcases, ctx, notes }) {
   return lines.join('\n');
 }
 
-const landingJson = (products, asOf, { members, showcases, ctx, notes }) => ({
+const landingJson = (products, asOf, { members, showcases, ctx, notes, shown = [] }) => ({
   schema: 1, document: 'line', line: ctx.name, site: `${ctx.site}/`, as_of: asOf,
   how_to_read: HOW_TO_READ.filter((line) => line.startsWith('- ')).map((line) => line.slice(2).replaceAll('**', '')),
   stop_if: stopIf('line'),
@@ -226,6 +228,7 @@ const landingJson = (products, asOf, { members, showcases, ctx, notes }) => ({
   records: Object.fromEntries(members.map((member) => [member.repository, { type: member.type, total: member.items.length, written_by_release: count(member) }])),
   catalogs: showcases.map((entry) => ({ id: entry.type, repository: entry.repository, domain: entry.host, url: entry.href, what: entry.what })),
   series: groups(products).map(({ family, series, members }) => ({ family, slug: series, members: members.map((p) => reference(p)) })),
+  ...(shown.length ? { featured: shown.map((product) => product.name) } : {}),
   products: products.map((product) => ({
     id: product.id, name: product.name, kind: product.kind, status: product.status,
     latest: product.latest?.version || null, published_at: product.latest?.published_at || undefined, drift: product.drift,
@@ -256,11 +259,23 @@ export function buildLanding({ members, showcases, family, facts = {}, announcem
   const newest = products.map((product) => product.latest?.published_at).filter(Boolean).sort().pop();
   const asOf = { snapshot, records: (newest || '').slice(0, 10), doors: facts.read_at || null };
   const channelHref = (channel) => channel.page;
-  const withMany = products.filter((product) => product.channels.length > 1 && product.latest);
-  const some = (withMany.length ? withMany : products.filter((product) => product.latest)).slice(0, 5);
-  // the stage shows a release that wrote a record, when the family has one among its newest
-  const featured = some.find((product) => product.channels.some((channel) => channel.record === 'published' && channel.version === product.latest.version)) || some[0];
-  const shown = featured ? [featured, ...some.filter((product) => product !== featured)] : [];
+  let shown;
+  let featured;
+  if (Array.isArray(family.featured) && family.featured.length) {
+    const byName = new Map(products.map((product) => [product.name, product]));
+    shown = family.featured.map((name) => {
+      const product = byName.get(name);
+      if (!product) throw new CheckError(`family.json: featured names unknown product "${name}"`);
+      return product;
+    });
+    featured = shown[0];
+  } else {
+    const withMany = products.filter((product) => product.channels.length > 1 && product.latest);
+    const some = (withMany.length ? withMany : products.filter((product) => product.latest)).slice(0, 5);
+    // the stage shows a release that wrote a record, when the family has one among its newest
+    featured = some.find((product) => product.channels.some((channel) => channel.record === 'published' && channel.version === product.latest.version)) || some[0];
+    shown = featured ? [featured, ...some.filter((product) => product !== featured)] : [];
+  }
   const json = new Map(products.map((product) => [product.name, passportJson(product, asOf, ctx.site)]));
   const markdown = new Map(products.map((product) => [product.name, passportMarkdown(product, asOf)]));
   const line = showcases.map((entry) => ({ ...entry, current: false }));
@@ -274,7 +289,7 @@ export function buildLanding({ members, showcases, family, facts = {}, announcem
   const footLinks = (prefix) => `${hugsLinks(prefix)}<div><h4>Readers</h4><ul><li><a href="${prefix}index.md">Markdown</a></li><li><a href="${prefix}index.json">JSON</a></li><li><a href="${prefix}feed.xml">Atom feed</a></li><li><a href="${prefix}schema/product.v1.json">Passport schema</a></li></ul></div>`;
   const files = new Map(); const copies = [];
   const site = `${ctx.site}/`;
-  const about = { members, showcases, ctx, notes: told };
+  const about = { members, showcases, ctx, notes: told, shown };
   files.set('index.html', page({
     hub: 'hugs', root: '', title: 'Hugs · Open source distribution', description: 'Hugs turns each release of an open source tool into a front door: one page where people and their agents find how to install it, upgrade it and reach its makers.', canonical: site,
     body: landingBody({ products, shown, featured, members, showcases, json, markdown, channelHref, asOf, announcements, ctx }),
