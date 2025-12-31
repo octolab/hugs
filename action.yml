@@ -74,7 +74,7 @@ inputs:
     required: false
     default: ''
   phase:
-    description: The sync phase, inspect, build, sign, advance or clean.
+    description: The sync phase, inspect, build, sign, attach or clean.
     required: false
   target:
     description: The Hugs release commit returned by sync inspect, for build.
@@ -83,10 +83,10 @@ inputs:
     description: The build artifact ID of this workflow attempt, for sync sign.
     required: false
   candidate:
-    description: The signed publisher commit returned by sync sign, for advance and clean.
+    description: The signed publisher commit returned by sync sign, for attach and clean.
     required: false
   created:
-    description: The temporary branch returned by sync sign, for advance and clean.
+    description: The temporary branch returned by sync sign, for attach and clean.
     required: false
   showcase:
     description: The owner/repo whose deployed readers validate the replay, for sync build.

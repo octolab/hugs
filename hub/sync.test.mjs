@@ -188,13 +188,15 @@ function fixture(t, { changed = false, extra = false, replay } = {}) {
     GITHUB_RUN_ID: '101', GITHUB_RUN_ATTEMPT: '2', SYNC_TARGET: target, SYNC_PLAN: join(root, 'plan.json') }
   const tempBranch = 'hugs-update/101-2'
   const user = { login: 'dependabot[bot]' }
-  const pr = { state: 'open', draft: false, user, commits: 1, base: { ref: 'main', repo: repository, sha: base },
+  const pr = { state: 'open', draft: false, auto_merge: null, user, commits: 1, base: { ref: 'main', repo: repository, sha: base },
     head: { ref: branch, repo: repository, sha: head } }
   const valid = { verification: { verified: true } }
   const commit = { sha: head, author: user, commit: valid, parents: [{ sha: base }] }
   const child = { sha: candidate, commit: valid, parents: [{ sha: head }] }
   const main = { object: { sha: base } }
   const refPath = repo + '/git/ref/heads/' + tempBranch
+  const botRefPath = repo + '/git/ref/heads/' + branch
+  const botRef = { object: { sha: head } }
   const { routes } = release()
   packageRoutes(routes, { records: changed ? oid(13) : oid(7) })
   routes.set(repo + '/pulls?base=main&head=' + encodeURIComponent('owner:' + branch), [{ number: 1, head: { sha: head } }])
@@ -203,6 +205,7 @@ function fixture(t, { changed = false, extra = false, replay } = {}) {
   routes.set(repo + '/commits/' + candidate, child)
   routes.set(repo + '/git/ref/heads/main', main)
   routes.set(refPath, null)
+  routes.set(botRefPath, botRef)
   const writes = []
   const api = {
     async rest(method, path, body) {
@@ -228,8 +231,10 @@ function fixture(t, { changed = false, extra = false, replay } = {}) {
         assert.equal(change.force, false)
         const path = repo + '/git/ref/' + change.name.slice('refs/'.length)
         assert.equal(routes.get(path)?.object.sha, change.beforeOid, 'ref moved before atomic update')
-        if (change.name === 'refs/heads/main') {
-          writes.push({ method: 'advance', change })
+        if (path === botRefPath) {
+          assert.equal(change.afterOid, candidate)
+          writes.push({ method: 'attach', change })
+          botRef.object.sha = change.afterOid
         } else {
           assert.equal(path, refPath)
           assert.equal(change.afterOid, '0'.repeat(40))
@@ -246,7 +251,7 @@ function fixture(t, { changed = false, extra = false, replay } = {}) {
       return { createCommitOnBranch: { commit: { oid: candidate } } }
     },
   }
-  return { root, env, base, head, main, pr, child, event, write, tempBranch, refPath, routes, writes, api }
+  return { root, env, base, head, main, pr, child, event, write, branch, botRef, tempBranch, refPath, routes, writes, api }
 }
 
 function artifact(f, plan, { name = 'plan.json' } = {}) {
@@ -267,12 +272,15 @@ function artifact(f, plan, { name = 'plan.json' } = {}) {
   return meta
 }
 
-test('inspect and advance keep the package at the actual npm pin when its inputs match', async t => {
+test('an equivalent package leaves both refs untouched and the old advance phase is refused', async t => {
   const f = fixture(t)
   await sync('inspect', f.env, f.api)
   assert.equal(readFileSync(f.env.GITHUB_OUTPUT, 'utf8'), `target=${target}\nchanged=false\n`)
-  await sync('advance', f.env, f.api)
-  assert.deepEqual(f.writes, [{ method: 'advance', change: { name: 'refs/heads/main', beforeOid: f.base, afterOid: f.head, force: false } }])
+  await assert.rejects(sync('attach', f.env, f.api), /does not need a signed rebuild/)
+  await assert.rejects(sync('advance', f.env, f.api), /unknown sync phase/)
+  assert.deepEqual(f.writes, [])
+  assert.equal(f.botRef.object.sha, f.head)
+  assert.equal(f.main.object.sha, f.base)
 })
 
 test('the updater refuses stale PRs, failed CI runs and a moved main branch', async t => {
@@ -288,8 +296,13 @@ test('the updater refuses stale PRs, failed CI runs and a moved main branch', as
   f.pr.state = 'closed'
   await assert.rejects(sync('inspect', f.env, f.api), /open Dependabot PR/)
   f.pr.state = 'open'
+  delete f.pr.auto_merge
+  await assert.rejects(sync('attach', f.env, f.api), /without auto-merge/)
+  f.pr.auto_merge = { merge_method: 'squash' }
+  await assert.rejects(sync('attach', f.env, f.api), /without auto-merge/)
+  f.pr.auto_merge = null
   f.main.object.sha = oid(14)
-  await assert.rejects(sync('advance', f.env, f.api), /main moved/)
+  await assert.rejects(sync('attach', f.env, f.api), /main moved/)
   assert.equal(f.writes.length, 0)
 })
 
@@ -299,11 +312,11 @@ test('inspect rejects extra PR paths even with verified GitHub metadata', async 
   assert.equal(f.writes.length, 0)
 })
 
-test('sign binds the artifact to this update, advance verifies the child, and cleanup owns one temporary ref', async t => {
+test('sign binds its artifact, attach verifies the child and fast-forwards only the PR, and clean owns one temporary ref', async t => {
   const f = fixture(t, { changed: true })
   await sync('inspect', f.env, f.api)
   assert.match(readFileSync(f.env.GITHUB_OUTPUT, 'utf8'), /changed=true/)
-  await assert.rejects(sync('advance', f.env, f.api), /requires a signed candidate/)
+  await assert.rejects(sync('attach', f.env, f.api), /requires a signed candidate/)
   const files = { additions: [...plannedManifests(), addition('dist/scripts/action.mjs', 'new entry\n')],
     deletions: [{ path: 'dist/schema/hugs/old.cue' }] }
   const update = { run: '101', attempt: '2', base: f.base, head: f.head, target }
@@ -335,10 +348,37 @@ test('sign binds the artifact to this update, advance verifies the child, and cl
   f.env.SYNC_CANDIDATE = candidate
   f.env.SYNC_CREATED = f.tempBranch
   f.child.commit = { verification: { verified: false } }
-  await assert.rejects(sync('advance', f.env, f.api), /unverified bundle/)
+  await assert.rejects(sync('attach', f.env, f.api), /unverified bundle/)
   f.child.commit.verification.verified = true
-  await sync('advance', f.env, f.api)
-  assert.deepEqual(f.writes[2], { method: 'advance', change: { name: 'refs/heads/main', beforeOid: f.base, afterOid: candidate, force: false } })
+  f.child.parents = [{ sha: f.base }]
+  await assert.rejects(sync('attach', f.env, f.api), /deep-equal/)
+  f.child.parents = [{ sha: f.head }]
+
+  const rest = f.api.rest
+  f.api.rest = async (method, path, body) => {
+    if (method === 'GET' && path === repo + '/commits/' + candidate) f.pr.state = 'closed'
+    return rest(method, path, body)
+  }
+  await assert.rejects(sync('attach', f.env, f.api), /open Dependabot PR/)
+  f.pr.state = 'open'
+
+  f.api.rest = async (method, path, body) => {
+    if (method === 'GET' && path === repo + '/commits/' + candidate) f.main.object.sha = oid(15)
+    return rest(method, path, body)
+  }
+  await assert.rejects(sync('attach', f.env, f.api), /main moved/)
+  f.api.rest = rest
+  f.main.object.sha = f.base
+
+  f.botRef.object.sha = oid(15)
+  await assert.rejects(sync('attach', f.env, f.api), /ref moved before atomic update/)
+  assert.deepEqual(f.writes.map(item => item.method), ['POST', 'sign'])
+  f.botRef.object.sha = f.head
+
+  await sync('attach', f.env, f.api)
+  assert.deepEqual(f.writes[2], { method: 'attach', change: { name: 'refs/heads/' + f.branch, beforeOid: f.head, afterOid: candidate, force: false } })
+  assert.equal(f.botRef.object.sha, candidate)
+  assert.equal(f.main.object.sha, f.base)
 
   f.env.SYNC_CREATED = 'hugs-update/100-2'
   await assert.rejects(sync('clean', f.env, f.api), /foreign temporary branch/)
@@ -348,7 +388,7 @@ test('sign binds the artifact to this update, advance verifies the child, and cl
   f.routes.get(f.refPath).object.sha = candidate
   await sync('clean', f.env, f.api)
   await sync('clean', f.env, f.api)
-  assert.deepEqual(f.writes.map(item => item.method), ['POST', 'sign', 'advance', 'clean'])
+  assert.deepEqual(f.writes.map(item => item.method), ['POST', 'sign', 'attach', 'clean'])
 })
 
 test('cleanup refuses to delete an unrecorded signed child after the signing response is lost', async t => {

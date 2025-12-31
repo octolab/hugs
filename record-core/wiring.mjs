@@ -23,7 +23,7 @@ export function checkHugsWiring(root, { example, showcase, extra = [] }) {
   }
 
   const job = name => workflow.split('\n  ' + name + ':\n')[1].split(/\n  [a-z]+:\n/)[0]
-  for (const [phase, name] of Object.entries({ inspect: 'prepare', build: 'prepare', sign: 'sign', advance: 'advance', clean: 'clean' })) {
+  for (const [phase, name] of Object.entries({ inspect: 'prepare', build: 'prepare', sign: 'sign', attach: 'attach', clean: 'clean' })) {
     const body = job(name)
     assert.match(body, /ref: '\$\{\{ github\.sha \}\}', persist-credentials: false/)
     assert.match(body, new RegExp('uses: \\.\\/\\.github\\/actions\\/hugs[\\s\\S]*?command: sync\\n          phase: ' + phase + '\\n'))
@@ -48,6 +48,14 @@ export function checkHugsWiring(root, { example, showcase, extra = [] }) {
   }
   assert.match(job('sign'), /artifact: \$\{\{ needs\.prepare\.outputs\.artifact \}\}/)
   assert.match(job('verify'), /contents: read\n    uses: \.\/\.github\/workflows\/ci\.yml\n    with:\n      ref: \$\{\{ needs\.sign\.outputs\.candidate \}\}/)
-  assert.match(job('advance'), /needs\.verify\.result == 'success'/)
+  assert.doesNotMatch(workflow, /^  advance:|^ +phase: advance$/m)
+  assert.match(prepare, /github\.event\.workflow_run\.actor\.login == 'dependabot\[bot\]'/)
+  const attach = job('attach')
+  assert.match(attach, /needs: \[ prepare, sign, verify \]/)
+  assert.match(attach, /needs\.prepare\.outputs\.changed == 'true'/)
+  assert.match(attach, /needs\.verify\.result == 'success'/)
+  assert.match(attach, /candidate: \$\{\{ needs\.sign\.outputs\.candidate \}\}/)
+  assert.match(attach, /created: \$\{\{ needs\.sign\.outputs\.created \}\}/)
+  assert.match(job('clean'), /needs: \[ sign, attach \]/)
   assert.match(job('clean'), /always\(\) && needs\.sign\.outputs\.created != ''/)
 }

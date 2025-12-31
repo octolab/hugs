@@ -74,6 +74,18 @@ function contextOf(env) {
     run: env.GITHUB_RUN_ID, attempt: env.GITHUB_RUN_ATTEMPT }
 }
 
+function checkPullRequest(pr, { repository, base, head, branch }) {
+  assert.ok(pr?.state === 'open' && pr.draft === false && pr.user?.login === 'dependabot[bot]' &&
+    pr.commits === 1, 'expected one commit on an open Dependabot PR')
+  assert.equal(pr.auto_merge, null, 'expected a pull request without auto-merge')
+  assert.equal(pr.base.repo.full_name, repository)
+  assert.equal(pr.base.ref, 'main')
+  assert.equal(pr.base.sha, base, 'PR base moved')
+  assert.equal(pr.head.repo.full_name, repository)
+  assert.equal(pr.head.ref, branch)
+  assert.equal(pr.head.sha, head, 'PR moved')
+}
+
 async function inspect(get, { repository, base, head, branch }) {
   const repo = '/repos/' + repository
   const owner = repository.split('/')[0]
@@ -87,15 +99,8 @@ async function inspect(get, { repository, base, head, branch }) {
     get(`${repo}/commits/${head}`),
     get(`${repo}/git/ref/heads/main`),
   ])
-  assert.ok(pr?.state === 'open' && pr.draft === false && pr.user?.login === 'dependabot[bot]' &&
-    pr.commits === 1, 'expected one commit on an open Dependabot PR')
-  assert.equal(pr.base.repo.full_name, repository)
-  assert.equal(pr.base.ref, 'main')
-  assert.equal(pr.base.sha, base, 'PR base moved')
+  checkPullRequest(pr, { repository, base, head, branch })
   assert.equal(main?.object?.sha, base, 'main moved')
-  assert.equal(pr.head.repo.full_name, repository)
-  assert.equal(pr.head.ref, branch)
-  assert.equal(pr.head.sha, head, 'PR moved')
   assert.ok(commit?.sha === head && commit.author?.login === 'dependabot[bot]' &&
     commit.commit?.verification?.verified === true, 'unverified Dependabot commit')
   assert.deepEqual(commit.parents.map(parent => parent.sha), [base], 'PR needs a rebase')
@@ -107,7 +112,7 @@ async function inspect(get, { repository, base, head, branch }) {
   assert.equal(git('diff', '--summary', base, head), '', 'unexpected file mode change')
   const target = updateOf(git('show', `${base}:${READER}`), git('show', `${head}:${READER}`))
   await verifyRelease(get, target)
-  return target
+  return { target, number }
 }
 
 const baseManifest = (base, path) => JSON.parse(git('show', `${base}:${path}`))
@@ -224,7 +229,7 @@ async function branchHead(get, repo, branch) {
 }
 
 // The ref update compares the expected SHA atomically. A reference that
-// moved after the read checks cannot be advanced or deleted by this run.
+// moved after the read checks cannot be updated or deleted by this run.
 async function updateRef(api, repositoryId, branch, beforeOid, afterOid) {
   const result = await api.graphql(`mutation($input: UpdateRefsInput!) {
     updateRefs(input: $input) { clientMutationId }
@@ -255,8 +260,8 @@ export async function sync(phase, env = process.env, api) {
     }
     return
   }
-  assert.ok(['inspect', 'sign', 'advance'].includes(phase), 'unknown sync phase')
-  const target = await inspect(get, context)
+  assert.ok(['inspect', 'sign', 'attach'].includes(phase), 'unknown sync phase')
+  const { target, number } = await inspect(get, context)
   const [pkg, lock] = manifestPair(context.base)
   const changed = await packageChanged(get, packagePin(pkg, lock), target.sha)
   if (phase === 'inspect') {
@@ -270,20 +275,23 @@ export async function sync(phase, env = process.env, api) {
     const files = checkedFiles(plan, pkg, lock, target.sha, baseFiles(context.base))
     return sign(api, env, context, target, files)
   }
-  const candidate = env.SYNC_CANDIDATE || context.head
-  assert.match(candidate, SHA)
-  if (changed) {
-    assert.notEqual(candidate, context.head, 'changed package requires a signed candidate')
-    const branch = ownedBranch(context, env.SYNC_CREATED)
-    assert.equal(await branchHead(get, repo, branch), candidate, 'temporary branch moved')
-    const commit = await get(`${repo}/commits/${candidate}`)
-    assert.ok(commit?.sha === candidate && commit.commit?.verification?.verified === true,
-      'unverified bundle commit')
-    assert.deepEqual(commit.parents.map(parent => parent.sha), [context.head])
-  } else {
-    assert.equal(candidate, context.head, 'equivalent package must use the Dependabot commit')
-  }
-  await updateRef(api, context.repositoryId, 'main', context.base, candidate)
+  assert.ok(changed, 'an equivalent package does not need a signed rebuild')
+  const candidate = env.SYNC_CANDIDATE
+  assert.ok(typeof candidate === 'string' && SHA.test(candidate) && candidate !== context.head,
+    'changed package requires a signed candidate')
+  const branch = ownedBranch(context, env.SYNC_CREATED)
+  assert.equal(await branchHead(get, repo, branch), candidate, 'temporary branch moved')
+  const commit = await get(`${repo}/commits/${candidate}`)
+  assert.ok(commit?.sha === candidate && commit.commit?.verification?.verified === true,
+    'unverified bundle commit')
+  assert.deepEqual(commit.parents.map(parent => parent.sha), [context.head])
+  const [pr, main] = await Promise.all([
+    get(`${repo}/pulls/${number}`),
+    get(`${repo}/git/ref/heads/main`),
+  ])
+  checkPullRequest(pr, context)
+  assert.equal(main?.object?.sha, context.base, 'main moved')
+  await updateRef(api, context.repositoryId, context.branch, context.head, candidate)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

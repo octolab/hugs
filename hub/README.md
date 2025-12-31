@@ -57,14 +57,16 @@ Dependabot of the showcase moves the commit with a pull request; a build that fa
 
 Keep one external Hugs action in the publisher's `.github/actions/hugs/action.yml`. Its default command checks a complete example. The publisher pins the build package separately in `devDependencies` by the commit that last changed a build input. The [package guide](../record-core/README.md) describes the entries, resources and local checks.
 
-A successful Dependabot pull request CI starts `hugs.yml` through `workflow_run`. Only a single signed bot commit on the current main that replaces the Hugs pin with a newer immutable release can advance. Each phase uses the composite from the event's base. The workflow supplies the showcase repository, toolchain and any additional replay directories.
+A successful Dependabot pull request CI starts `hugs.yml` through `workflow_run`. The workflow accepts a PR without auto-merge when it contains one signed Dependabot commit on current main and only replaces the Hugs pin with a newer immutable release. Each phase uses the composite from the event's base. The workflow supplies the showcase repository, toolchain and any additional replay directories.
 
-- `inspect` verifies the PR, signature and tag and compares package inputs with the actual npm pin. If they match, `advance` can take the bot commit after repeating those checks.
+- `inspect` verifies the PR, signature and tag and compares package inputs with the actual npm pin. If they match, the PR is ready for maintainer review with its original bot commit.
 - Otherwise `build` installs with lifecycle scripts disabled in a read-only job. It rebuilds, checks the output and tests the publisher without refreshing expected records. The replay reads the showcase at one revision and checks both signed release pins. It runs the released action's `vet` on the example and any additional records, then the showcase's Hugs check on the complete example. The publisher never runs a workflow from the showcase.
 - `sign` checks the PR again and reads one artifact by ID, attempt and digest. The trusted base manifest limits what can change. The job installs nothing and executes no candidate code. It writes a signed child of the bot commit on a temporary branch.
-- A read-only call to the publisher's own CI rebuilds that exact commit, including the proposed Hugs check. Only then can `advance` move main. Both `advance` and `clean` compare the expected old commit when updating a ref. The bot branch remains available for a rebase.
+- A read-only call to the publisher's own CI rebuilds that exact commit, including the proposed Hugs check. Only then can `attach` add the signed child to the Dependabot branch. It rechecks the PR, the base and the signed child, then fast-forwards the PR branch only if it still points at the original bot commit. The maintainer reviews the whole PR and integrates it. `clean` removes only the temporary ref recorded by this run and compares its expected commit.
 
-If the branch moved, rebase the PR. If a reader refused a new field, deploy compatible readers first. For an invalid package or bundle, fix the source and release a corrected version. Never move a release tag. No scheduled job is needed.
+GitHub can require the maintainer to approve PR workflows after the branch update by `GITHUB_TOKEN`. Review the attached commit and approve those runs if GitHub requests it. If the branch moved, rebase the PR. Dependabot can require a manual rebase once the signed child is attached. If a reader refused a new field, deploy compatible readers first. For an invalid package or bundle, fix the source and release a corrected version. Never move a release tag. No scheduled job is needed.
+
+To migrate a publisher from `advance` to `attach`, use one reviewed commit for the workflow, the wrapper pin, the npm dependency and lockfile, and any changes to the rebuilt `dist/`. The updated package checks for the matching workflow, so the previous updater cannot perform this migration.
 
 ## A showcase and its family
 
