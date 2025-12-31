@@ -20,6 +20,7 @@
     "./build": "./record-core/build.mjs",
     "./contract": "./record-core/contract.mjs",
     "./cue": "./record-core/cue.mjs",
+    "./event": "./record-core/event.mjs",
     "./project": "./record-core/project.mjs",
     "./presentation.md": "./record-core/presentation.md",
     "./test": "./record-core/wiring.mjs",

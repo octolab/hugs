@@ -8,6 +8,7 @@ The repository root is the private npm package `@octolab/hugs`. Publisher action
 | `@octolab/hugs/project` | Read a guide declaration from a working directory, a local Git tree or GitHub's Git Objects API. |
 | `@octolab/hugs/contract` | The published contract number. |
 | `@octolab/hugs/cue` | The pinned CUE CLI, schema file discovery and the common vet invocation. |
+| `@octolab/hugs/event` | Zero-network GitHub repository metadata validation, event payload extraction, identity cross-check and local file/stdin loader for publisher checks. |
 | `@octolab/hugs/build` | The distribution plan and the reproducible build and check for publisher actions. |
 | `@octolab/hugs/test` | Check how the publisher wires the shared action into CI and Dependabot updates. |
 | `@octolab/hugs/presentation.md` | The complete `hub:presentation v1` block for byte comparisons in publisher tests. Skills carry a copy so they can run without npm. |
