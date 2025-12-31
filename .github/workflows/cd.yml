@@ -69,9 +69,10 @@ jobs:
           ref: refs/tags/${{ inputs.tag || github.ref_name }}
           persist-credentials: false
       - name: Check the skill
-        uses: octomation/skills-action@cb81497973cdc69d287bb128bb8da3d320867750 # v0.4.4
+        uses: octomation/skills-action@5a07de8602c9db6258f7ff9df641c635677c15a1 # v0.6.0
         with:
           command: check
+          event-file: ${{ github.event_path }}
           tool: hugs-it
           tag: ${{ inputs.tag || github.ref_name }}
 
@@ -113,9 +114,10 @@ jobs:
       - name: Check the note and the picture
         if: steps.released.outputs.released != 'true'
         id: note
-        uses: octomation/changelog-action@ba403dac49e5b50593b650bba6d5183830d76fb5 # v0.4.3
+        uses: octomation/changelog-action@76d4071177d0a99efe8cc3e584a1cac0d59d0aa5 # v0.6.0
         with:
           command: check
+          event-file: ${{ github.event_path }}
           source-tag: ${{ inputs.tag || github.ref_name }}
           notes-url: https://hugs.octolab.net/changelog/{tag}/
       # the body is a file of this job: the release job gets it as an output
