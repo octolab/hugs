@@ -79,6 +79,28 @@ in ordinary commits:
 The repository id comes from `gh api repos/<owner/repo> -q .id`. A
 publication rewrites a stale `owner/repo` of its own line by itself.
 
+## Transfer a repository
+
+A repository keeps its numeric GitHub `repository_id` across organization
+transfers and renames. Every layer of the family treats `repository_id` as
+the canonical identity:
+
+- **Gates (`PUB_<TYPE>`)** admit by `repository_id`; updating the value to
+  the new `owner/repo` clears the stale-label warning (using the same
+  registration command above).
+- **`ownership.yml`** binds names by `repository_id`; the next publication
+  of each channel rewrites the readable `owner/repo` label automatically.
+- **Family passports and facts (`hub/passport.mjs`, `hub/take.mjs`)** group
+  channels and resolve repository facts by `repository_id`, so showcases do
+  not need to be migrated in lockstep: a newer channel supplies the current
+  `owner/repo` while older channels converge on their next release (with a
+  warning naming the drift).
+- **Historical records** (version files and changelog announcements) stay
+  untouched. Keep the old `owner/repo` unoccupied until every channel has
+  shipped a release from the new location so GitHub's redirects stay intact
+  for frozen artifacts (`Formula/*.rb`, `modules/*.json`, `provenance.json`,
+  and saved installers).
+
 ## Take the lock and release Hugs
 
 The lock follows `hugs.json` of every showcase. Take it again when one of

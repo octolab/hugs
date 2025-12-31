@@ -14,7 +14,7 @@ import { verify } from './check.mjs';
 import { addressed } from './guard.mjs';
 import { said, rows, waysHtml, planMarkdown } from './catalogs.mjs';
 import { kindOf, manifest as modulesManifest } from './inventory.mjs';
-import { readFacts, take } from './take.mjs';
+import { readFactEntries, readFacts, take } from './take.mjs';
 import { newer, productSchema, DOORS } from './passport.mjs';
 import { TYPE_ORDER, VIEWS, VIEW_OF, words, breaks, mark, glyph } from './shell.mjs';
 import { main } from './hugs.mjs';
@@ -509,9 +509,16 @@ test('step 5: a repository of install may have several cards, and its main one s
   assert.equal(installMain([item('a', 'v1.0.0'), item('b', 'v1.10.0')]).name, 'b');
   assert.equal(installMain([item('z', 'v2.0.0'), item('Tool', 'v1.0.0')]).name, 'Tool');
   assert.equal(installMain([item('b', null), item('a', 'v0.1.0')]).name, 'a');
-  // the cards of one repository name it alike
+  // cards of one repository_id whose owner/repo drifted mid-transfer warn instead of breaking the showcase or family
   edit(join(root, 'catalog/rocket-raw/index.json'), (record) => { record.repository = 'acme/Rocket'; record.links.release = record.links.release.replace('acme/rocket', 'acme/Rocket'); });
-  await assert.rejects(check(root, 'example/install', { vet }), /catalog\/rocket-raw\/index\.json: names the repository \d+ acme\/Rocket, and its card catalog\/rocket\/index\.json names it acme\/rocket/);
+  const drifted = await check(root, 'example/install', { vet });
+  assert.ok(drifted.warnings.some((line) => /catalog\/rocket-raw\/index\.json: names the repository \d+ acme\/Rocket, and its card catalog\/rocket\/index\.json names it acme\/rocket/.test(line)));
+  const driftedOut = join(scratch, 'sites', 'two-names-drifted');
+  await buildShowcase({ root, repository: 'example/install', out: driftedOut, family: EXAMPLE_LOCK, facts: {}, vet });
+  const driftedIds = [...readFileSync(join(driftedOut, 'feed.xml'), 'utf8').matchAll(/<id>(urn:[^<]+)<\/id>/g)].map((match) => match[1]);
+  assert.deepEqual(driftedIds, [...new Set(driftedIds)]);
+  const driftedFamily = await buildFamily({ out: join(scratch, 'sites', 'two-names-drifted-family'), from: Object.fromEntries(members.map((repository) => [repository, repository === 'example/install' ? root : folderOf(repository)])), family: EXAMPLE_LOCK, facts: {}, snapshot: '2026-12-10', vet });
+  assert.equal(driftedFamily.products.filter((product) => product.name === 'rocket').length, 1);
 });
 
 test('step 6: a module of vanity is under the host of its site', async () => {
@@ -949,6 +956,106 @@ test('the facts of a repository are what GitHub says in public, and a private on
   assert.equal(factsNear(join(dir, 'family.lock.json')).read_at, '2026-12-10');
   assert.deepEqual(factsNear(EXAMPLE_LOCK), {});
   assert.ok(!existsSync(join(repo, 'hub', 'records')));
+
+  // repository_id verification: redirects store canonical nameWithOwner and by_id; missing or reused slugs fall back to REST /repositories/<id>
+  const fallbackAsked = [];
+  const fallbackAsk = async (url, options) => {
+    fallbackAsked.push(url);
+    if (url.endsWith('/graphql')) {
+      const q = JSON.parse(options.body).query;
+      // initial batched query by slug
+      if (q.includes('"oldorg"')) {
+        return {
+          ok: true,
+          json: async () => ({
+            data: {
+              // GraphQL redirect directly verified by databaseId
+              r0: { databaseId: 123, nameWithOwner: 'neworg/tool', isPrivate: false, isArchived: false, hasIssuesEnabled: true, hasDiscussionsEnabled: true, isSecurityPolicyEnabled: true, fundingLinks: [] },
+              // (a) transferred repo whose old slug is 404/null in GraphQL
+              r1: null,
+              // (b) reused slug returning a foreign databaseId
+              r2: { databaseId: 999, nameWithOwner: 'oldorg/reused', isPrivate: false, isArchived: false, hasIssuesEnabled: true, hasDiscussionsEnabled: false, isSecurityPolicyEnabled: false, fundingLinks: [] },
+              // (c) unavailable facts: old slug returns foreign id AND REST returns 404
+              r3: { databaseId: 888, nameWithOwner: 'oldorg/gone', isPrivate: false, isArchived: false, hasIssuesEnabled: true, hasDiscussionsEnabled: true, isSecurityPolicyEnabled: true, fundingLinks: [] },
+              // (c2) unavailable facts: old slug is null AND REST returns 404
+              r4: null,
+            },
+          }),
+        };
+      }
+      // follow-up batched GraphQL query on REST-resolved canonical slugs
+      assert.ok(q.includes('"movedorg"') && q.includes('"realorg"'), q);
+      return {
+        ok: true,
+        json: async () => ({
+          data: {
+            r0: { databaseId: 321, nameWithOwner: 'movedorg/transferred', isPrivate: false, isArchived: false, hasIssuesEnabled: true, hasDiscussionsEnabled: false, isSecurityPolicyEnabled: true, fundingLinks: [{ url: 'https://sponsor.example' }] },
+            r1: { databaseId: 456, nameWithOwner: 'realorg/reused', isPrivate: false, isArchived: true, hasIssuesEnabled: false, hasDiscussionsEnabled: true, isSecurityPolicyEnabled: false, fundingLinks: [] },
+          },
+        }),
+      };
+    }
+    if (url === 'https://api.github.com/repositories/321') {
+      return { ok: true, json: async () => ({ id: 321, full_name: 'movedorg/transferred', private: false }) };
+    }
+    if (url === 'https://api.github.com/repositories/456') {
+      return { ok: true, json: async () => ({ id: 456, full_name: 'realorg/reused', private: false }) };
+    }
+    if (url === 'https://api.github.com/repositories/777' || url === 'https://api.github.com/repositories/654') {
+      return { ok: false, status: 404 };
+    }
+    if (url === 'https://api.github.com/repos/neworg/tool/private-vulnerability-reporting') {
+      return { ok: true, json: async () => ({ enabled: false }) };
+    }
+    if (url === 'https://api.github.com/repos/movedorg/transferred/private-vulnerability-reporting') {
+      return { ok: true, json: async () => ({ enabled: true }) };
+    }
+    if (url === 'https://api.github.com/repos/realorg/reused/private-vulnerability-reporting') {
+      return { ok: false, status: 404 };
+    }
+    throw new Error(`unexpected URL: ${url}`);
+  };
+  const verified = await readFactEntries([
+    { id: 123, repository: 'oldorg/tool' },
+    { id: 321, repository: 'oldorg/transferred' },
+    { id: 456, repository: 'oldorg/reused' },
+    { id: 777, repository: 'oldorg/gone' },
+    { id: 654, repository: 'oldorg/missing' },
+  ], 't', fallbackAsk);
+  assert.deepEqual(Object.keys(verified.repositories).sort(), ['movedorg/transferred', 'neworg/tool', 'realorg/reused']);
+  assert.equal(verified.by_id['123'].repository, 'neworg/tool');
+  assert.equal(verified.by_id['123'].discussions, true);
+  assert.deepEqual(verified.by_id['321'], {
+    repository: 'movedorg/transferred',
+    issues: true, discussions: false, archived: false, funding: true, security_policy: true, private_reports: true,
+  });
+  assert.deepEqual(verified.by_id['456'], {
+    repository: 'realorg/reused',
+    issues: false, discussions: true, archived: true, funding: false, security_policy: false, private_reports: false,
+  });
+  // unavailable targets and foreign IDs must never be attributed; known mismatch with failed recovery is recorded
+  for (const absent of ['777', '654', '888', '999']) assert.equal(verified.by_id[absent], undefined, absent);
+  assert.deepEqual(verified.mismatches, { '777': 'oldorg/gone' });
+  assert.ok(!fallbackAsked.includes('https://api.github.com/repositories/123'), 'verified GraphQL match skips REST fallback');
+
+  // unverified REST fallback responses (mismatched id, private repo, or foreign follow-up GraphQL) never attribute facts
+  const untrustedAsk = async (url, options) => {
+    if (url.endsWith('/graphql')) {
+      const q = JSON.parse(options.body).query;
+      if (q.includes('"oldorg"')) return { ok: true, json: async () => ({ data: { r0: null, r1: null, r2: null } }) };
+      return { ok: true, json: async () => ({ data: { r0: { databaseId: 9999, nameWithOwner: 'other/raced', isPrivate: false, isArchived: false, hasIssuesEnabled: true, hasDiscussionsEnabled: true, isSecurityPolicyEnabled: true, fundingLinks: [] } } }) };
+    }
+    if (url === 'https://api.github.com/repositories/101') return { ok: true, json: async () => ({ id: 999, full_name: 'evil/spoof', private: false }) };
+    if (url === 'https://api.github.com/repositories/102') return { ok: true, json: async () => ({ id: 102, full_name: 'org/secret', private: true }) };
+    if (url === 'https://api.github.com/repositories/103') return { ok: true, json: async () => ({ id: 103, full_name: 'other/raced', private: false }) };
+    throw new Error(`unexpected URL: ${url}`);
+  };
+  const untrusted = await readFactEntries([
+    { id: 101, repository: 'oldorg/a' },
+    { id: 102, repository: 'oldorg/b' },
+    { id: 103, repository: 'oldorg/c' },
+  ], 't', untrustedAsk);
+  assert.deepEqual(untrusted, { repositories: {}, by_id: {} });
 });
 
 // --- what every site answers besides its pages
@@ -1491,6 +1598,187 @@ test('every template tab has its own answer from the right action, including whe
       if (repo === 'install') assert.ok(panels.get('pin').includes(ways[0].pin));
     }
   }
+});
+
+test('showcase and family renders use verified by_id repository for live GitHub links and suppress reused-slug hijacks', async () => {
+  const rocketId = JSON.parse(readFileSync(join(folderOf('example/install'), 'catalog/rocket/index.json'), 'utf8')).repository_id;
+  const lock = familyOf(['example/install', 'example/homebrew-tap']);
+
+  // (a) frozen card acme/rocket + verified by_id[rocketId].repository = moved/rocket
+  const verifiedFacts = {
+    read_at: '2026-12-10',
+    repositories: { 'moved/rocket': { issues: true, discussions: true, archived: false, funding: true, security_policy: true, private_reports: true } },
+    by_id: { [String(rocketId)]: { repository: 'moved/rocket', issues: true, discussions: true, archived: false, funding: true, security_policy: true, private_reports: true } },
+  };
+  const showVerifiedOut = join(scratch, 'sites', 'show-verified-repo');
+  await buildShowcase({ root: folderOf('example/install'), repository: 'example/install', out: showVerifiedOut, family: lock, facts: verifiedFacts, vet });
+  const showHtml = readFileSync(join(showVerifiedOut, 'catalog/rocket/index.html'), 'utf8');
+  const showMd = readFileSync(join(showVerifiedOut, 'catalog/rocket/index.md'), 'utf8');
+  for (const href of [
+    'https://github.com/moved/rocket/releases.atom',
+    'https://github.com/moved/rocket/discussions',
+    'https://github.com/moved/rocket/issues/new/choose',
+    'https://github.com/moved/rocket',
+  ]) assert.ok(showHtml.includes(`href="${href}"`), `showcase html missing ${href}`);
+  assert.ok(!showHtml.includes('href="https://github.com/acme/rocket"'));
+  assert.ok(!showHtml.includes('href="https://github.com/acme/rocket/issues'));
+  assert.ok(!showHtml.includes('href="https://github.com/acme/rocket/discussions'));
+  assert.ok(showHtml.includes('href="https://github.com/acme/rocket/releases/tag/v1.2.0"'), 'historical release link preserved');
+  assert.ok(showMd.includes('- Repository: https://github.com/moved/rocket'));
+  assert.ok(!showMd.includes('- Repository: https://github.com/acme/rocket'));
+
+  // (b) equal tags with acme/rocket as leader + moved/rocket in second showcase + by_id -> moved/rocket
+  const brewMoved = copyOf('example/homebrew-tap');
+  edit(join(brewMoved, 'catalog/rocket/index.json'), (record) => {
+    record.repository = 'moved/rocket';
+    record.links.release = 'https://github.com/moved/rocket/releases/tag/v1.2.0';
+  });
+  const famVerifiedOut = join(scratch, 'sites', 'fam-verified-repo');
+  await buildFamily({ out: famVerifiedOut, from: { 'example/install': folderOf('example/install'), 'example/homebrew-tap': brewMoved }, family: lock, facts: verifiedFacts, snapshot: '2026-12-10', vet });
+  const famHtml = readFileSync(join(famVerifiedOut, 'rocket/index.html'), 'utf8');
+  const famJson = JSON.parse(readFileSync(join(famVerifiedOut, 'rocket/index.json'), 'utf8'));
+  for (const href of [
+    'https://github.com/moved/rocket/releases.atom',
+    'https://github.com/moved/rocket/discussions',
+    'https://github.com/moved/rocket/issues/new/choose',
+    'https://github.com/moved/rocket/security/advisories/new',
+    'https://github.com/moved/rocket?sponsor=1',
+    'https://github.com/moved/rocket',
+  ]) {
+    assert.ok(famHtml.includes(`href="${href}"`), `passport html missing ${href}`);
+    assert.ok(famJson.doors.some((door) => door.href === href), `passport json missing ${href}`);
+  }
+  assert.ok(!famHtml.includes('href="https://github.com/acme/rocket'));
+  assert.equal(famJson.latest.notes, 'https://github.com/acme/rocket/releases/tag/v1.2.0');
+
+  // (c) reused slug acme/rocket owned by foreign ID (rocketId + 999) in by_id & repositories while rocketId missed by_id
+  const hijackedFacts = {
+    read_at: '2026-12-10',
+    repositories: { 'acme/rocket': { issues: true, discussions: true, archived: false, funding: true, security_policy: true, private_reports: true } },
+    by_id: { [String(rocketId + 999)]: { repository: 'acme/rocket', issues: true, discussions: true, archived: false, funding: true, security_policy: true, private_reports: true } },
+  };
+  const showHijackedOut = join(scratch, 'sites', 'show-hijacked-repo');
+  await buildShowcase({ root: folderOf('example/install'), repository: 'example/install', out: showHijackedOut, family: lock, facts: hijackedFacts, vet });
+  const hijackedShowHtml = readFileSync(join(showHijackedOut, 'catalog/rocket/index.html'), 'utf8');
+  const hijackedShowMd = readFileSync(join(showHijackedOut, 'catalog/rocket/index.md'), 'utf8');
+  for (const bad of [
+    'href="https://github.com/acme/rocket"',
+    'href="https://github.com/acme/rocket/releases.atom"',
+    'href="https://github.com/acme/rocket/discussions"',
+    'href="https://github.com/acme/rocket/issues/new/choose"',
+  ]) assert.ok(!hijackedShowHtml.includes(bad), `hijacked showcase must suppress ${bad}`);
+  assert.ok(hijackedShowHtml.includes('href="https://github.com/acme/rocket/releases/tag/v1.2.0"'), 'historical release link preserved');
+  assert.ok(!hijackedShowMd.includes('- Repository: https://github.com/acme/rocket'));
+
+  const famHijackedOut = join(scratch, 'sites', 'fam-hijacked-repo');
+  await buildFamily({ out: famHijackedOut, from: { 'example/install': folderOf('example/install'), 'example/homebrew-tap': folderOf('example/homebrew-tap') }, family: lock, facts: hijackedFacts, snapshot: '2026-12-10', vet });
+  const hijackedFamHtml = readFileSync(join(famHijackedOut, 'rocket/index.html'), 'utf8');
+  const hijackedFamJson = JSON.parse(readFileSync(join(famHijackedOut, 'rocket/index.json'), 'utf8'));
+  assert.ok(!hijackedFamJson.doors.some((door) => door.href.includes('github.com/acme/rocket')));
+  assert.ok(!hijackedFamHtml.includes('href="https://github.com/acme/rocket'));
+  assert.equal(hijackedFamJson.latest.notes, 'https://github.com/acme/rocket/releases/tag/v1.2.0');
+
+  // (d) external mismatch recorded by take.mjs (mismatches without foreign by_id entry) also suppresses live links
+  const externalMismatchFacts = { read_at: '2026-12-10', repositories: {}, mismatches: { [String(rocketId)]: 'acme/rocket' } };
+  const famExternalOut = join(scratch, 'sites', 'fam-external-mismatch');
+  await buildFamily({ out: famExternalOut, from: { 'example/install': folderOf('example/install'), 'example/homebrew-tap': folderOf('example/homebrew-tap') }, family: lock, facts: externalMismatchFacts, snapshot: '2026-12-10', vet });
+  const extJson = JSON.parse(readFileSync(join(famExternalOut, 'rocket/index.json'), 'utf8'));
+  assert.ok(!extJson.doors.some((door) => door.href.includes('github.com/acme/rocket')));
+});
+
+test('project rename old/a -> new/b resolves showcase passport links by repository_id with zero broken links', async () => {
+  const lock = familyOf(['example/install', 'example/homebrew-tap']);
+  const installOld = copyOf('example/install');
+  const brewNew = copyOf('example/homebrew-tap');
+  const sharedId = 424242;
+
+  // install showcase holds older card for old/a (v1.1.0)
+  edit(join(installOld, 'catalog/rocket/index.json'), (record) => {
+    record.repository = 'old/a';
+    record.repository_id = sharedId;
+    record.tag = 'v1.1.0';
+    record.sha = JSON.parse(readFileSync(join(installOld, 'history/rocket/v1.1.0.json'), 'utf8')).sha;
+    record.links.release = 'https://github.com/old/a/releases/tag/v1.1.0';
+  });
+  // brew showcase holds newer leader card for new/b (v1.2.0) with same repository_id
+  edit(join(brewNew, 'catalog/rocket/index.json'), (record) => {
+    record.repository = 'new/b';
+    record.repository_id = sharedId;
+    record.links.release = 'https://github.com/new/b/releases/tag/v1.2.0';
+  });
+
+  // 1. Family site builds canonical passport at b/ and safe redirect at a/ -> ../b/ with zero verify errors
+  const famOut = join(scratch, 'sites', 'rename-family');
+  const famBuilt = await buildFamily({
+    out: famOut,
+    from: { 'example/install': installOld, 'example/homebrew-tap': brewNew },
+    family: lock,
+    facts: {},
+    snapshot: '2026-12-10',
+    vet,
+  });
+  assert.equal(famBuilt.products.length, 1);
+  assert.equal(famBuilt.products[0].name, 'b');
+  assert.equal(famBuilt.products[0].repository, 'new/b');
+  assert.equal(famBuilt.products[0].channels.length, 2);
+  assert.ok(existsSync(join(famOut, 'b/index.html')));
+  assert.ok(existsSync(join(famOut, 'b/index.json')));
+  assert.ok(existsSync(join(famOut, 'a/index.html')), 'safe redirect written at free old path a/');
+  const redirectHtml = readFileSync(join(famOut, 'a/index.html'), 'utf8');
+  assert.ok(redirectHtml.includes('url=../b/') && redirectHtml.includes('href="https://hugs.example.org/b/"'));
+
+  // 2. Old showcase built with passports index links directly to https://hugs.example.org/b/ (NOT broken /a/)
+  const showByIndexOut = join(scratch, 'sites', 'rename-show-index');
+  await buildShowcase({ root: installOld, repository: 'example/install', out: showByIndexOut, family: lock, facts: {}, passports: famBuilt.products, vet });
+  for (const [file, checkStr] of [
+    ['catalog/rocket/index.html', 'href="https://hugs.example.org/b/"'],
+    ['catalog/rocket/index.md', 'https://hugs.example.org/b/'],
+  ]) {
+    const content = readFileSync(join(showByIndexOut, file), 'utf8');
+    assert.ok(content.includes(checkStr), `${file} should link to canonical passport /b/`);
+    assert.ok(!content.includes('https://hugs.example.org/a/'), `${file} must not link to stale /a/`);
+  }
+  assert.equal(JSON.parse(readFileSync(join(showByIndexOut, 'catalog/rocket/index.json'), 'utf8')).passport, 'https://hugs.example.org/b/');
+
+  // 3. Old showcase built standalone with verified facts.by_id also resolves directly to https://hugs.example.org/b/
+  const renameFacts = {
+    read_at: '2026-12-10',
+    repositories: { 'new/b': { issues: true, discussions: false, archived: false, funding: false, security_policy: false, private_reports: false } },
+    by_id: { [String(sharedId)]: { repository: 'new/b', issues: true, discussions: false, archived: false, funding: false, security_policy: false, private_reports: false } },
+  };
+  const showByFactsOut = join(scratch, 'sites', 'rename-show-facts');
+  await buildShowcase({ root: installOld, repository: 'example/install', out: showByFactsOut, family: lock, facts: renameFacts, vet });
+  assert.equal(JSON.parse(readFileSync(join(showByFactsOut, 'catalog/rocket/index.json'), 'utf8')).passport, 'https://hugs.example.org/b/');
+  assert.ok(readFileSync(join(showByFactsOut, 'catalog/rocket/index.html'), 'utf8').includes('href="https://hugs.example.org/b/"'));
+
+  // 4. When another product owns path a/, no redirect overwrites it
+  const brewWithOtherA = copyOf('example/homebrew-tap');
+  edit(join(brewWithOtherA, 'catalog/rocket/index.json'), (record) => {
+    record.repository = 'new/b';
+    record.repository_id = sharedId;
+    record.links.release = 'https://github.com/new/b/releases/tag/v1.2.0';
+  });
+  cpSync(join(brewWithOtherA, 'catalog/rocket'), join(brewWithOtherA, 'catalog/alpha'), { recursive: true });
+  cpSync(join(brewWithOtherA, 'history/rocket'), join(brewWithOtherA, 'history/alpha'), { recursive: true });
+  edit(join(brewWithOtherA, 'catalog/alpha/index.json'), (record) => {
+    record.repository = 'third/a';
+    record.repository_id = 999999;
+    record.project.name = 'alpha';
+    record.project.title = 'Alpha';
+    record.links.release = 'https://github.com/third/a/releases/tag/v1.2.0';
+  });
+  const famTakenOut = join(scratch, 'sites', 'rename-family-taken');
+  const famTaken = await buildFamily({
+    out: famTakenOut,
+    from: { 'example/install': installOld, 'example/homebrew-tap': brewWithOtherA },
+    family: lock,
+    facts: {},
+    snapshot: '2026-12-10',
+    vet,
+  });
+  assert.deepEqual(famTaken.products.map((p) => p.name).sort(), ['a', 'b']);
+  assert.equal(JSON.parse(readFileSync(join(famTakenOut, 'a/index.json'), 'utf8')).repository_id, 999999);
+  assert.equal(JSON.parse(readFileSync(join(famTakenOut, 'b/index.json'), 'utf8')).repository_id, sharedId);
 });
 
 test('instrument data refuses missing methods, and gives no substitute command for a missing capability', async () => {

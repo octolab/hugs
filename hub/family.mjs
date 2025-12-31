@@ -25,6 +25,86 @@ export function factsNear(path) {
 }
 
 const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+const sameId = (a, b) => {
+  const na = Number(a); const nb = Number(b);
+  return Number.isSafeInteger(na) && Number.isSafeInteger(nb) ? na === nb : String(a) === String(b);
+};
+
+// Facts of one repository: matched by repository_id first (surviving org transfers and renames), then by owner/repo.
+// When facts.by_id is present and repositoryId is given, a miss returns {} and never falls back to facts.repositories
+// (which may belong to another repository_id that reused the slug).
+export function factsFor(facts, repository, repositoryId = null) {
+  if (!facts || typeof facts !== 'object') return {};
+  const id = repositoryId != null ? String(repositoryId) : null;
+  if (id && facts.by_id && typeof facts.by_id === 'object') {
+    return (Object.hasOwn(facts.by_id, id) && facts.by_id[id]) || {};
+  }
+  const repos = facts.repositories && typeof facts.repositories === 'object' ? facts.repositories : facts;
+  if (id) {
+    for (const entry of Object.values(repos)) {
+      if (entry && typeof entry === 'object' && entry.id != null && sameId(entry.id, repositoryId)) return entry;
+    }
+  }
+  const entry = (repository && Object.hasOwn(repos, repository) && repos[repository]) || null;
+  if (id && entry && typeof entry === 'object' && entry.id != null && !sameId(entry.id, repositoryId)) return {};
+  return entry || {};
+}
+
+// Verified canonical owner/repo from facts.by_id for repositoryId, or null when unavailable.
+export function verifiedRepository(facts, repositoryId = null) {
+  if (!facts || typeof facts !== 'object' || repositoryId == null) return null;
+  const id = String(repositoryId);
+  if (facts.by_id && typeof facts.by_id === 'object' && Object.hasOwn(facts.by_id, id)) {
+    const repo = facts.by_id[id]?.repository;
+    if (typeof repo === 'string' && repo) return repo;
+  }
+  return null;
+}
+
+// Repository slug safe to use for live GitHub links (Source, Issues, Discussions, Security, Sponsor):
+// - prefers the verified canonical slug from facts.by_id[repository_id];
+// - suppresses live links (returns null) when repository_id lookup missed or failed and the recorded slug
+//   is known to belong to another repository in facts (reused-slug hijack protection);
+// - otherwise falls back to the recorded repository slug.
+export function liveRepository(facts, repository, repositoryId = null) {
+  const verified = verifiedRepository(facts, repositoryId);
+  if (verified) return verified;
+  if (!repository) return null;
+  if (!facts || typeof facts !== 'object' || repositoryId == null) return repository;
+  const id = String(repositoryId);
+  const repos = facts.repositories && typeof facts.repositories === 'object' ? facts.repositories : facts;
+  if (facts.mismatches && typeof facts.mismatches === 'object' && Object.hasOwn(facts.mismatches, id)) {
+    if (same(facts.mismatches[id], repository)) return null;
+  }
+  if (facts.by_id && typeof facts.by_id === 'object') {
+    if (Object.hasOwn(facts.by_id, id)) return repository;
+    for (const [otherId, entry] of Object.entries(facts.by_id)) {
+      if (!sameId(otherId, id) && entry && typeof entry === 'object' && entry.repository && same(entry.repository, repository)) return null;
+    }
+    for (const slug of Object.keys(repos)) {
+      if (same(slug, repository)) return null;
+    }
+    return repository;
+  }
+  for (const [slug, entry] of Object.entries(repos)) {
+    if (same(slug, repository) && entry && typeof entry === 'object' && entry.id != null && !sameId(entry.id, repositoryId)) return null;
+  }
+  return repository;
+}
+
+// Builds a repository_id -> passport name map from built products, a Map, or a plain object.
+export function passportIndex(passports) {
+  if (!passports) return null;
+  if (passports instanceof Map) return passports;
+  if (Array.isArray(passports)) {
+    const map = new Map();
+    for (const product of passports) {
+      if (product?.repository_id != null && product?.name) map.set(String(product.repository_id), product.name);
+    }
+    return map;
+  }
+  return passports;
+}
 const readJson = (path) => {
   try { return JSON.parse(readFileSync(path, 'utf8')); } catch (error) { throw new CheckError(`${path}: is not JSON: ${error.message}`); }
 };
@@ -99,12 +179,26 @@ export function neighborsOf(record, family, self, { where = 'a record', warn = (
   return out;
 }
 
-// The front door of a product on the site of the family: its key is the name of the repository of the project, and
-// a product has one when a showcase of the family holds a card of it.
-export function passportOf(record, family, self, neighbors = neighborsOf(record, family, self)) {
+// The front door of a product on the site of the family: its key is the canonical repository name of the project
+// (resolved by repository_id via built passports or verified facts when available, else the record's repository name),
+// and a product has one when a showcase of the family holds a card of it.
+export function passportOf(record, family, self, neighbors = neighborsOf(record, family, self), { facts = null, passports = null } = {}) {
   if (!family?.family || !memberOf(family, self.repository)) return null;
   const carded = (self.config.type !== 'changelog' && record.type === self.config.type) || neighbors.some((entry) => ruleOf(entry.type).cards);
-  return carded ? `${family.family.site}/${record.repository.split('/')[1]}/` : null;
+  if (!carded) return null;
+  const id = record.repository_id != null ? String(record.repository_id) : null;
+  let name = null;
+  const index = passportIndex(passports);
+  if (id && index) {
+    const hit = index instanceof Map ? (index.get(record.repository_id) ?? index.get(id)) : (Object.hasOwn(index, id) ? index[id] : null);
+    name = typeof hit === 'string' ? hit : hit?.name || null;
+  }
+  if (!name) {
+    const verified = verifiedRepository(facts, record.repository_id);
+    if (verified) name = verified.split('/')[1];
+  }
+  name ||= record.repository.split('/')[1];
+  return `${family.family.site}/${name}/`;
 }
 
 // Takes the lock of a family: the hugs.json of every showcase of family.json, in its order, from the folder --from

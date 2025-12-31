@@ -95,7 +95,7 @@ export function manifestOf(out, site, written) {
 
 // The site of one showcase. family: the path of a lock; without one, the lock of Hugs itself. dry: make the site and
 // hold it against itself, and write nothing.
-export async function buildShowcase({ root, repository, out, family = LOCK, manifest = null, facts, dry = false, vet, upgrades } = {}) {
+export async function buildShowcase({ root, repository, out, family = LOCK, manifest = null, facts, passports = null, dry = false, vet, upgrades } = {}) {
   // the facts of the repositories lie next to the lock of the family; a build works without them
   facts ??= factsNear(family);
   vet ??= await vetter();
@@ -109,18 +109,18 @@ export async function buildShowcase({ root, repository, out, family = LOCK, mani
   const site = show.config.site;
   const files = writer(out, [process.cwd(), HUGS, root]);
   if (show.config.type === 'changelog') {
-    const entries = announcementsOf(show, fam);
+    const entries = announcementsOf(show, fam, { facts, passports });
     // a changelog nothing was announced in yet is a showcase; it has no site to build
     if (dry && !entries.length) return { out, written: [], show };
-    const ctx = changelogContext(show, fam);
+    const ctx = changelogContext(show, fam, { facts });
     const built = buildChangelog(entries, ctx);
     files.kit('');
     files.write('404.html', notFound({ hub: ctx.view, host: ctx.host, line: ctx.line, home: ctx.home }));
     for (const [path, text] of built.files) files.write(path, text);
     for (const [from, path] of built.copies) files.copy(from, path);
   } else {
-    const items = itemsOf(show, fam);
-    const ctx = contextOf(show, fam, { facts: facts.repositories || {} });
+    const items = itemsOf(show, fam, { facts, passports });
+    const ctx = contextOf(show, fam, { facts });
     let head = () => '';
     let inventory = { files: new Map(), copies: [] };
     if (show.config.type === 'vanity') {
@@ -167,8 +167,8 @@ export async function buildFamily({ out, from = {}, family = LOCK, facts, manife
     if (!root) throw new CheckError(`${entry.repository}: no folder for this showcase of the family: name it with --from ${entry.repository}=<folder>`);
     const show = await check(root, entry.repository, { vet, upgrades });
     roots.push(root);
-    if (show.config.type === 'changelog') announcements.push(...announcementsOf(show, fam));
-    else members.push({ repository: show.repository, type: show.config.type, view: VIEW_OF[show.config.type], site: show.config.site, host: hostOf(show.config.site), items: itemsOf(show, fam) });
+    if (show.config.type === 'changelog') announcements.push(...announcementsOf(show, fam, { facts }));
+    else members.push({ repository: show.repository, type: show.config.type, view: VIEW_OF[show.config.type], site: show.config.site, host: hostOf(show.config.site), items: itemsOf(show, fam, { facts }) });
     // what the check said, and what reading the records against the lock added
     warnings.push(...show.warnings.map((line) => `${show.repository}: ${line}`));
   }

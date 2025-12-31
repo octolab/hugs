@@ -251,7 +251,7 @@ const landingLlms = (products, ctx, notes) => ['# Hugs', '', `> Open source dist
 export function buildLanding({ members, showcases, family, facts = {}, announcements = [], snapshot = null, notes = null, warnings = [] }) {
   const told = notes?.notes || [];
   const ctx = { name: family.name, site: family.site };
-  const products = passports(members, facts.repositories || {}, announcements, warnings);
+  const products = passports(members, facts, announcements, warnings);
   for (const product of products) if (RESERVED.has(product.name.toLowerCase())) throw new CheckError(`the product name ${product.name} is taken by the site itself`);
   const newest = products.map((product) => product.latest?.published_at).filter(Boolean).sort().pop();
   const asOf = { snapshot, records: (newest || '').slice(0, 10), doors: facts.read_at || null };
@@ -284,7 +284,7 @@ export function buildLanding({ members, showcases, family, facts = {}, announcem
     headExtra: '<link rel="stylesheet" href="kit/catalog.css"><link rel="stylesheet" href="kit/landing.css">', scripts: ['kit/landing.js'], footLinks: footLinks(''),
     jsonld: { '@context': 'https://schema.org', '@graph': [
       { '@type': 'WebSite', name: 'Hugs', url: site, description: `Open source distribution, by ${ctx.name}.`, publisher: { '@type': 'Organization', name: ctx.name } },
-      { '@type': 'ItemList', name: 'Products of the family', itemListElement: products.map((product, index) => ({ '@type': 'ListItem', position: index + 1, item: entity(product, product.latest?.version, `${site}${product.name}/`, product.site, product.latest?.published_at) })) },
+      { '@type': 'ItemList', name: 'Products of the family', itemListElement: products.map((product, index) => ({ '@type': 'ListItem', position: index + 1, item: entity({ ...product, repository: product.live_repository }, product.latest?.version, `${site}${product.name}/`, product.site, product.latest?.published_at) })) },
     ] },
   }));
   files.set('index.md', landingMarkdown(products, asOf, about));
@@ -299,6 +299,23 @@ export function buildLanding({ members, showcases, family, facts = {}, announcem
     files.set(`${product.name}/index.json`, `${JSON.stringify(json.get(product.name), null, 2)}\n`);
     files.set(`${product.name}/latest.json`, `${JSON.stringify(latestJson(product), null, 2)}\n`);
     if (product.icon) copies.push([product.icon, `${product.name}/icon.svg`]);
+  }
+  // Safe redirects from prior project names when the old path is free and unambiguous.
+  const taken = new Set([...RESERVED, ...products.map((product) => product.name.toLowerCase())]);
+  const redirects = new Map();
+  for (const product of products) {
+    for (const alias of product.aliases || []) {
+      const k = alias.toLowerCase();
+      if (taken.has(k)) continue;
+      if (redirects.has(k)) redirects.set(k, null);
+      else redirects.set(k, { alias, target: product.name, title: product.title });
+    }
+  }
+  for (const entry of redirects.values()) {
+    if (!entry) continue;
+    const to = `../${entry.target}/`;
+    const canonical = `${ctx.site}/${entry.target}/`;
+    files.set(`${entry.alias}/index.html`, `<!doctype html><meta charset="utf-8"><title>${esc(entry.title)} · Hugs</title><meta http-equiv="refresh" content="0; url=${attr(to)}"><link rel="canonical" href="${attr(canonical)}"><p>Moved to <a href="${attr(to)}">${esc(entry.target)}</a>.</p>\n`);
   }
   if (told.length) {
     const built = buildNotes(notes, { site: ctx.site, line, palette, footLinks });

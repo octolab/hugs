@@ -213,9 +213,9 @@ export async function check(root, repository, { vet, upgrades = UPGRADES } = {})
       if (own.sha !== sha) fail(card.file, `is at ${tag} of ${sha}, and history/${card.key}/${tag}.json names ${own.sha}`);
     }
     if (!rule.many && owners.has(id)) fail(card.file, `is a card of the repository ${id}, which has the card ${owners.get(id)} in this showcase: a repository has one card`);
-    // the cards of one repository name it alike: the site of a family takes one of them by its name
+    // cards of one repository_id that disagree on owner/repo (mid-transfer across builds) warn instead of stopping the build
     const first = owners.has(id) ? cards.find((other) => other.file === owners.get(id)) : null;
-    if (first && first.record.repository !== card.record.repository) fail(card.file, `names the repository ${id} ${card.record.repository}, and its card ${first.file} names it ${first.record.repository}`);
+    if (first && first.record.repository !== card.record.repository) warnings.push(`${card.file}: names the repository ${id} ${card.record.repository}, and its card ${first.file} names it ${first.record.repository}`);
     if (!owners.has(id)) owners.set(id, card.file);
   }
   // a history without its card is read by nobody: the site serves none of it, and the check says so without refusing

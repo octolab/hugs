@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { esc, attr, words, breaks, page, pictureOf, VIEWS, relief, hostOf } from './shell.mjs';
 import { addressed } from './guard.mjs';
 import { compare } from './version.mjs';
-import { lineOf, neighborsOf, passportOf } from './family.mjs';
+import { factsFor, liveRepository, lineOf, neighborsOf, passportOf } from './family.mjs';
 import { tapOf } from './types/brew.mjs';
 import { CheckError } from './showcase.mjs';
 
@@ -82,7 +82,7 @@ function picture(file, where) {
 
 // The cards of a showcase as its pages show them: the facts of each record, the plan its rule makes of them and the
 // neighbours the lock resolves. A module of vanity that is private or revoked has its import pages and no card.
-export function itemsOf(show, family = null) {
+export function itemsOf(show, family = null, { facts = null, passports = null } = {}) {
   const { rule, ctx, config } = show;
   const entries = new Map(show.modules.map(({ entry }) => [entry.module, entry]));
   const revoked = new Set(show.revoked.map(({ mark }) => mark.module));
@@ -112,10 +112,10 @@ export function itemsOf(show, family = null) {
       status: project.status || 'active', license: project.license || null, tag: record.tag || null, published: record.published_at || null,
       archived: project.archived === true, fork: project.fork === true, upstream: project.fork === true ? project.upstream || null : null,
       slogan: record.slogan || null, release: record.links?.release || null, profile: record.profile || null, writer: record.written_by || null,
-      neighbors: project.kind === 'template' ? neighbors.map((entry) => ({ ...entry, install: [] })) : neighbors, passport: passportOf(record, family, show, neighbors),
+      neighbors: project.kind === 'template' ? neighbors.map((entry) => ({ ...entry, install: [] })) : neighbors, passport: passportOf(record, family, show, neighbors, { facts, passports }),
     };
     if (item.installer && !/^#!\/bin\/sh\n/.test(readFileSync(item.installer, 'utf8'))) throw new CheckError(`catalog/${key}/${record.script}: an installer is a script for sh`);
-    items.push({ ...item, ...channel(item, show) });
+    items.push({ ...item, ...channel(item, show, facts) });
   }
   return items;
 }
@@ -184,7 +184,7 @@ const either = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} or 
 // What only this channel knows: the commands, the facts of the card and the plan of installation. The rule of the
 // type composes the commands from the facts: the ways with the rest of their life, and the commands that pin the
 // version of the card, from its file in the history. A role the rule gives no command for has none here.
-function channel(item, show) {
+function channel(item, show, facts = null) {
   const { record } = item;
   const install = show.rule.ways(record, show.ctx);
   // the history of this very version pins it: its commands by id, in the order of the ways
@@ -230,7 +230,7 @@ function channel(item, show) {
     guide: record.guide || null,
     skills: skills.length ? skills : null,
     plan: {
-      channel: item.type, requires: tools.length ? [...needs, either(tools)] : null, ...intent(item, ways, parts ? 'each' : 'one', exactWays(item, show)),
+      channel: item.type, requires: tools.length ? [...needs, either(tools)] : null, ...intent({ ...item, repository: liveRepository(facts, item.repository, record.repository_id) }, ways, parts ? 'each' : 'one', exactWays(item, show)),
       options: options ? options(record) : null,
       platforms: listed, platforms_by: listed ? 'record' : 'none', verifies: record.checksum ? [`archive against the ${record.checksum} of the release`] : null,
       module: record.module || null, reference: show.rule.reference ? show.rule.reference(record, show.ctx) : null,
@@ -251,11 +251,12 @@ function platforms(list) {
 // The doors of a product: the other showcases of the family it is in, as the lock resolves its neighbours, and what
 // its repository gives for free. The changelog is a neighbour too, and it has no door: it tells, it does not install.
 const doorsOf = (item) => item.neighbors.filter((neighbor) => neighbor.type !== 'changelog');
-function doors(item, { full = false } = {}) {
+function doors(item, { full = false, facts = null } = {}) {
   const out = doorsOf(item).map((neighbor) => `<a class="door" style="--dot:${VIEWS[neighbor.view].hue}" href="${attr(neighbor.url)}">${esc(VIEWS[neighbor.view].door)}</a>`);
   if (item.site) out.push(`<a class="door plain" href="${attr(item.site)}">Site <span class="ext">↗</span></a>`);
-  if (full && item.repository) {
-    const repo = `https://github.com/${item.repository}`;
+  const liveRepo = full ? liveRepository(facts, item.repository, item.record?.repository_id) : null;
+  if (liveRepo) {
+    const repo = `https://github.com/${liveRepo}`;
     out.push(`<a class="door plain" href="${repo}">Repository <span class="ext">↗</span></a>`);
   }
   return out.join('');
@@ -450,10 +451,11 @@ function trust(item) {
 }
 
 function productPage(item, ctx) {
-  const repo = item.repository ? `https://github.com/${item.repository}` : null;
+  const liveRepo = liveRepository(ctx.facts, item.repository, item.record?.repository_id);
+  const repo = liveRepo ? `https://github.com/${liveRepo}` : null;
   const ways = waysHtml(item.plan, { channel: item.type, rec: item.name });
   const elsewhere = doorsOf(item).map((neighbor) => `<a class="card lift other" style="--hue:${VIEWS[neighbor.view].hue}" href="${attr(neighbor.url)}"><span class="eyebrow">${esc(VIEWS[neighbor.view].door)}</span>${neighbor.install[0] ? `<code class="small">${words(neighbor.install[0].command)}</code>` : `<span class="muted small">${esc(VIEWS[neighbor.view].what)}</span>`}</a>`).join('');
-  const said = ctx.facts?.[item.repository] || {};
+  const said = factsFor(ctx.facts, item.repository, item.record?.repository_id);
   const act = repo ? [
     ['Follow', 'Every release, as a feed.', `${repo}/releases.atom`],
     said.discussions ? ['Talk', 'Questions and ideas.', `${repo}/discussions`] : null,
@@ -589,7 +591,8 @@ export function planMarkdown(plan) {
 function productMarkdown(item, ctx) {
   const lines = [`# ${item.name}`, '', ...HOW_TO_READ, '## Facts', ''];
   lines.push(`- Showcase: ${ctx.host}`, `- Version: ${item.tag || 'not released through the showcase'}${item.published ? ` (${item.published.slice(0, 10)})` : ''}`, `- Kind: ${item.kind}; theme: ${item.theme}${item.family ? `; family: ${item.family}` : ''}${item.series ? `; series: ${item.series}` : ''}; status: ${item.status}`);
-  if (item.repository) lines.push(`- Repository: https://github.com/${item.repository}`);
+  const liveRepo = liveRepository(ctx.facts, item.repository, item.record?.repository_id);
+  if (liveRepo) lines.push(`- Repository: https://github.com/${liveRepo}`);
   if (item.site) lines.push(`- Site: ${item.site}`);
   lines.push(...guideMarkdown(item));
   if (item.plan.reference) lines.push(`- Documentation: ${item.plan.reference}`);
@@ -643,7 +646,8 @@ function feed(items, ctx) {
   // a release is its tag: a card without one has nothing to tell a feed
   // a release under several names of one repository is one event: the main card of the repository tells it
   const main = ctx.show.rule.main;
-  const told = main ? items.filter((item) => { const same = items.filter((other) => other.repository === item.repository && other.tag === item.tag); return same.length === 1 || main(same) === item; }) : items;
+  const sameRepo = (a, b) => (a.record?.repository_id != null && b.record?.repository_id != null ? a.record.repository_id === b.record.repository_id : a.repository === b.repository);
+  const told = main ? items.filter((item) => { const same = items.filter((other) => sameRepo(other, item) && other.tag === item.tag); return same.length === 1 || main(same) === item; }) : items;
   const fresh = [...told].filter((item) => item.tag && item.published).sort((a, b) => cmp(b.published, a.published)).slice(0, 20);
   const entries = fresh.map((item) => `<entry><id>${esc(releaseId(ctx.type, item.record.repository_id, item.tag))}</id><title>${esc(item.title)} ${esc(item.tag)}${item.slogan ? `: ${esc(item.slogan)}` : ''}</title><updated>${esc(item.published)}</updated><link href="${attr(ctx.base)}${attr(item.path)}"/><summary>${esc(item.about)}</summary></entry>`).join('\n');
   return `<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom"><id>${esc(ctx.base)}</id><title>${esc(ctx.host)}: releases</title><updated>${esc(fresh[0]?.published || new Date(0).toISOString())}</updated><link href="${attr(ctx.base)}"/><link rel="self" href="${attr(ctx.base)}${ctx.assets}feed.xml"/><author><name>${esc(ctx.who)}</name></author>\n${entries}\n</feed>\n`;
@@ -705,7 +709,7 @@ export function buildCatalog(items, ctx, { head = () => '' } = {}) {
       palette: palette.map((entry) => ({ ...entry, href: up(entry.href) })),
       alternates: [{ type: 'text/markdown', href: 'index.md', title: 'This page as Markdown' }, { type: 'application/json', href: 'index.json', title: 'The record' }],
       headExtra: `<link rel="stylesheet" href="${back}${assets}kit/catalog.css">`, footLinks: foot(back),
-      jsonld: { '@context': 'https://schema.org', ...entity(item, item.tag, `${base}${item.path}`, item.passport, item.published) },
+      jsonld: { '@context': 'https://schema.org', ...entity({ ...item, repository: liveRepository(ctx.facts, item.repository, item.record?.repository_id) }, item.tag, `${base}${item.path}`, item.passport, item.published) },
     }));
     files.set(`${item.path}index.md`, productMarkdown(item, ctx));
     files.set(`${item.path}index.json`, `${JSON.stringify(productJson(item, ctx), null, 2)}\n`);

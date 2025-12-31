@@ -10,6 +10,7 @@ import { esc, attr, page, statusChip, VIEWS } from './shell.mjs';
 import { HOW_TO_READ, said, waysHtml, planMarkdown, guideHtml, guideMarkdown, stopIf, stopMarkdown } from './catalogs.mjs';
 import { compare } from './version.mjs';
 import { CheckError } from './showcase.mjs';
+import { factsFor, liveRepository, verifiedRepository } from './family.mjs';
 import { ruleOf } from './types/index.mjs';
 
 const DAY = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -33,16 +34,23 @@ const stopOf = (product) => ({ template: product.kind === 'template', install: p
 
 const ORIGIN = { published: 'published by the product’s own release', derived: 'derived once, when the showcase was filled; the next release replaces it' };
 
-// One product out of its cards in the showcases of the family. The canonical id is the repository, and the key of
-// its front door is the name of the repository.
+// Canonical grouping key: repository_id survives transfers and renames; fall back to owner/repo only when absent.
+const identityKey = (item) => (item.record?.repository_id != null ? `id:${item.record.repository_id}` : `repo:${String(item.repository).toLowerCase()}`);
+
+// One product out of its cards in the showcases of the family. The canonical identity is repository_id, and the key of
+// its front door is the name of the repository from the leading card.
 // A tag is the truth and an announcement is its witness: the changelog adds words to a version and never sets it.
 // The cards of a showcase a front door takes: one a repository, the main one where its type gives it several.
 function mainsOf(member) {
   const main = ruleOf(member.type)?.main;
   if (!main) return member.items;
   const groups = new Map();
-  for (const item of member.items) { if (!groups.has(item.repository)) groups.set(item.repository, []); groups.get(item.repository).push(item); }
-  return member.items.filter((item) => { const group = groups.get(item.repository); return group.length === 1 || main(group) === item; });
+  for (const item of member.items) {
+    const k = identityKey(item);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(item);
+  }
+  return member.items.filter((item) => { const group = groups.get(identityKey(item)); return group.length === 1 || main(group) === item; });
 }
 
 // Use the highest announced release per changelog. A changelog with only
@@ -68,48 +76,70 @@ function changelogChannels(entries) {
 // members: the showcases of cards, each { repository, type, view, site, host, items }, in the order of the family.
 export function passports(members, facts = {}, announcements = [], warnings = []) {
   const byRepo = new Map();
+  const bySlug = new Map();
+  const source = (item) => `${item.member.repository}/${item.file}`;
   for (const member of members) for (const item of mainsOf(member)) {
-    if (!byRepo.has(item.repository)) byRepo.set(item.repository, []);
-    byRepo.get(item.repository).push({ ...item, member });
+    const entry = { ...item, member };
+    const id = item.record?.repository_id;
+    if (id != null && item.repository) {
+      const slug = item.repository.toLowerCase();
+      const prev = bySlug.get(slug);
+      if (prev && prev.id !== id) throw new CheckError(`${item.repository}: conflicting repository ids in ${source(entry)} and ${prev.source}`);
+      if (!prev) bySlug.set(slug, { id, source: source(entry) });
+    }
+    const k = identityKey(item);
+    if (!byRepo.has(k)) byRepo.set(k, []);
+    byRepo.get(k).push(entry);
   }
   const out = [];
-  for (const [repository, items] of byRepo) {
+  for (const items of byRepo.values()) {
     const lead = [...items].sort((a, b) => Number(Boolean(b.tag)) - Number(Boolean(a.tag)) || newer(b.tag, a.tag) || (b.description ? 1 : 0) - (a.description ? 1 : 0)
       || members.indexOf(a.member) - members.indexOf(b.member) || a.path.localeCompare(b.path))[0];
+    const repository = lead.repository;
     const identity = items.find((item) => item.record.repository_id != null);
-    const source = (item) => `${item.member.repository}/${item.file}`;
     const metadata = (item) => JSON.stringify([item.kind, item.family, item.series, item.theme, item.site, item.guides?.human, item.guides?.agent]);
     for (const item of items) {
       if (item.record.repository_id != null && item.record.repository_id !== identity?.record.repository_id)
         throw new CheckError(`${repository}: conflicting repository ids in ${source(item)} and ${source(identity)}`);
+      if (item.repository !== repository)
+        warnings.push(`${repository} (repository ${identity?.record.repository_id}): repository name differs between ${source(lead)} (${repository}) and ${source(item)} (${item.repository})`);
       if (!newer(item.tag, lead.tag) && Boolean(item.tag) === Boolean(lead.tag) && metadata(item) !== metadata(lead))
         warnings.push(`${repository} ${lead.tag}: project metadata differs between ${source(lead)} (selected) and ${source(item)}`);
     }
+    const repositoryId = identity?.record.repository_id ?? null;
+    const verifiedRepo = verifiedRepository(facts, repositoryId);
+    const liveRepo = liveRepository(facts, repository, repositoryId);
+    const canonicalRepo = verifiedRepo || repository;
+    const name = canonicalRepo.split('/')[1];
+    const aliases = [...new Set(items.map((item) => item.repository.split('/')[1]).filter((alias) => alias && alias.toLowerCase() !== name.toLowerCase()))];
     const latest = lead.tag ? { version: lead.tag, published_at: lead.published, slogan: lead.slogan, notes: lead.release } : null;
     // a channel is named by its type; two showcases of one type are told apart by their repositories
     const twice = (item) => items.filter((other) => other.type === item.type).length > 1;
+    const templateLead = { ...lead, repository: liveRepo };
     const channels = items.map((item) => ({
       id: twice(item) ? `${item.type}:${item.member.repository}` : item.type, type: item.type, view: item.view, label: VIEWS[item.view].door, catalog: item.member.host, showcase: item.member.repository,
       name: item.name, file: item.file, path: item.path, page: `${item.member.site}/${item.path}`,
       version: item.tag, recorded_at: item.published, behind: latest && item.tag ? newer(latest.version, item.tag) > 0 : null,
-      record: item.profile, writer: item.writer, commands: lead.kind === 'template' ? [] : item.commands, plan: forProduct(item.plan, lead), facts: item.facts.filter(([, value]) => value),
+      record: item.profile, writer: item.writer, commands: lead.kind === 'template' ? [] : item.commands, plan: forProduct(item.plan, templateLead), facts: item.facts.filter(([, value]) => value),
     }));
     const told = announcements.filter((entry) => identity && entry.repository_id === identity.record.repository_id);
     const loudest = told.filter((entry) => entry.kind === 'release' && entry.tag).sort((a, b) => newer(b.tag, a.tag))[0];
     const announced = loudest ? { version: loudest.tag, published_at: loudest.published_at, slogan: loudest.slogan, url: loudest.url, ahead: !latest || newer(loudest.tag, latest.version) > 0 } : null;
     const stories = [...new Set(told.map((entry) => entry.story))].map((url) => ({ url, count: told.filter((entry) => entry.story === url).length }));
     const news = changelogChannels(told);
-    const about = facts[repository] || {};
-    const repo = `https://github.com/${repository}`;
+    const about = factsFor(facts, repository, repositoryId);
+    const repo = liveRepo ? `https://github.com/${liveRepo}` : null;
     const doors = [
       lead.site ? { id: 'learn', href: lead.site } : null,
-      { id: 'follow', href: `${repo}/releases.atom` },
-      about.discussions ? { id: 'talk', href: `${repo}/discussions` } : null,
-      about.issues !== false ? { id: 'report', href: `${repo}/issues/new/choose` } : null,
-      // a private report needs the repository to take them; a policy alone says how to report
-      about.private_reports ? { id: 'report-security', href: `${repo}/security/advisories/new` } : about.security_policy ? { id: 'security', href: `${repo}/security/policy` } : null,
-      about.funding ? { id: 'support', href: `${repo}?sponsor=1` } : null,
-      { id: 'source', href: repo },
+      ...(repo ? [
+        { id: 'follow', href: `${repo}/releases.atom` },
+        about.discussions ? { id: 'talk', href: `${repo}/discussions` } : null,
+        about.issues !== false ? { id: 'report', href: `${repo}/issues/new/choose` } : null,
+        // a private report needs the repository to take them; a policy alone says how to report
+        about.private_reports ? { id: 'report-security', href: `${repo}/security/advisories/new` } : about.security_policy ? { id: 'security', href: `${repo}/security/policy` } : null,
+        about.funding ? { id: 'support', href: `${repo}?sponsor=1` } : null,
+        { id: 'source', href: repo },
+      ] : []),
     ].filter(Boolean);
     const versions = new Map();
     for (const item of items) for (const entry of item.history) {
@@ -117,7 +147,7 @@ export function passports(members, facts = {}, announcements = [], warnings = []
       versions.get(entry.tag).channels.push(channels[items.indexOf(item)].id);
     }
     out.push({
-      id: `github.com/${repository}`, repository, repository_id: identity?.record.repository_id, name: repository.split('/')[1], title: lead.title, about: lead.about, description: lead.description || '',
+      id: `github.com/${canonicalRepo}`, repository: canonicalRepo, live_repository: liveRepo, repository_id: identity?.record.repository_id, name, aliases, title: lead.title, about: lead.about, description: lead.description || '',
       emoji: lead.emoji, icon: items.find((item) => item.icon)?.icon || null, site: lead.site, kind: lead.kind, theme: lead.theme, family: lead.family, series: lead.series, guides: lead.guides, status: lead.status, license: lead.license,
       fork: items.some((item) => item.fork), upstream: items.find((item) => item.upstream)?.upstream || null, archived: items.some((item) => item.archived),
       latest, announced, stories, drift: channels.some((channel) => channel.behind === true), channels: [...channels, ...news], doors, versions: [...versions.values()].sort((a, b) => newer(b.version, a.version)), sha: lead.record.sha || null,
@@ -288,7 +318,7 @@ export function passportPage(product, ctx) {
     alternates: [{ type: 'text/markdown', href: 'index.md', title: 'This page as Markdown' }, { type: 'application/json', href: 'index.json', title: 'The passport' }],
     headExtra: '<link rel="stylesheet" href="../kit/catalog.css"><link rel="stylesheet" href="../kit/landing.css">',
     footLinks: ctx.footLinks('../'),
-    jsonld: { '@context': 'https://schema.org', ...entity(product, product.latest?.version, `${ctx.site}/${product.name}/`, product.site, product.latest?.published_at) },
+    jsonld: { '@context': 'https://schema.org', ...entity({ ...product, repository: product.live_repository }, product.latest?.version, `${ctx.site}/${product.name}/`, product.site, product.latest?.published_at) },
   });
 }
 
