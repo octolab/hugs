@@ -16,8 +16,8 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-12-18T11:27:15Z
-updatedAt: 2026-12-24T11:55:40Z
-lastEditedAt: 2026-12-18T11:30:00Z
+updatedAt: 2026-12-25T11:02:52Z
+lastEditedAt: 2026-12-25T11:02:52Z
 closedAt: null
 ---
 
@@ -51,13 +51,13 @@ The page of the note of a released tag answers 200 when its release run is green
 
 ## Acceptance criteria
 
-- [ ] A release of Hugs publishes the page of its note in its own run, through the guard, and the page answers 200 when the run is green.
-- [ ] Publishing a note changes only the pages of the notes of Hugs (`changelog/` of the site and what lists them): no passport, no page of a product and no part of the landing page that comes from the showcases moves with it.
-- [ ] The announcement of the release is not written before the page of the note exists, or the run fails and names the page that does not answer: a green release never leaves a link to a 404.
+- [x] A release of Hugs publishes the page of its note in its own run, through the guard, and the page answers 200 when the run is green.
+- [x] Publishing a note changes only the pages of the notes of Hugs (`changelog/` of the site and what lists them): no passport, no page of a product and no part of the landing page that comes from the showcases moves with it.
+- [x] The announcement of the release is not written before the page of the note exists, or the run fails and names the page that does not answer: a green release never leaves a link to a 404.
 - [ ] The products the site shows are chosen by the maker: the family names its top products, in their order, and the landing page shows those, not every product of the showcases and not the newest releases. Where the choice is kept (`family.json`, or another file of the repository) and what happens to the pages of the products outside it is decided and written down.
 - [ ] A deploy of the whole site stays a separate action, asked for by hand, and says before it deploys which pages differ from the live site.
-- [ ] The deploy of a note and a deploy by hand take turns in one queue, and the guard still refuses a build older than the live site.
-- [ ] `AGENTS.md` says when each part of the site is deployed.
+- [x] The deploy of a note and a deploy by hand take turns in one queue, and the guard still refuses a build older than the live site.
+- [x] `AGENTS.md` says when each part of the site is deployed.
 
 ## Out of scope
 

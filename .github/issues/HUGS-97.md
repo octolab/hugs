@@ -16,8 +16,8 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-12-17T14:34:16Z
-updatedAt: 2026-12-17T14:34:16Z
-lastEditedAt: null
+updatedAt: 2026-12-25T11:03:06Z
+lastEditedAt: 2026-12-25T11:03:06Z
 closedAt: null
 ---
 
@@ -40,9 +40,9 @@ How a link step of a hub skill reports that it could not give a link, and what t
 - [ ] Hugs states the rule next to the contract: which outcomes of `link` are expected and which are failures, and what a release does on a failure.
 - [ ] A link step that fails for a reason other than "this channel has no record of the release yet" is seen in the run: an annotation that names the channel and the reason, and a line in the job summary.
 - [ ] The run of a release whose link step failed is not green, or the rule says why a green run without that link is right; the announcement in the changelog is not made without a link the release should carry.
-- [ ] A channel the project does not use, and a channel that has no record yet, give no failure and no warning.
+- [x] A channel the project does not use, and a channel that has no record yet, give no failure and no warning.
 - [ ] The link steps of the five skills follow the rule in the same words, and their connect scripts write them.
-- [ ] A test of each action covers a failed `link` and an expected empty one.
+- [x] A test of each action covers a failed `link` and an expected empty one.
 
 ## Out of scope
 

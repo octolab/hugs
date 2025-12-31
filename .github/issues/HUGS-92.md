@@ -16,8 +16,8 @@ state: CLOSED
 stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-09T17:47:10Z
-updatedAt: 2026-12-15T09:37:12Z
-lastEditedAt: null
+updatedAt: 2026-12-25T11:03:01Z
+lastEditedAt: 2026-12-25T11:03:01Z
 closedAt: 2026-12-15T09:37:12Z
 ---
 
@@ -42,10 +42,12 @@ The workflows of the hub actions and of the catalogs of the line that run on mac
 
 ## Acceptance criteria
 
-- [ ] A release and the publication of a release never wait for a macOS job; a macOS job that does not get a runner does not cancel or fail the release.
-- [ ] `main` is not red because a macOS job did not get a runner; a real failure on macOS is still visible and reported.
+- [x] A release and the publication of a release never wait for a macOS job; a macOS job that does not get a runner does not cancel or fail the release.
+- [x] `main` is not red because a macOS job did not get a runner; a real failure on macOS is still visible and reported.
 - [ ] Every macOS job of the line has a stated reason to run on macOS, and a bounded wait for a runner.
+  **Deferred:** The closing decision waived a bound on hosted queue time and made macOS runs manual. See https://github.com/octolab/hugs/issues/92#issuecomment-7730298104.
 - [ ] Each repository's AGENTS.md says which macOS jobs are hygiene and where their results are reported.
+  **Deferred:** The Brew and Install guides describe manual macOS hygiene but do not explicitly identify where to find its results.
 
 ## Out of scope
 

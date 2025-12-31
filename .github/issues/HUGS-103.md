@@ -15,8 +15,8 @@ state: CLOSED
 stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-22T15:02:15Z
-updatedAt: 2026-12-24T12:48:45Z
-lastEditedAt: null
+updatedAt: 2026-12-25T11:02:57Z
+lastEditedAt: 2026-12-25T11:02:57Z
 closedAt: 2026-12-24T12:48:45Z
 ---
 
@@ -36,13 +36,14 @@ A project may have separate instructions for people and agents. When a project m
 
 ## Acceptance criteria
 
-- [ ] A reader can find the members of a series in the family index, filter the cards of a showcase by series and follow a passport to every other member exactly once. Series with the same name in different families stay separate.
-- [ ] A project can publish either guide or both. Changing its website and publishing the card again moves the links with it, including when the site lives under a path prefix.
-- [ ] HTML, Markdown and JSON agree on the links. A template still offers to create a project first. Other products keep their own installation commands and versions.
+- [x] A reader can find the members of a series in the family index, filter the cards of a showcase by series and follow a passport to every other member exactly once. Series with the same name in different families stay separate.
+- [x] A project can publish either guide or both. Changing its website and publishing the card again moves the links with it, including when the site lives under a path prefix.
+- [x] HTML, Markdown and JSON agree on the links. A template still offers to create a project first. Other products keep their own installation commands and versions.
 - [ ] Before tagging v0.2.5, a full Pages deployment from the reviewed main commit and five showcase revisions reproduces the existing template links from the current cards alone. Release note delivery passes rehearsal against that deployment.
-- [ ] Cards without either new field remain valid. Before enabling the fields, all five actions can refresh their own cards without writing new keys. Both the site generator and the validator in each showcase accept the extended cards. Each deployment, its manifest and the Skills bundles pass verification.
-- [ ] All seven current cards of the three Go templates supply both guide paths. The links agree across all channels and the three passports. Version history and previous announcements are unchanged. The root Go module and release note delivery still work.
-- [ ] The family index groups go-module, go-tool and go-service under `series--typical-go` and Hugs with its five actions under `series--hugs`.
+  **Deferred:** The deployment on the exact v0.2.5 commit succeeded before the tag and CD required rehearsal before creating the release. The original pre-tag rehearsal artifacts have expired.
+- [x] Cards without either new field remain valid. Before enabling the fields, all five actions can refresh their own cards without writing new keys. Both the site generator and the validator in each showcase accept the extended cards. Each deployment, its manifest and the Skills bundles pass verification.
+- [x] All seven current cards of the three Go templates supply both guide paths. The links agree across all channels and the three passports. Version history and previous announcements are unchanged. The root Go module and release note delivery still work.
+- [x] The family index groups go-module, go-tool and go-service under `series--typical-go` and Hugs with its five actions under `series--hugs`.
 
 ## Out of scope
 

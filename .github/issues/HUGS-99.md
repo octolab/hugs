@@ -16,8 +16,8 @@ state: CLOSED
 stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-18T07:37:31Z
-updatedAt: 2026-12-25T09:43:02Z
-lastEditedAt: 2026-12-22T15:03:26Z
+updatedAt: 2026-12-25T11:03:10Z
+lastEditedAt: 2026-12-25T11:03:10Z
 closedAt: 2026-12-24T12:48:41Z
 ---
 
@@ -52,13 +52,14 @@ Try the build in one action first. Use it to settle the package exports and the 
 
 ## Acceptance criteria
 
-- [ ] Hugs owns one tested implementation of the project card, topic axes, Template flag and diagnostics. The package exports that implementation and its CUE schema from the same revision.
-- [ ] vanity-action, brew-action, install-action, skills-action and changelog-action consume the package. No action maintains a separate implementation of the shared rules or a copy of the Hugs schema in its source tree.
-- [ ] Changing the pinned Hugs revision and rebuilding refreshes both code and schema in `dist/` without a manual copy. Two clean builds produce identical files. CI detects stale output and checks the shipped CUE files byte for byte against the pinned package.
-- [ ] From a tagged checkout without `node_modules`, the Node 24 action and its CLI can validate a record from another working directory without downloading Hugs. Each accepts a valid fixture and rejects an invalid one.
+- [x] Hugs owns one tested implementation of the project card, topic axes, Template flag and diagnostics. The package exports that implementation and its CUE schema from the same revision.
+- [x] vanity-action, brew-action, install-action, skills-action and changelog-action consume the package. No action maintains a separate implementation of the shared rules or a copy of the Hugs schema in its source tree.
+- [x] Changing the pinned Hugs revision and rebuilding refreshes both code and schema in `dist/` without a manual copy. Two clean builds produce identical files. CI detects stale output and checks the shipped CUE files byte for byte against the pinned package.
+- [x] From a tagged checkout without `node_modules`, the Node 24 action and its CLI can validate a record from another working directory without downloading Hugs. Each accepts a valid fixture and rejects an invalid one.
 - [ ] All five actions agree on project fields and diagnostics for shared fixtures covering missing, single and conflicting `kind--` topics, the Template flag, descriptions with and without an emoji, and a non-HTTPS homepage.
-- [ ] The announcement of a template repository says `"kind": "template"` with no input, and the announcement of a repository with the topic `kind--service` says `"kind": "service"`.
-- [ ] Each action's guide explains how to update the pin, regenerate `dist/` and verify the result.
+  **Deferred:** The four card publishers share the full card diagnostics. Changelog covers the shared kind cases but does not compare the full card diagnostics for emoji and homepage.
+- [x] The announcement of a template repository says `"kind": "template"` with no input, and the announcement of a repository with the topic `kind--service` says `"kind": "service"`.
+- [x] Each action's guide explains how to update the pin, regenerate `dist/` and verify the result.
 
 ## Out of scope
 

@@ -16,8 +16,8 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-12-09T17:12:51Z
-updatedAt: 2026-12-09T17:12:51Z
-lastEditedAt: null
+updatedAt: 2026-12-25T11:02:59Z
+lastEditedAt: 2026-12-25T11:02:59Z
 closedAt: null
 ---
 
@@ -37,9 +37,9 @@ The hub actions of the line (install-action, brew-action, skills-action, vanity-
 
 ## Acceptance criteria
 
-- [ ] A publisher passes only `catalog-repository`; the site of the catalog reaches the card and the complementary links from the catalog's own declaration.
+- [x] A publisher passes only `catalog-repository`; the site of the catalog reaches the card and the complementary links from the catalog's own declaration.
 - [ ] A catalog that changes its site changes its own configuration only; no publisher changes an input, and the next build of every page shows the new address.
-- [ ] `link` of a publisher still works without the token of the catalog and without a network call it does not make today, or the change names the call and why it is acceptable.
+- [x] `link` of a publisher still works without the token of the catalog and without a network call it does not make today, or the change names the call and why it is acceptable.
 - [ ] The pages of the line (the catalogs and hugs.octolab.net) show the same addresses as before for the catalogs that did not move.
 
 ## Out of scope

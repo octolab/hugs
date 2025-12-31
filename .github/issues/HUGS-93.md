@@ -16,8 +16,8 @@ state: CLOSED
 stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-14T15:27:39Z
-updatedAt: 2026-12-15T09:16:03Z
-lastEditedAt: null
+updatedAt: 2026-12-25T11:03:04Z
+lastEditedAt: 2026-12-25T11:03:03Z
 closedAt: 2026-12-15T09:16:02Z
 ---
 
@@ -35,10 +35,10 @@ The deploy of every showcase of the line, and what Hugs gives them for it: one g
 
 ## Acceptance criteria
 
-- [ ] Hugs carries the guard: a deploy of a commit behind the live one is refused; a diverged commit goes live only when it is the head of `main`; a deployment that went live after the run started is not overwritten.
-- [ ] Every showcase of the line calls it before its Pages deploy; octolab/vanity drops its own copy.
-- [ ] A rewritten `main` does not stop a deploy, and the reason is visible in the run.
-- [ ] Each showcase's AGENTS.md says where the guard lives and what it refuses.
+- [x] Hugs carries the guard: a deploy of a commit behind the live one is refused; a diverged commit goes live only when it is the head of `main`; a deployment that went live after the run started is not overwritten.
+- [x] Every showcase of the line calls it before its Pages deploy; octolab/vanity drops its own copy.
+- [x] A rewritten `main` does not stop a deploy, and the reason is visible in the run.
+- [x] Each showcase's AGENTS.md says where the guard lives and what it refuses.
 
 ## Out of scope
 

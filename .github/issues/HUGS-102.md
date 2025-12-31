@@ -16,8 +16,8 @@ state: CLOSED
 stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-19T07:25:06Z
-updatedAt: 2026-12-24T12:48:43Z
-lastEditedAt: null
+updatedAt: 2026-12-25T11:02:54Z
+lastEditedAt: 2026-12-25T11:02:54Z
 closedAt: 2026-12-24T12:48:43Z
 ---
 
@@ -37,11 +37,11 @@ The projects count otherwise. The landing pages of octomation/go-module, octomat
 
 ## Acceptance criteria
 
-- [ ] The front door of a product lists every changelog that announced it among its channels, with the version it announced and the address of the announcement.
-- [ ] A changelog channel offers no command and is not a way to install: the plan of installation, `latest`, `drift` and `behind` are taken from the channels that deliver, and "announced, not delivered" keeps working.
-- [ ] `hub/README.md` and the rules for agents say what a channel is and that a changelog channel announces and does not deliver; the rule `announcement-is-not-a-channel` is reworded to match.
-- [ ] The number of channels on the page of octomation/go-module, octomation/go-tool and octomation/go-service in the family equals the number the landing pages of those templates show.
-- [ ] `check.mjs` holds the pages to it.
+- [x] The front door of a product lists every changelog that announced it among its channels, with the version it announced and the address of the announcement.
+- [x] A changelog channel offers no command and is not a way to install: the plan of installation, `latest`, `drift` and `behind` are taken from the channels that deliver, and "announced, not delivered" keeps working.
+- [x] `hub/README.md` and the rules for agents say what a channel is and that a changelog channel announces and does not deliver; the rule `announcement-is-not-a-channel` is reworded to match.
+- [x] The number of channels on the page of octomation/go-module, octomation/go-tool and octomation/go-service in the family equals the number the landing pages of those templates show.
+- [x] `check.mjs` holds the pages to it.
 
 ## Out of scope
 

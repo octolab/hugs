@@ -16,8 +16,8 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-12-17T14:34:20Z
-updatedAt: 2026-12-17T14:34:20Z
-lastEditedAt: null
+updatedAt: 2026-12-25T11:03:08Z
+lastEditedAt: 2026-12-25T11:03:08Z
 closedAt: null
 ---
 
@@ -38,7 +38,7 @@ How the job `hub` passes secrets to `cd.hub.yml`, and how `cd.hub.yml` declares 
 - [ ] Hugs states the rule next to the contract: the hub workflow declares the secrets it reads, and its caller passes them by name.
 - [ ] `cd.hub.yml` of the skills declares its secrets under `on.workflow_call.secrets`, and the job `hub` passes exactly these; `secrets: inherit` is in no template.
 - [ ] connect of every hub skill replaces `secrets: inherit` of a job `hub` it wrote before, and reports a job `hub` it cannot change.
-- [ ] A manual run of `cd.hub.yml`, which has no caller, still gets the secrets it reads.
+- [x] A manual run of `cd.hub.yml`, which has no caller, still gets the secrets it reads.
 - [ ] `command: check` of a hub action warns when the release workflow calls the hub workflow with `secrets: inherit`.
 - [ ] The projects connected by the skills are moved: no workflow of octomation/go-module, octomation/go-tool and octomation/go-service passes a secret the hubs do not read.
 
