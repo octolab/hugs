@@ -20,13 +20,14 @@ is at `<site of the family>/<name of the repository>/`.
 
 **Publisher.** The release workflow of a project. Its job `hub` calls
 `.github/workflows/cd.hub.yml`, where the job `links` gathers the link of
-every channel and one job per channel of cards (install, brew, vanity,
-skills) runs `publish` of its action. The skill of each channel writes its
-regions of this layout and its blocks of the project's `AGENTS.md`. The
-changelog is the exception: `cd.hub.yml` holds only its link region, which
-the skill of changelog-action writes, and the announcement runs in a job of
-the release workflow itself. A publisher mints a token of the GitHub App
-for the showcase; it never reads the showcase otherwise.
+every channel and one job per channel runs `publish` of its action. The
+skill of each channel writes its regions of this layout and its blocks of
+the project's `AGENTS.md`. For a changelog, a multi-channel publisher keeps
+`# hub:publish:changelog v1` in `cd.hub.yml` (receiving `links` as
+neighbours) alongside its link region, while a standalone project may keep
+`# hub:announce:changelog v1` in the release workflow without forced
+relocation; a project never runs both. A publisher mints a token of the
+GitHub App for the showcase; it never reads the showcase otherwise.
 
 **Action.** One per type, in octomation: `install-action`, `brew-action`,
 `vanity-action`, `skills-action`, `changelog-action`. Each has `check`

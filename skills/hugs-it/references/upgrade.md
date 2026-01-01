@@ -81,7 +81,10 @@ reader stops the update. Fix the reader or the incompatibility first.
 2. The publishers move their pins of the action. The skill of the channel
    rewrites the areas of `cd.hub.yml` and the blocks of `AGENTS.md` when the
    form changed; a plain bump is a pull request of Dependabot in the project.
-   For the changelog, the skill of changelog-action rewrites its link region.
+   For the changelog, the skill of changelog-action keeps its link region
+   and its one announcement region (`# hub:publish:changelog v1` in
+   `cd.hub.yml` or `# hub:announce:changelog v1` in the release workflow)
+   in place without creating a duplicate publisher.
 3. A card changes only with the next publication of its project. To publish
    again without a release, the project runs its `Hubs` workflow
    (`cd.hub.yml`) by hand; an empty tag means its latest stable release.

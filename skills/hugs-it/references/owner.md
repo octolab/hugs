@@ -124,8 +124,8 @@ lock:
 4. The maintainer tags `main`, signed and annotated:
    `git tag -s vX.Y.Z -F <message>`, and pushes the tag.
 5. `cd.yml` tests the tagged commit, checks the note, publishes an immutable
-   release, announces it in the changelogs, and its job `hub` publishes the
-   skill to the skills showcase.
+   release, and its job `hub` calls `cd.hub.yml` to publish the skill to the
+   skills showcase and announce the release in the changelogs.
 6. Each showcase moves its pin: [upgrade.md](upgrade.md).
 
 The agent writes the note and the lock; the maintainer commits and tags.

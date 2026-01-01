@@ -198,17 +198,19 @@ tags the next version; a released tag is immutable.
 
 After the release, its job `hub` calls `cd.hub.yml`, which publishes the
 skill `skills/hugs-it/` to the skills showcase with skills-action as the
-plugin `hugs-it`; the job `hub-check` of `pages.yml` runs `check` of
-skills-action on every push to `main` and pull request that changes the
-paths of `pages.yml`: the skill, the code of Hugs, `README.md`, the lock of
-the family or a workflow. `cd.yml` runs the same check at the tag before the
-release. Both checks name no showcase and hold no token of it: they check the
-skill itself, its frontmatter and its links, and say that the gate and the
-names were not checked. Only the check of `cd.yml` is given the tag, so only
-it holds `metadata.version` to the tag. Only the
-publication checks the right to publish: that octolab/hugs is admitted in
-`PUB_SKILLS` and that the name `hugs-it` is free or held by octolab/hugs in
-`ownership.yml` of the showcase. A green check before the release does not
-prove that right, and a publication refused for it comes after the release.
-A failed publication leaves the release as it is: rerun the job, or run
-`Hubs` by hand with the tag.
+plugin `hugs-it` and announces the release in the changelogs; the job
+`hub-check` of `pages.yml` runs `check` of skills-action on every push to
+`main` and pull request that changes the paths of `pages.yml`: the skill,
+the code of Hugs, `README.md`, the lock of the family or a workflow.
+`cd.yml` runs the same check at the tag before the release. Both checks run
+offline with zero network calls from `event-file: ${{ github.event_path }}`
+and take no showcase or token: they check the skill itself, its
+frontmatter, its links and the repository metadata from the event payload,
+leaving the gate and `ownership.yml` to publication. Only the check of
+`cd.yml` is given the tag, so only it holds `metadata.version` to the tag.
+Only the publication checks the right to publish: that octolab/hugs is
+admitted in `PUB_SKILLS` and that the name `hugs-it` is free or held by
+octolab/hugs in `ownership.yml` of the showcase. A green check before the
+release does not prove that right, and a publication refused for it comes
+after the release. A failed publication leaves the release as it is: rerun
+the job, or run `Hubs` by hand with the tag.
