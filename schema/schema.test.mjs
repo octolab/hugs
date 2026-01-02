@@ -265,3 +265,21 @@ test('a plugin owns an ordered list of unique skill names and its own version re
     assert.ok(errors('#SkillsVersion', { ...version, ref }).length, `accepted ${ref}`);
   }
 });
+
+test('only an embedded binary can declare a nonempty set of supported agents', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'hugs agents-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const sample = join(root, 'record.json');
+  const card = json(join(examples, 'example/skills/catalog/rocket/index.json'));
+  const errors = (surface) => {
+    writeFileSync(sample, JSON.stringify({ ...card, surface }));
+    return vetFiles(cue, '#SkillsRecord', schemas, [sample], { cwd: root });
+  };
+  for (const agents of [undefined, ['codex'], ['claude-code', 'antigravity', 'codex']]) {
+    assert.deepEqual(errors({ ...card.surface, agents }), []);
+  }
+  for (const agents of [null, [], ['other'], ['codex', 'codex'], 'codex', ['codex', 'unknown']]) {
+    assert.ok(errors({ ...card.surface, agents }).length, `accepted ${JSON.stringify(agents)}`);
+  }
+  assert.ok(errors({ embedded: false, binary: null, agents: ['codex'], mcp: false }).length);
+});

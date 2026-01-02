@@ -3,11 +3,11 @@
 import { breaks, esc } from './shell.mjs';
 
 /**
- * @typedef {{id: string, install: string, start?: string, stop?: string, remove?: string, update?: string, pin?: string}} Way
+ * @typedef {{id: string, with: string, install: string, start?: string, stop?: string, remove?: string, update?: string, pin?: string}} Way
  * @typedef {[Way, ...Way[]]} Ways
  * @typedef {{kind: 'create-project', instructions: string, source: string, guide: string, agents?: string} | {kind: 'stop', instructions: string, guide: null}} Goal
  * @typedef {{primary?: never, secondary?: never, ways: Ways} | {primary: Goal, secondary: {kind: 'install-demo'|'add-dependency', ways: Ways}, ways: []}} Plan
- * @typedef {{name: string, title: string, emoji: string, kind: string, about: string, tag: string|null, repository: string, path: string, plan: Plan & {platforms?: string[]|null}, record: {binaries?: string[], tool_version_range?: string}, skills: string[]|null}} Card
+ * @typedef {{name: string, title: string, emoji: string, kind: string, about: string, tag: string|null, repository: string, path: string, plan: Plan & {platforms?: string[]|null}, record: {binaries?: string[], tool_version_range?: string, surface?: {embedded: boolean}|null}, skills: string[]|null}} Card
  * @typedef {'install'|'brew'|'go'|'skills'} View
  * @typedef {{id: string, label: string, body: string}} Tab
  */
@@ -77,14 +77,14 @@ function brew(item, ways) {
 function skills(item, ways, binary) {
   const names = item.skills || [item.name];
   const learns = line(`<span class="c">your agent learns</span> ${names.map((name) => `<span class="k">${esc(item.name)}:${esc(name)}</span>`).join(' ')}`);
-  /** @param {string} id @param {string} label */
-  const agent = (id, label) => tab(id, label, comment(item.about) + command(method(ways, id).install) + gap + learns);
-  const tabs = [agent('claude', 'Claude Code'), agent('codex', 'Codex'), agent('skills', 'skills CLI')];
-  const embedded = ways.find((way) => way.id === 'binary');
-  if (binary) tabs.push(tab('binary', 'The binary', embedded
-    ? comment('the copy that matches the binary, offline') + command(embedded.install) + gap
+  const tabs = ways.filter((way) => !way.id.startsWith('binary-'))
+    .map((way) => tab(way.id, way.with, comment(item.about) + command(way.install) + gap + learns));
+  const embedded = ways.filter((way) => way.id.startsWith('binary-'));
+  if (binary) tabs.push(tab('binary', 'The binary', embedded.length
+    ? comment('choose one agent for the offline copy') + embedded.map((way) => command(way.install)).join('') + gap
       + line(`a skill written for <span class="k">${esc(item.tag)}</span>`) + line(`supports binaries <span class="k">${esc(item.record.tool_version_range || 'of its release')}</span>`)
-    : comment(`${item.title} does not carry its skill inside a binary`) + comment('install the skill through your agent instead') + command(method(ways, 'claude').install)));
+    : comment(item.record.surface?.embedded ? 'the record lists no supported agents for this binary' : 'no embedded copy is listed')
+      + comment('install the plugin with Antigravity') + command(method(ways, 'antigravity').install)));
   return tabs;
 }
 

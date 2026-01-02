@@ -76,6 +76,8 @@ import (
 	platforms!: [#SkillsPlatform, ...#SkillsPlatform] | null
 }
 
+#SkillsAgent: "antigravity" | "codex" | "claude-code"
+
 #SkillsSurface: {
 	// The binary installs the skills itself (`<binary> skill install`).
 	embedded!: bool
@@ -86,6 +88,8 @@ import (
 
 	if embedded {
 		binary!: #SkillName
+		// Explicit --agent values for this binary. Older cards give no capabilities.
+		agents?: [#SkillsAgent, ...#SkillsAgent] & list.UniqueItems()
 	}
 	if !embedded {
 		binary!: null

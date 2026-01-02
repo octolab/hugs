@@ -21,9 +21,9 @@ compatibility: >-
   local checkouts offline. Changes on GitHub run under the owner's own gh.
 metadata:
   author: octolab
-  version: "0.3.1"
+  version: "0.4.0"
   tool: hugs-it
-  tool-version-range: ">=0.3.1 <0.4.0"
+  tool-version-range: ">=0.4.0 <0.5.0"
   summary: Deploy and keep a family of Hugs showcases, read their refusals, and send each project to the skill of its channel.
   platforms: macos linux
 ---
@@ -33,13 +33,13 @@ metadata:
 The words of the domain, the records and the contract are in
 [references/domain.md](references/domain.md).
 
-| Type | Showcase of OctoLab | Action | Its skill |
+| Type | Showcase of OctoLab | Action | Plugin |
 | --- | --- | --- | --- |
-| install | octolab/install | octomation/install-action | `install-action@octolab` |
-| brew | octolab/homebrew-tap | octomation/brew-action | `brew-action@octolab` |
-| vanity | octolab/vanity | octomation/vanity-action | `vanity-action@octolab` |
-| skills | octolab/skills | octomation/skills-action | `skills-action@octolab` |
-| changelog | octolab/changelog | octomation/changelog-action | `changelog-action@octolab` |
+| install | octolab/install | octomation/install-action | `install-action` |
+| brew | octolab/homebrew-tap | octomation/brew-action | `brew-action` |
+| vanity | octolab/vanity | octomation/vanity-action | `vanity-action` |
+| skills | octolab/skills | octomation/skills-action | `skills-action` |
+| changelog | octolab/changelog | octomation/changelog-action | `changelog-action` |
 
 ## Route first
 
@@ -55,20 +55,22 @@ This skill never edits the files of a publisher: its `AGENTS.md`, its
 | A publisher admitted, a name moved, the lock, strict, a new domain | this skill: [references/owner.md](references/owner.md) |
 | Where everything stands | this skill: the survey below |
 
-The skill of a channel is a plugin of the OctoLab skills showcase:
-`claude plugin install install-action@octolab` after
-`claude plugin marketplace add octolab/skills`, and the same for
-`brew-action`, `vanity-action`, `skills-action` and `changelog-action`; or
-it is copied from
-`skills/<action>/` of the action's repository at a release tag. Hand over
-with the showcase the user named: those skills know no showcase of their
-own. When the skill is not installed, say so and name where it comes from.
+For one channel, install the plugin named in the table. For example,
+Antigravity can install the install-action skill directly from GitHub.
+
+```sh
+agy plugin install https://github.com/octolab/skills/tree/main/plugins/install-action
+```
+
+For the whole family use `plugins/hugs` instead. Pick one source per skill.
+When the skill is missing, say so and name its source. Hand over with the
+showcase the user named. A channel skill assumes no particular showcase.
 
 A multi-channel publisher keeps its changelog job
 (`# hub:publish:changelog v1`) in `cd.hub.yml`, where it passes `links` as
 neighbours, alongside its link region; a standalone project may keep
 `# hub:announce:changelog v1` in the release workflow instead, without
-forced relocation, and never runs both. `changelog-action@octolab` manages
+forced relocation, and never runs both. `changelog-action` manages
 both shapes. A changelog has no revoke:
 [references/owner.md](references/owner.md#revoke-a-project).
 
@@ -203,10 +205,23 @@ and what is deployed stays. The full table is in
 
 ## Getting this skill
 
-From the OctoLab skills showcase, `claude plugin install hugs-it@octolab`
-after `claude plugin marketplace add octolab/skills`, or copied from
-octolab/hugs at a release tag into the agent's skills directory:
+In Antigravity choose the standalone plugin or the family bundle. Repeat
+the same command to update the selected plugin.
 
 ```sh
-d="$(mktemp -d)" && gh api repos/octolab/hugs/tarball/<tag> | tar -xz -C "$d" && cp -R "$d"/*/skills/hugs-it ~/.claude/skills/ && rm -rf "$d"
+agy plugin install https://github.com/octolab/skills/tree/main/plugins/hugs-it
 ```
+
+```sh
+agy plugin install https://github.com/octolab/skills/tree/main/plugins/hugs
+```
+
+For a pinned standalone release use the showcase tag in place of `main`,
+for example `hugs-it--v0.3.1`. Older tags load by conversion from Claude
+Code format. A bundle follows `main` and has no version.
+
+Other ways to install the standalone plugin include
+
+- Codex with `codex plugin marketplace add octolab/skills && codex plugin add hugs-it@octolab`
+- Claude Code with `claude plugin marketplace add octolab/skills && claude plugin install hugs-it@octolab`
+- The skills CLI with `npx skills add octolab/skills/plugins/hugs-it --skill hugs-it`

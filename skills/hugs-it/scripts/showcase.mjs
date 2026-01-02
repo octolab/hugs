@@ -68,7 +68,7 @@ export const TYPES = {
     paths: ['catalog/**', 'history/**', 'plugins/**', '.claude-plugin/**'],
     gate: 'PUB_SKILLS',
     layout: [
-      ['`plugins/<tool>/`', 'octomation/skills-action: the plugin, its provenance and the copy of every skill'],
+      ['`plugins/<tool>/`', 'octomation/skills-action: native Antigravity and Claude manifests, provenance and one shared tree of skills'],
       ['`catalog/<tool>/`', 'octomation/skills-action: the card'],
       ['`history/<tool>/<tag>.json`', 'octomation/skills-action: one file per version'],
       ['`.claude-plugin/marketplace.json`', 'the header by hand, its name the marketplace of `hugs.json`; the entries by octomation/skills-action'],

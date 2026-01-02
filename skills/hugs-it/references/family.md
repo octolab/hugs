@@ -51,7 +51,10 @@ node <this skill>/scripts/showcase.mjs --type <type> --site https://<host> --hug
 
 Choose a signed release of the channel action that accepts `command: vet`. Give its peeled commit to `--reader`.
 Skills adds `--marketplace <name>`, and `--owner <name>` for the owner in
-the header of `.claude-plugin/marketplace.json`.
+the header of `.claude-plugin/marketplace.json`. Antigravity installs each
+`plugins/<tool>` directly from GitHub. It needs no second marketplace.
+Use a skills-action reader that accepts both plugin manifests before
+publishing native plugins or building bundles with Hugs v0.4.0 or later.
 
 The starter is a showcase with no records, and `check` passes it. It holds:
 

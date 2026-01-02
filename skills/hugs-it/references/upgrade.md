@@ -5,6 +5,23 @@ publishers. A reader goes before a writer: every definition of the contract
 is closed, so a reader older than a field refuses a document that carries
 it. Run the survey before and after.
 
+## Native skills in v0.4.0
+
+The skills showcase has two readers. Its skills-action validator checks
+manifests, while Hugs reads the cards and writes the bundles.
+
+1. Shorten any skill body over 24,000 UTF-8 bytes upstream and publish a
+   new release. Check the bundle index too.
+2. Upgrade the showcase's skills-action reader to accept native manifests
+   alongside Claude ones. Keep legacy plugins readable during migration.
+3. Move the Hugs pins and regenerate the bundles together. Verify both
+   manifests and the source and copy digests. Install from the GitHub
+   plugin directory with Antigravity and verify the native source.
+4. Move the publishers to a compatible skills-action. Only declare
+   `binary-agents` after both readers accept `surface.agents`. Republish
+   current entries on `main`, then require native manifests. Keep old
+   showcase tags intact.
+
 ## Optional card fields in v0.2.5
 
 A card can join a series within its family with one `series--<slug>` topic. Any project can supply one or both relative guide paths in `.github/hugs.json`, for example `{"guides":{"human":"docs/","agent":"docs/agents/"}}`. Remove or adapt the declaration in a generated project. The family index links the series and passports link to other members. Membership grants no permission to install anything.

@@ -14,6 +14,7 @@ import { addressed } from './guard.mjs';
 import { compare } from './version.mjs';
 import { factsFor, liveRepository, lineOf, neighborsOf, passportOf } from './family.mjs';
 import { tapOf } from './types/brew.mjs';
+import { PLUGIN_METHODS } from './types/skills.mjs';
 import { CheckError } from './showcase.mjs';
 
 const THEMES = { agents: ['Agents', 'Tools that run or set up your coding agents.'], 'dev-workflow': ['Developer workflow', 'Repositories, releases and the commands around them.'], knowledge: ['Knowledge', 'Your notes, archives and messages, on your machine.'], productivity: ['Productivity', 'Deadlines, tasks and the daily routine.'], 'go-toolkit': ['Go toolkit', 'Libraries, templates and tools for Go projects.'], platform: ['Platform', 'What the line itself is made of.'] };
@@ -173,10 +174,12 @@ export const WAYS = {
   brew: { label: 'brew', tool: 'brew' },
   'go-install': { label: 'go install', tool: 'go', part: (command) => target(command).split('/').pop(), note: GO },
   'go-get': { label: 'go get', tool: 'go', part: target, note: GO },
-  claude: { label: 'Claude Code', tool: 'claude', note: SKILL },
-  codex: { label: 'Codex', tool: 'codex', note: SKILL },
-  skills: { label: 'skills CLI', tool: 'npx', note: SKILL },
-  binary: { label: (command) => command.split(' ')[0], tool: (command) => command.split(' ')[0], note: (command) => `The way with ${command.split(' ')[0]} is what its publisher declares; the catalog does not verify it.` },
+  ...Object.fromEntries(Object.entries(PLUGIN_METHODS).map(([id, { label, tool }]) => [id, { label, tool, note: SKILL }])),
+  ...Object.fromEntries(Object.values(PLUGIN_METHODS).filter(({ agent }) => agent).map(({ agent, label }) => [`binary-${agent}`, {
+    label: (command) => `${command.split(' ')[0]} · ${label}`,
+    tool: (command) => command.split(' ')[0],
+    note: (command) => `The publisher declares which agents ${command.split(' ')[0]} supports.`,
+  }])),
 };
 const of = (value, command) => (typeof value === 'function' ? value(command) : value);
 const either = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} or ${list[list.length - 1]}` : list[0]);
@@ -317,7 +320,7 @@ const INSTRUMENT_TITLE = { install: 'Compose the line', brew: 'From install to u
 function instrument(view, items, ctx) {
   const featured = items.filter((item) => item.status === 'active' && item.published).sort((a, b) => cmp(b.published, a.published)).slice(0, 4);
   if (!featured.length) return '';
-  const binary = featured.some((item) => actionOf(item.plan).ways.some((way) => way.id === 'binary'));
+  const binary = featured.some((item) => item.record.surface?.embedded === true);
   const title = esc(INSTRUMENT_TITLE[view]);
   const terminals = featured.map((item, pick) => {
     const tabs = view === 'go' ? readers(item, ctx.base, productMarkdown(item, ctx).split('\n').slice(0, 5)) : operations(view, item, binary);

@@ -134,9 +134,9 @@ test('the skill: every link stays inside it and leads to a file', () => {
 test('the skill: nothing in it that a showcase or an agent would take for its own', () => {
   for (const rel of walk(SKILL)) {
     assert.ok(!lstatSync(join(SKILL, rel)).isSymbolicLink(), `${rel}: a link`);
-    // the skills CLI finds every SKILL.md, and a nested .github or .claude-plugin looks like a repository or a plugin
+    // the skills CLI finds every SKILL.md, and a nested .github or plugin manifest looks like a repository or a plugin
     assert.ok(rel === 'SKILL.md' || !rel.endsWith('SKILL.md'), `${rel}: a second SKILL.md`);
-    assert.ok(!rel.split('/').some((part) => part === '.github' || part === '.claude-plugin'), `${rel}: a dot folder of GitHub or of a plugin`);
+    assert.ok(!rel.split('/').some((part) => part === '.github' || part === '.antigravity-plugin' || part === '.claude-plugin'), `${rel}: a dot folder of GitHub or of a plugin`);
   }
 });
 

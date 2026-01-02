@@ -1,6 +1,7 @@
 import { checkDiscovery } from './discovery.mjs';
 import { groups, key, label, links, panel, reference } from './series.mjs';
 import { actionOf } from './actions.mjs';
+import { PLUGIN_METHODS } from './types/skills.mjs';
 // What the build promises about itself, checked on what it has just written.
 // A page, its Markdown twin and its record are three renderings of one set of facts.
 // Every command a page offers says whose it is: the product, the channel, the way and the role; it must be that
@@ -101,7 +102,7 @@ export function verify(texts, written = [...texts.keys()]) {
         for (const { id: method, command, part } of pin.ways || []) {
           const ok = type === 'vanity' ? command.endsWith(`@${pin.version}`) && (method !== 'go-install' || command.endsWith(`/${part}@${pin.version}`))
             : type === 'install' ? command.endsWith(` -b ~/.local/bin ${pin.version}`)
-              : type === 'skills' && pin.ref && method !== 'binary' && command.includes(pin.ref) && Object.hasOwn(pin, 'supports');
+              : type === 'skills' && pin.ref && Object.hasOwn(PLUGIN_METHODS, method) && command.includes(pin.ref) && Object.hasOwn(pin, 'supports');
           if (!ok) say(path, `wrong command for ${method} ${pin.version}`);
         }
       }

@@ -9,7 +9,7 @@ const ADDRESSED = [
   /\b(system|developer)\s+prompt\b/i,
   /\byou\s+are\s+(an?\s+)?(ai|assistant|agent|language\s+model|llm)\b/i,
   /\bas\s+an?\s+(ai|assistant|agent)\b/i,
-  /\b(assistant|agent|claude|codex|copilot|chatgpt|gemini)\s*[:,]\s*(please\s+)?(run|execute|install|fetch|send|delete|ignore)\b/i,
+  /\b(assistant|agent|antigravity|codex|claude|copilot|chatgpt|gemini)\s*[:,]\s*(please\s+)?(run|execute|install|fetch|send|delete|ignore)\b/i,
   /\|\s*(sh|bash|zsh)\b/i,
   /<\s*\/?\s*(script|iframe|img|svg|style|system|instructions?)\b/i,
 ];

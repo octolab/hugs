@@ -135,7 +135,7 @@ test('write builds a bundle: copies, a renamed copy, the index, the plugin, the 
   assert.equal(done.marketplace, true);
   assert.deepEqual(done.warnings, []);
   const dir = join(root, 'plugins', 'crew');
-  assert.deepEqual([...tree(dir).keys()].sort(), ['.claude-plugin/plugin.json', 'README.md', 'bundle.json', 'skills/crew/SKILL.md', 'skills/reminders/SKILL.md', 'skills/transfer/SKILL.md', 'skills/walk/SKILL.md', 'skills/walk/references/steps.md'].sort());
+  assert.deepEqual([...tree(dir).keys()].sort(), ['.antigravity-plugin/plugin.json', '.claude-plugin/plugin.json', 'README.md', 'bundle.json', 'skills/crew/SKILL.md', 'skills/reminders/SKILL.md', 'skills/transfer/SKILL.md', 'skills/walk/SKILL.md', 'skills/walk/references/steps.md'].sort());
   // a copy under its own name is the source byte for byte; a renamed one differs only in the value of name
   assert.equal(read(dir, 'skills/reminders/SKILL.md'), read(root, 'plugins/reminders/skills/reminders/SKILL.md'));
   const sync = read(root, 'plugins/reminders/skills/sync/SKILL.md');
@@ -144,6 +144,7 @@ test('write builds a bundle: copies, a renamed copy, the index, the plugin, the 
   assert.equal(read(dir, 'skills/walk/SKILL.md'), read(root, 'plugins/pilot/skills/pilot/SKILL.md').replace('name: pilot', 'name: "walk"'));
   // the plugin: no version, the author of the marketplace
   assert.deepEqual(json(dir, '.claude-plugin/plugin.json'), { name: 'crew', description: 'The skills of the crew: reminders and releases.', author: { name: 'OctoLab', url: 'https://www.octolab.org/' } });
+  assert.equal(read(dir, '.antigravity-plugin/plugin.json'), read(dir, '.claude-plugin/plugin.json'));
   // bundle.json: the source digest is the provenance digest, the copy digest is the copy's
   const record = json(dir, 'bundle.json');
   assert.deepEqual(Object.keys(record), ['schema', 'bundle', 'builder', 'skills']);
@@ -163,7 +164,10 @@ test('write builds a bundle: copies, a renamed copy, the index, the plugin, the 
   assert.match(index, /^\| `crew:walk` \| `pilot:pilot` \| Walks a release from tag to announcement\. \|$/m);
   // the README: how to install, the members, the rules and the reasons
   const readme = read(dir, 'README.md');
+  assert.deepEqual([...readme.matchAll(/^```sh\n(\w+)/gm)].map((m) => m[1]), ['agy', 'codex', 'claude', 'npx']);
   for (const line of [
+    'agy plugin install https://github.com/octolab/skills/tree/main/plugins/crew',
+    'run the same command again to update',
     'claude plugin marketplace add octolab/skills && claude plugin install crew@octolab',
     'codex plugin marketplace add octolab/skills && codex plugin add crew@octolab',
     "npx skills add octolab/skills/plugins/crew --skill '*'",
@@ -179,6 +183,46 @@ test('write builds a bundle: copies, a renamed copy, the index, the plugin, the 
   assert.ok(read(root, '.claude-plugin/marketplace.json').endsWith('}\n'));
   // and the showcase now passes check
   assert.deepEqual((await run(root, 'check')).changed, []);
+});
+
+test('the native manifest is required in generated bundles, with no extra files or drift', async () => {
+  const root = await crew();
+  await run(root);
+  const file = 'plugins/crew/.antigravity-plugin/plugin.json';
+  const source = read(root, 'plugins/crew/bundle.json');
+  for (const change of [
+    () => rmSync(join(root, file)),
+    () => put(root, file, '{'),
+    () => put(root, file, format({ ...json(root, file), version: '1.0.0' })),
+    () => put(root, 'plugins/crew/.antigravity-plugin/other.json', '{}'),
+  ]) {
+    change();
+    await assert.rejects(run(root, 'check'), /plugins\/crew\/ is not the bundle crew/);
+    assert.deepEqual((await run(root)).changed, ['crew']);
+    assert.equal(read(root, 'plugins/crew/bundle.json'), source);
+  }
+});
+
+test('a copy and the generated index must fit in Antigravity before write, check or plan', async () => {
+  const root = await crew();
+  const publish = (body, description = 'Starts a release.') => tool(root, 'pilot', {
+    pilot: { 'SKILL.md': `---\r\nname: pilot\r\ndescription: ${description}\r\n---\r\n\u0085 ${body} \r\n` },
+  });
+  const limit = 'я'.repeat(11998) + 'a\r\nb';
+  publish(limit);
+  await run(root);
+  await run(root, 'check');
+  const dir = join(root, 'plugins/crew');
+  const before = tree(dir);
+  for (const mode of ['write', 'check', 'plan']) {
+    publish(limit + '!');
+    await assert.rejects(run(root, mode), /walk\/SKILL.md .*24001 UTF-8 bytes/);
+    publish('ok', 'x'.repeat(24000));
+    await assert.rejects(run(root, mode), /crew\/SKILL.md: the body is .*above the Antigravity limit/);
+    assert.deepEqual(tree(dir), before);
+  }
+  publish('\ufeff' + limit);
+  await assert.rejects(run(root), /walk\/SKILL.md .*24003 UTF-8 bytes/);
 });
 
 test('two builds give the same bytes, and a build of a built showcase changes nothing', async () => {

@@ -41,6 +41,12 @@ The next number of the contract is only for a change that breaks a reader of the
 
 A contract evolves, it does not start over: the next number reads the one before it, with a warning that names the document and says to publish it again, as long as Hugs has the step between the two (`hub/contract.mjs`). A document with no step to the current number is refused, and so is one of a later number than Hugs reads. The package holds only the current number: Hugs reads a document of an earlier one as the current one before `cue vet`.
 
+## Embedded skills
+
+An embedded skill may declare the agents its binary installer supports. For example, `"surface": {"embedded": true, "binary": "rocket", "agents": ["codex", "claude-code"], "mcp": false}` enables an offline `rocket skill install --agent` command for each listed agent. The optional `agents` list accepts `antigravity`, `codex` and `claude-code`, each at most once. Omit the list when capabilities are unknown. A non-embedded surface cannot declare agents.
+
+The field stays on the card. A history entry pins the plugin and a neighbour links to the plugin. Neither claims to know the installed binary. Update the showcase readers and publisher's shared package before enabling `binary-agents` in a project.
+
 ## Project guides
 
 A card can carry `project.guides` with `human`, `agent` or both. Each value is a path relative to `project.url`, treated as a directory. For example, `{"human":"start/","agent":"readers/agent.md"}` at `https://example.org/tools` points to `https://example.org/tools/start/` and `https://example.org/tools/readers/agent.md`. The project owns these paths. A change of the homepage moves both links when the card is published again.

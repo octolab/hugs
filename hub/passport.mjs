@@ -367,7 +367,7 @@ export const productSchema = (site) => ({
                 items: {
                   type: 'object', required: ['id', 'with', 'install'],
                   properties: {
-                    id: { type: 'string', description: 'The id of the command in the record: curl, wget, brew, go-install, go-get, claude, codex, skills, binary.' }, with: { type: 'string', description: 'The tool this way needs.' }, part: { type: 'string', description: 'What this way installs, when every way installs its own part.' },
+                    id: { type: 'string', description: 'The id of the command in the record: curl, wget, brew, go-install, go-get, antigravity, codex, claude, skills, binary-antigravity, binary-codex, binary-claude-code.' }, with: { type: 'string', description: 'The tool this way needs.' }, part: { type: 'string', description: 'What this way installs, when every way installs its own part.' },
                     install: { type: 'string' }, start: { type: 'string' }, open: { type: 'string', description: 'Opens what was started.' }, update: { type: 'string' }, check: { type: 'string', description: 'Shows that the install worked.' }, pin: { type: 'string', description: 'Installs this version and no other.' }, stop: { type: 'string', description: 'Stops what was started.' }, remove: { type: 'string' },
                   },
                 },

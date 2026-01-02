@@ -9,7 +9,7 @@
 // and plan, after write, gives the difference from the commit of the checkout as one JSON for a commit.
 //
 // A bundle plugins/<bundle>/:
-//   .claude-plugin/plugin.json  name, description and the author of the marketplace; no version
+//   .antigravity-plugin/plugin.json and .claude-plugin/plugin.json share one versionless description
 //   skills/<key>/               a byte copy of plugins/<plugin>/skills/<skill>/; when the key is not the name of the
 //                               skill, only the value of name in the frontmatter of SKILL.md is replaced
 //   skills/<bundle>/SKILL.md    the index: what the bundle holds
@@ -18,6 +18,7 @@
 // A bundle carries no date, no version of a source and no commit: it changes only with the bytes of a source, the
 // declaration or the texts of Hugs. A difference only in the builder is no difference.
 
+import { isUtf8 } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
@@ -25,6 +26,7 @@ import { spawnSync } from 'node:child_process';
 import { CheckError, REPOSITORY, vetter, vetRead } from './showcase.mjs';
 import { UPGRADES, admit } from './contract.mjs';
 import { BUILDER } from './release.mjs';
+import { PLUGIN_METHODS, installOf } from './types/skills.mjs';
 
 export const MODES = ['write', 'check', 'plan'];
 export const MARKETPLACE = '.claude-plugin/marketplace.json';
@@ -88,6 +90,25 @@ function linesOf(bytes) {
   return out;
 }
 
+function frontmatterOf(source, where) {
+  const lines = linesOf(Buffer.isBuffer(source) ? source : Buffer.from(source, 'utf8'));
+  if (lines[0]?.text !== '---') fail(where, 'has no frontmatter: it starts with a --- line');
+  const close = lines.findIndex((line, index) => index > 0 && line.text === '---');
+  if (close < 0) fail(where, 'has no closing --- line of its frontmatter');
+  return { lines, close };
+}
+
+// agy 1.6.5 loads 24,000 UTF-8 bytes between the first and last non-whitespace characters.
+// Count the original line endings. JavaScript trim() would also discard a leading or trailing U+FEFF.
+function checkBody(bytes, where) {
+  if (!bytes) fail(where, 'is missing');
+  if (!isUtf8(bytes)) fail(where, 'is not UTF-8');
+  const { lines, close } = frontmatterOf(bytes, where);
+  const body = bytes.subarray(lines[close].end).toString('utf8');
+  const size = Buffer.byteLength(body.match(/\P{White_Space}(?:.*\P{White_Space})?/su)?.[0] ?? '');
+  if (size > 24000) fail(where, `the body is ${size} UTF-8 bytes, above the Antigravity limit of 24000`);
+}
+
 // A top-level field of the frontmatter of a SKILL.md, read as publish of skills-action reads it
 // (schema/frontmatter.mjs there): a line `key:`, one or more spaces, and the rest of the line; the rest is a block
 // scalar when it is exactly > >- | or |-, its lines indented by two characters of white space (white space as
@@ -100,10 +121,7 @@ const blank = (text) => text.trim() === '';
 const indent = (text) => text.length - text.trimStart().length;
 const bytesOf = (text) => Buffer.byteLength(text, 'utf8');
 export function fieldOf(source, key, where = 'SKILL.md') {
-  const lines = linesOf(Buffer.isBuffer(source) ? source : Buffer.from(source, 'utf8'));
-  if (lines[0]?.text !== '---') fail(where, 'has no frontmatter: it starts with a --- line');
-  const close = lines.findIndex((line, index) => index > 0 && line.text === '---');
-  if (close < 0) fail(where, 'has no closing --- line of its frontmatter');
+  const { lines, close } = frontmatterOf(source, where);
   let found = null;
   for (let i = 1; i < close; i += 1) {
     const { text: line } = lines[i];
@@ -205,34 +223,19 @@ function indexOf(name, description, members) {
 }
 
 function readmeOf(name, description, members, { hub, marketplace }) {
-  const own = `${name}@${marketplace}`;
+  const methods = installOf(hub, marketplace, name, null);
   return [
     `# ${name}`,
     '',
     description,
     '',
-    `This plugin is a bundle of the skills showcase ${hub}: Hugs builds it (\`hugs bundle\`) from the skills the tools of the showcase published, and builds it again when one of them changes. Nobody edits it by hand.`,
+    `Hugs builds this bundle from the skills published in ${hub}. The showcase rebuilds it when a source changes.`,
     '',
     '## Install',
     '',
-    'Claude Code:',
+    'Choose one method. For Antigravity, run the same command again to update the bundle.',
     '',
-    '```sh',
-    `claude plugin marketplace add ${hub} && claude plugin install ${own}`,
-    '```',
-    '',
-    'Codex:',
-    '',
-    '```sh',
-    `codex plugin marketplace add ${hub} && codex plugin add ${own}`,
-    '```',
-    '',
-    'The skills CLI, by the path of the plugin:',
-    '',
-    '```sh',
-    `npx skills add ${hub}/plugins/${name} --skill '*'`,
-    '```',
-    '',
+    ...methods.flatMap(({ id, command }) => [`### ${PLUGIN_METHODS[id].label}`, '', '```sh', command, '```', '']),
     '## Skills',
     '',
     '| Skill | Copy of | What it does |',
@@ -242,15 +245,15 @@ function readmeOf(name, description, members, { hub, marketplace }) {
     '',
     '## Names',
     '',
-    `Each skill is a byte copy of the folder of its source, \`plugins/<plugin>/skills/<skill>/\` of the showcase. When its name in the bundle is not the name of the source, only the value of \`name\` in the frontmatter of its \`SKILL.md\` is replaced, and every other byte stays: a copy may still name itself by the name of its source in its text. \`bundle.json\` records the source of every skill, the digest of the source and the digest of the copy (octolab-skill-sha256-v1).`,
+    `Hugs copies each skill from \`plugins/<plugin>/skills/<skill>/\`. A renamed copy changes only \`name\` in the frontmatter of \`SKILL.md\`, so its instructions may still mention the original name. \`bundle.json\` records the source of each skill and the digests of both the source and the copy (octolab-skill-sha256-v1).`,
     '',
     '## Why an index skill',
     '',
-    `No canon asks for \`${name}:${name}\`. The Agent Skills specification (https://agentskills.io/specification) requires only the name and the description of a skill and has no entry or index skill; Claude Code needs no main skill in a plugin and names its skills \`<plugin>:<skill>\`; Codex needs none either. The index is here so that an agent that sees the bundle can tell what it holds.`,
+    `The skill \`${name}:${name}\` lists the bundled skills. The [Agent Skills specification](https://agentskills.io/specification) requires only a name and description for each skill.`,
     '',
     '## Why there is no version',
     '',
-    'Neither `plugin.json` nor the entry of the marketplace carries a version. Claude Code then tracks the git commit of the marketplace: every commit of the showcase is a new version of the bundle to it, which does no harm. Codex installs the bundle as the version `local`. The skills CLI follows the skills it installed one by one: a skill the bundle gains later arrives only with another `npx skills add`; and of skills of one name it takes the first by the order of the marketplace, which is why the bundles stand after the tools there.',
+    'The bundle follows its sources on `main`. Antigravity installs the plugin directory directly. Both plugin manifests and the marketplace entry omit the version. Claude Code tracks the marketplace commit, and Codex uses `local`. Run `npx skills add` again to pick up new skills with the skills CLI.',
     '',
   ].join('\n');
 }
@@ -419,12 +422,17 @@ export function desired(root, config, { repository, builder = BUILDER } = {}) {
         const text = kept.get('SKILL.md') ?? Buffer.alloc(0);
         about = firstSentence((() => { try { return fieldOf(text, 'description')?.value ?? ''; } catch { return ''; } })());
       }
+      checkBody(copy.get('SKILL.md'), `${at}/skills/${key}/SKILL.md (from ${from})`);
       for (const [rel, bytes] of copy) files.set(`skills/${key}/${rel}`, bytes);
       record[key] = entry;
       members.push({ key, from, about });
     }
-    files.set(`skills/${name}/SKILL.md`, Buffer.from(indexOf(name, description, members)));
-    files.set('.claude-plugin/plugin.json', Buffer.from(format({ name, description, ...(market.owner ? { author: market.owner } : {}) })));
+    const index = Buffer.from(indexOf(name, description, members));
+    checkBody(index, `${at}/skills/${name}/SKILL.md`);
+    files.set(`skills/${name}/SKILL.md`, index);
+    const manifest = Buffer.from(format({ name, description, ...(market.owner ? { author: market.owner } : {}) }));
+    files.set('.antigravity-plugin/plugin.json', manifest);
+    files.set('.claude-plugin/plugin.json', manifest);
     files.set('README.md', Buffer.from(readmeOf(name, description, members, { hub, marketplace: config.marketplace })));
     files.set('bundle.json', Buffer.from(format({ schema: SCHEMA, bundle: name, builder, skills: record })));
     bundles.push({ name, description, files });

@@ -88,11 +88,15 @@ A bundle and each skill in it are named as a skill (1 to 64 of `a-z0-9` and sing
 
 | File | What it holds |
 | --- | --- |
-| `.claude-plugin/plugin.json` | The name, the description and the `owner` of the marketplace as `author`; no version. |
-| `skills/<name>/` | A byte copy of `plugins/<plugin>/skills/<skill>/`. When the name is not the skill's, the value of `name` in the frontmatter of `SKILL.md` is replaced by its bytes, in any form `publish` of skills-action accepts (plain, quoted, a block scalar), and every other byte stays, one that is no UTF-8 too. |
+| `.antigravity-plugin/plugin.json`, `.claude-plugin/plugin.json` | The same versionless manifest with the name, description and marketplace owner as author. |
+| `skills/<name>/` | A byte copy of `plugins/<plugin>/skills/<skill>/`. When the name is not the skill's, the value of `name` in the frontmatter of `SKILL.md` is replaced by its bytes, in any form `publish` of skills-action accepts (plain, quoted, a block scalar), and every other byte stays. |
 | `skills/<bundle>/SKILL.md` | The index: the bundle's own skill, which only tells what it holds, a row per skill with the first sentence of its source. |
-| `README.md` | How to install it with Claude Code, Codex and the skills CLI, what it holds, the rule of names, and why it has an index and no version. |
+| `README.md` | How to install it with Antigravity, Codex, Claude Code and the skills CLI, what it holds, the rule of names, and why it has an index and no version. |
 | `bundle.json` | `{"schema": 1, "bundle", "builder": "octolab/hugs@vX.Y.Z", "skills": {"<name>": {"from": "<plugin>:<skill>", "source", "copy"}}}`: the digests (octolab-skill-sha256-v1) of the source, the one its `provenance.json` records, and of the copy. |
+
+All modes check the body of every copied `SKILL.md`, including retained copies and the generated index. Antigravity 1.6.5 loads at most 24,000 UTF-8 bytes after frontmatter and trimming outer Unicode whitespace. Internal line endings count as stored. A larger body stops the build before it writes anything. Shorten the source in a new release or reduce the index by shortening the first sentence of member descriptions.
+
+The showcase must pin a skills-action reader that understands both manifests before upgrading the builder. Its `vet` checks the published plugin inventory. During migration a source plugin may still have only its Claude manifest. The builder always generates both manifests in a fresh bundle. Rebuild the bundles when moving the Hugs pin so `--mode check` compares the new output.
 
 A generated name or description is in double quotes. A bundle holds no date, no version of a source and no commit: it changes with the bytes of a source, the declaration or the texts of Hugs, and a difference only in `builder` is no difference. Its entry in the marketplace, `{name, description, source: "./plugins/<bundle>"}`, stands after every other entry; the other entries stay as they are.
 
@@ -144,6 +148,12 @@ The site of a family also carries the release notes of Hugs: the stream of relea
 Every root publishes `robots.txt`, `sitemap.xml` and `llms.txt`. Follow the JSON twin and its local `$schema`. Follow `items[].record` or `products[].passport` before choosing an action. At a template, `install` and `plan.ways` are empty. Check `plan.primary` first. A separate request for a demo or dependency opens `plan.secondary`. A reader that unconditionally selects the first command must change before it consumes these documents.
 
 Read `stop_if`. For a precise version, use only an entry of the chosen action's `exact` list with a matching part, method and platform. Check the tool range of that same release for a skill. An empty list (including Homebrew) cannot satisfy the request. A release announcement proves no installation method. Any project can declare a human guide, an agent guide or both in its [card](../schema/README.md#project-guides). A record and a passport expose the resolved URLs as `guides.human` and `guides.agent` when supplied. These links do not change installation commands. For a template, `primary.guide` opens the human guide or falls back to the repository. An agent guide also appears as `primary.agents` when supplied.
+
+### Skill installation
+
+The first method is Antigravity. It installs `https://github.com/<owner>/<showcase>/tree/main/plugins/<tool>` directly with `agy plugin install`. Repeat that command to update. An exact install uses the recorded `<tool>--<tag>` in place of `main`. The tool name identifies the plugin even if its first skill shares a name with one from another plugin. Codex, Claude Code and the skills CLI read the same skill tree.
+
+For each [declared binary agent](../schema/README.md#embedded-skills) the current plan adds one offline alternative. The binary never pins a version. An older card without that list offers the plugin methods alone.
 
 ### Catalog tabs
 
