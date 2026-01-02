@@ -11,7 +11,7 @@ export function installOf(hub, marketplace, tool, skills, surface = null) {
   return [
     { id: 'claude', command: `claude plugin marketplace add ${hub} && claude plugin install ${own}` },
     { id: 'codex', command: `codex plugin marketplace add ${hub} && codex plugin add ${own}` },
-    { id: 'skills', command: `npx skills add ${hub} ${skills.map((skill) => `--skill ${skill}`).join(' ')}` },
+    { id: 'skills', command: `npx skills add ${hub}/plugins/${tool} ${skills.map((skill) => `--skill ${skill}`).join(' ')}` },
     ...(surface?.embedded === true ? [{ id: 'binary', command: `${surface.binary} skill install --agent claude-code` }] : []),
   ];
 }
@@ -22,7 +22,7 @@ export function versionOf(hub, marketplace, tool, ref, skills) {
   return [
     { id: 'claude', command: `claude plugin marketplace add ${hub}#${ref} && claude plugin install ${own}` },
     { id: 'codex', command: `codex plugin marketplace add ${hub} --ref ${ref} && codex plugin add ${own}` },
-    { id: 'skills', command: `npx skills add ${hub}#${ref} ${skills.map((skill) => `--skill ${skill}`).join(' ')}` },
+    { id: 'skills', command: `npx skills add ${hub}/plugins/${tool}#${ref} ${skills.map((skill) => `--skill ${skill}`).join(' ')}` },
   ];
 }
 

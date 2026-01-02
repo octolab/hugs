@@ -7,13 +7,16 @@
 //   cue vet -c -d '#SkillsVersion' schema/*.cue history/<tool>/<tag>.json
 package hugs
 
-import "strings"
+import (
+	"list"
+	"strings"
+)
 
 // A release of a tool, vX.Y.Z without leading zeros, never a pre-release.
 #SkillsTag: =~"^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
 
-// The name of a tool or a skill, as the Agent Skills format allows it.
-#SkillName: =~"^[a-z0-9]+(-[a-z0-9]+)*$" & strings.MaxRunes(64)
+// The name of a tool or a skill, excluding digits alone.
+#SkillName: =~"^[a-z0-9]+(-[a-z0-9]+)*$" & !~"^[0-9]+$" & strings.MaxRunes(64)
 
 #SkillsPlatform: "macos" | "linux" | "windows"
 
@@ -34,8 +37,9 @@ import "strings"
 	tag!: #SkillsTag
 	// The picture, next to the card. skills carries no icon.
 	thumb!: "thumb.png" | null
-	// The skills of the tool, the main one first; its name is project.name.
-	skills!: [#Skill & {name: project.name}, ...#Skill]
+	// The skills of the tool, the main one first. project.name names the plugin.
+	skills!: [#Skill, ...#Skill]
+	_names:  [for skill in skills {skill.name}] & list.UniqueItems()
 	// The versions of the tool the skills support.
 	tool_version_range!: #Line
 	// The platforms of the tool; null when not declared.
@@ -111,9 +115,14 @@ import "strings"
 	written_by!: #WrittenBy
 	// The showcase tag the action set for this version, <tool>--<tag>; null
 	// when it set none.
-	ref!: "\(skills[0])--\(tag)" | null
+	ref!: string | null
+	if ref != null {
+		// The history directory supplies the actual plugin name at check time.
+		_parts: strings.Split(ref, "--") & [#SkillName, tag]
+	}
+
 	// The skills of the version, the main one first.
-	skills!: [#SkillName, ...#SkillName]
+	skills!: [#SkillName, ...#SkillName] & list.UniqueItems()
 	// The versions of the tool the skills support; null when not known.
 	tool_version_range!: #Line | null
 
@@ -133,5 +142,5 @@ import "strings"
 	type!: "skills"
 	name!: #SkillName
 	// The names of the skills, the main one first.
-	skills!: [#SkillName, ...#SkillName]
+	skills!: [#SkillName, ...#SkillName] & list.UniqueItems()
 }

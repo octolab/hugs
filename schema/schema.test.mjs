@@ -241,3 +241,27 @@ for (const [name, definition, reason] of NEGATIVE) {
     assert.match(report, reason);
   });
 }
+
+test('a plugin owns an ordered list of unique skill names and its own version ref', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'hugs skills-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const sample = join(root, 'record.json');
+  const errors = (definition, record) => {
+    writeFileSync(sample, JSON.stringify(record));
+    return vetFiles(cue, definition, schemas, [sample], { cwd: root });
+  };
+  const plugin = join(examples, 'example/skills');
+  const card = json(join(plugin, 'catalog/pilot/index.json'));
+  const version = json(join(plugin, 'history/pilot/v0.2.0.json'));
+  const neighbor = { type: 'skills', name: 'pilot', showcase: 'example/skills', tag: version.tag };
+  for (const [definition, record] of [['#SkillsRecord', card], ['#SkillsVersion', version], ['#SkillsRef', neighbor]]) {
+    const withNames = (names) => ({ ...record, skills: record === card ? names.map((name, i) => ({ ...card.skills[i], name })) : names });
+    for (const names of [['cli'], ['cli', 'review']]) assert.deepEqual(errors(definition, withNames(names)), []);
+    for (const names of [[], ['cli', 'cli'], ['CLI'], ['123'], ['a--b'], ['x'.repeat(65)]]) {
+      assert.ok(errors(definition, withNames(names)).length, `${definition} accepted ${JSON.stringify(names)}`);
+    }
+  }
+  for (const ref of ['123--v0.2.0', 'pilot--v0.2.1', 'pilot--v0x2x0', 'bad--name--v0.2.0', 'X--v0.2.0', 'x'.repeat(65) + '--v0.2.0', 'pilot']) {
+    assert.ok(errors('#SkillsVersion', { ...version, ref }).length, `accepted ${ref}`);
+  }
+});

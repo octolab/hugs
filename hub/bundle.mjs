@@ -262,17 +262,25 @@ const readJson = (root, rel) => {
 };
 const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-// The skills a tool published, by its provenance.json: name → digest, as skills-action writes it, of one skill
-// (digest) or of several (skills); null when the record is not one.
+// The first entry must agree with the primary path and digest.
+// Only a single same-name skill may omit the map.
 const DIGEST = /^sha256:[0-9a-f]{64}$/;
+const SKILL_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 function publishedOf(record, tool) {
-  if (!record || typeof record !== 'object' || Array.isArray(record) || record.tool !== tool) return null;
-  let published;
-  if (record.skills !== undefined) {
-    if (!record.skills || typeof record.skills !== 'object' || Array.isArray(record.skills)) return null;
-    published = new Map(Object.entries(record.skills).map(([name, skill]) => [name, skill?.digest]));
-  } else published = new Map([[tool, record.digest?.value]]);
-  return published.has(tool) && [...published.values()].every((digest) => typeof digest === 'string' && DIGEST.test(digest)) ? published : null;
+  if (record?.schema !== 1 || record.tool !== tool || record.digest?.algorithm !== 'octolab-skill-sha256-v1') return null;
+  const { value } = record.digest;
+  if (typeof value !== 'string' || !DIGEST.test(value)) return null;
+  const path = record.source?.path;
+  if (record.skills === undefined) return path === `skills/${tool}` ? new Map([[tool, value]]) : null;
+  if (!record.skills || typeof record.skills !== 'object' || Array.isArray(record.skills)) return null;
+  const published = new Map();
+  for (const [name, skill] of Object.entries(record.skills)) {
+    if (name.length > 64 || /^[0-9]+$/.test(name) || !SKILL_NAME.test(name) || skill?.path !== `skills/${name}`) return null;
+    if (typeof skill.digest !== 'string' || !DIGEST.test(skill.digest)) return null;
+    if (!published.size && (path !== skill.path || value !== skill.digest)) return null;
+    published.set(name, skill.digest);
+  }
+  return published.size ? published : null;
 }
 
 // The paths the command reads and writes stand as plain folders and files, never as links: a link would take the

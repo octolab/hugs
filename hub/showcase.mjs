@@ -165,6 +165,10 @@ export async function check(root, repository, { vet, upgrades = UPGRADES } = {})
   for (const entry of versions) {
     entry.version = read.get(entry.file);
     entry.key = posix.dirname(entry.file).slice('history/'.length);
+    if (rule.type === 'skills' && entry.version.ref !== null) {
+      const expected = `${entry.key}--${entry.version.tag}`;
+      if (entry.version.ref !== expected) fail(entry.file, `names ref ${entry.version.ref}, expected ${expected}`);
+    }
     if (posix.basename(entry.file) !== `${entry.version.tag}.json`) fail(entry.file, `is the file of ${entry.version.tag}, and a file of a version is named <tag>.json`);
   }
   for (const entry of announcements) {

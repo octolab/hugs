@@ -31,15 +31,16 @@ const showcase = () => { const root = mkdtempSync(join(scratch, 'showcase-')); c
 const declare = (root, bundles) => { const config = json(root, 'hugs.json'); if (bundles) config.bundles = bundles; else delete config.bundles; put(root, 'hugs.json', format(config)); };
 // A tool as publish of skills-action writes it: its skills, its provenance with their digests, its entry appended.
 function tool(root, name, skills) {
-  const record = { schema: 1, tool: name, version: '1.0.0', source: { repository: `acme/${name}`, tag: 'v1.0.0', commit: 'a'.repeat(40), path: `skills/${name}` } };
+  const [primary] = Object.keys(skills);
+  const record = { schema: 1, tool: name, version: '1.0.0', source: { repository: `acme/${name}`, tag: 'v1.0.0', commit: 'a'.repeat(40), path: `skills/${primary}` } };
   rmSync(join(root, 'plugins', name, 'skills'), { recursive: true, force: true });
   const digests = {};
   for (const [skill, files] of Object.entries(skills)) {
     for (const [rel, text] of Object.entries(files)) put(root, `plugins/${name}/skills/${skill}/${rel}`, text);
     digests[skill] = digestOf(filesOf(join(root, 'plugins', name, 'skills', skill), skill));
   }
-  record.digest = { algorithm: 'octolab-skill-sha256-v1', value: digests[name] };
-  if (Object.keys(skills).length > 1) record.skills = Object.fromEntries(Object.entries(digests).map(([skill, digest]) => [skill, { path: `skills/${skill}`, digest }]));
+  record.digest = { algorithm: 'octolab-skill-sha256-v1', value: digests[primary] };
+  if (primary !== name || Object.keys(skills).length > 1) record.skills = Object.fromEntries(Object.entries(digests).map(([skill, digest]) => [skill, { path: `skills/${skill}`, digest }]));
   record.publisher = 'octomation/skills-action@v0.4.1';
   put(root, `plugins/${name}/provenance.json`, format(record));
   put(root, `plugins/${name}/.claude-plugin/plugin.json`, format({ name, version: '1.0.0', description: `The tool ${name}.` }));
@@ -570,4 +571,38 @@ test('the example showcase of skills holds its bundle as built', async () => {
   const done = await bundle({ root: EXAMPLE, repository: 'example/skills', mode: 'check', vet });
   assert.deepEqual(done.bundles, ['crew']);
   assert.deepEqual(done.warnings, []);
+});
+
+test('bundles resolve renamed primaries by plugin and verify the provenance map', async () => {
+  const root = showcase();
+  const cli = (name) => ({ 'SKILL.md': skillMd('cli', `Runs ${name}.`) });
+  tool(root, 'pilot', { cli: cli('pilot') });
+  tool(root, 'rocket', { cli: cli('rocket'), review: { 'SKILL.md': skillMd('review', 'Checks a launch.') } });
+  declare(root, { crew: { description: 'Two tools.', skills: { fly: 'pilot:cli', launch: 'rocket:cli' } } });
+  await run(root);
+  await run(root, 'check');
+  assert.match(read(root, 'plugins/crew/skills/fly/SKILL.md'), /Runs pilot/);
+  assert.match(read(root, 'plugins/crew/skills/launch/SKILL.md'), /Runs rocket/);
+  assert.match(read(root, 'plugins/crew/skills/crew/SKILL.md'), /Runs rocket/);
+  const file = 'plugins/pilot/provenance.json';
+  const original = json(root, file);
+  for (const change of [
+    (p) => { delete p.skills; },
+    (p) => { p.skills = {}; },
+    (p) => { p.skills.cli.path = 'skills/pilot'; },
+    (p) => { p.skills = { review: { path: 'skills/review', digest: p.digest.value }, ...p.skills }; },
+    (p) => { p.source.path = 'skills/123'; p.skills = { 123: { path: p.source.path, digest: p.digest.value } }; },
+    (p) => { p.skills['bad--name'] = { path: 'skills/bad--name', digest: p.digest.value }; },
+    (p) => { p.digest.algorithm = 'other'; },
+    (p) => { p.digest.value = 'sha256:' + '0'.repeat(64); },
+    (p) => { p.skills.cli.digest = p.digest.value = 'invalid'; },
+  ]) {
+    const broken = structuredClone(original);
+    change(broken);
+    put(root, file, format(broken));
+    await assert.rejects(run(root), /is not a record of the skills of pilot/);
+  }
+  put(root, file, format(original));
+  appendFileSync(join(root, 'plugins/pilot/skills/cli/SKILL.md'), 'changed');
+  await assert.rejects(run(root), /is not what its tool published/);
 });

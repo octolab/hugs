@@ -242,3 +242,14 @@ The guard holds while the deploys of a showcase take turns in one concurrency gr
 | `take.mjs` | Reads the facts of the repositories. |
 | `deploy.mjs` | The guard of a deploy to GitHub Pages. |
 | `serve.mjs` | A local server that answers like GitHub Pages: an unknown address gets the `404.html` of the site, with status 404. |
+
+## Rolling out ordered skills in v0.3.1
+
+The plugin keeps its `tool`, admission, marketplace name, `catalog/<tool>/` address and `<tool>--<tag>` ref. The first entry of the ordered list supplies the primary digest. A version with no showcase tag keeps `ref: null`. CUE validates the tag and the plugin name syntax. The showcase checks the name against the history directory for every version, including older releases.
+
+In `plugins/<tool>/provenance.json`, `source.path` names `skills/<primary>` and `digest.value` is that skill's digest under `octolab-skill-sha256-v1`. For multiple skills or one differently named skill, `skills` maps each name to its `path` and `digest`. The first key names the primary. Tool and skill names cannot consist entirely of digits. Bundles select `<tool>:<skill>` and verify the selected bytes. A bundle keeps its own generated index.
+
+1. Before signing v0.3.1 on reviewed main, run the repository tests, check the skill and release note with the pinned actions in `cd.yml`, and rehearse note delivery as described above. Check the current skills checkout with both `check` and `bundle --mode check`. Let CD deliver the release and verify the note.
+2. Pin the released Hugs commit in showcase checks, builds and bundle jobs. Verify the existing catalog and bundle before enabling new records. Update the publisher's reader and package pins, rebuild and release skills-action with the new input.
+3. Move check, link and publish to that action together. Remove `extra-skills` and include the primary in `skills`. Use `tool: reminders` with `skills: reminders sync`, or `tool: maintainer` with `skills: cli review release contribute`. A single different name is valid. Omission means one same-name skill.
+4. Publish renamed skills on a new release. Verify the plugin's card, scoped CLI commands and bundle sources. Leave earlier releases, binary contents and showcase tags intact.

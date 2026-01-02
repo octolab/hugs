@@ -131,7 +131,7 @@ test('skills: the hub is the showcase, the marketplace comes from hugs.json, and
   assert.deepEqual(plan('example/skills', 'catalog/pilot/'), [
     { id: 'claude', with: 'Claude Code', install: 'claude plugin marketplace add example/skills && claude plugin install pilot@example', pin: 'claude plugin marketplace add example/skills#pilot--v0.2.0 && claude plugin install pilot@example' },
     { id: 'codex', with: 'Codex', install: 'codex plugin marketplace add example/skills && codex plugin add pilot@example', pin: 'codex plugin marketplace add example/skills --ref pilot--v0.2.0 && codex plugin add pilot@example' },
-    { id: 'skills', with: 'skills CLI', install: 'npx skills add example/skills --skill pilot --skill pilot-review', pin: 'npx skills add example/skills#pilot--v0.2.0 --skill pilot --skill pilot-review' },
+    { id: 'skills', with: 'skills CLI', install: 'npx skills add example/skills/plugins/pilot --skill pilot --skill pilot-review', pin: 'npx skills add example/skills/plugins/pilot#pilot--v0.2.0 --skill pilot --skill pilot-review' },
   ]);
   assert.deepEqual(plan('example/skills', 'catalog/rocket/').at(-1), { id: 'binary', with: 'rocket', install: 'rocket skill install --agent claude-code' });
 });
@@ -200,7 +200,7 @@ test('a neighbour is quoted with the commands of its own showcase', () => {
   assert.deepEqual(neighbors.map((entry) => [entry.type, entry.page, entry.install.map((way) => way.command)]), [
     ['brew', 'https://brew.example.org/catalog/rocket/', ['brew install --formula example/tap/rocket']],
     ['vanity', 'https://go.example.org/rocket/', ['go install go.example.org/rocket/cmd/rocket@v1.2.0']],
-    ['skills', 'https://skills.example.org/catalog/rocket/', ['claude plugin marketplace add example/skills && claude plugin install rocket@example', 'codex plugin marketplace add example/skills && codex plugin add rocket@example', 'npx skills add example/skills --skill rocket']],
+    ['skills', 'https://skills.example.org/catalog/rocket/', ['claude plugin marketplace add example/skills && claude plugin install rocket@example', 'codex plugin marketplace add example/skills && codex plugin add rocket@example', 'npx skills add example/skills/plugins/rocket --skill rocket']],
     ['changelog', 'https://changelog.example.org/catalog/rocket/', []],
   ]);
   const page = read('example/install', 'catalog/rocket/index.html');
@@ -1916,4 +1916,26 @@ test('diffManifest, formatDiff and baselineFor distinguish bootstrap, expired re
     findLiveDeployment(async (path) => (path.startsWith('deployments?environment=') ? (path.endsWith('page=1') ? page1 : []) : [{ state: 'failure' }])),
     (err) => err instanceof NoLiveDeploymentError,
   );
+});
+
+test('two plugins can each install and pin their own cli skill', async () => {
+  const repository = 'example/skills';
+  const root = copyOf(repository);
+  const out = mkdtempSync(join(scratch, 'ordered-'));
+  const plugins = [['pilot', 'v0.2.0'], ['rocket', 'v1.2.0']];
+  for (const [tool, tag] of plugins) {
+    edit(join(root, 'catalog', tool, 'index.json'), (card) => { card.skills[0].name = 'cli'; });
+    edit(join(root, 'history', tool, `${tag}.json`), (version) => { version.skills[0] = 'cli'; });
+  }
+  await buildShowcase({ root, repository, out, family: EXAMPLE_LOCK, facts: {}, vet });
+  for (const [tool, tag] of plugins) {
+    const { plan } = JSON.parse(readFileSync(join(out, 'catalog', tool, 'index.json'), 'utf8'));
+    const cli = plan.ways.find((way) => way.id === 'skills');
+    const flags = tool === 'pilot' ? '--skill cli --skill pilot-review' : '--skill cli';
+    assert.equal(cli.install, `npx skills add example/skills/plugins/${tool} ${flags}`);
+    assert.equal(cli.pin, `npx skills add example/skills/plugins/${tool}#${tool}--${tag} ${flags}`);
+    assert.ok(plan.ways[0].pin.endsWith(`claude plugin install ${tool}@example`));
+  }
+  edit(join(root, 'history/pilot/v0.1.0.json'), (version) => { version.ref = 'rocket--v0.1.0'; });
+  await assert.rejects(check(root, repository, { vet }), /expected pilot--v0\.1\.0/);
 });
