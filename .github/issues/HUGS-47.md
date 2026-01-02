@@ -3,7 +3,7 @@ code: HUGS-47
 id: MDU6SXNzdWUzMjYwMDc2NzY=
 databaseId: 326007676
 number: 47
-url: https://github.com/octopot/hugs/issues/47
+url: https://github.com/octolab/hugs/issues/47
 title: "create click links"
 issueType: null
 labels: []

@@ -3,7 +3,7 @@ code: HUGS-44
 id: MDU6SXNzdWUzMjU3NjM3MTc=
 databaseId: 325763717
 number: 44
-url: https://github.com/octopot/hugs/issues/44
+url: https://github.com/octolab/hugs/issues/44
 title: "add link to quay and docker hub for services"
 issueType: null
 labels: []

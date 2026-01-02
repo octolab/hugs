@@ -3,7 +3,7 @@ code: HUGS-21
 id: MDU6SXNzdWUzMjQ1MDQyOTA=
 databaseId: 324504290
 number: 21
-url: https://github.com/octopot/hugs/issues/21
+url: https://github.com/octolab/hugs/issues/21
 title: "add solution section"
 issueType: null
 labels: []

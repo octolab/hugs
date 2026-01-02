@@ -3,7 +3,7 @@ code: HUGS-63
 id: MDU6SXNzdWUzMjg3NDA1NDI=
 databaseId: 328740542
 number: 63
-url: https://github.com/octopot/hugs/issues/63
+url: https://github.com/octolab/hugs/issues/63
 title: "manifest.json"
 issueType: null
 labels:

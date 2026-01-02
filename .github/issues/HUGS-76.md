@@ -3,7 +3,7 @@ code: HUGS-76
 id: MDU6SXNzdWUzMzkyMzQ3NDA=
 databaseId: 339234740
 number: 76
-url: https://github.com/octopot/hugs/issues/76
+url: https://github.com/octolab/hugs/issues/76
 title: "Improvements, first step"
 issueType: null
 labels:

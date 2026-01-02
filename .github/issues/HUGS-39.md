@@ -3,7 +3,7 @@ code: HUGS-39
 id: MDU6SXNzdWUzMjU1ODgwMzE=
 databaseId: 325588031
 number: 39
-url: https://github.com/octopot/hugs/issues/39
+url: https://github.com/octolab/hugs/issues/39
 title: "fix page layout"
 issueType: null
 labels: []

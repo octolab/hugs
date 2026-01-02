@@ -3,7 +3,7 @@ code: HUGS-81
 id: MDU6SXNzdWUzNDkwNDkyMjA=
 databaseId: 349049220
 number: 81
-url: https://github.com/octopot/hugs/issues/81
+url: https://github.com/octolab/hugs/issues/81
 title: "remove designmodo promotion"
 issueType: null
 labels:
@@ -26,6 +26,6 @@ closedAt: 2018-08-26T09:09:47Z
 
 they provide terrible customer service
 
-<!-- 2018-08-25T18:54Z https://github.com/octopot/hugs/issues/81#issuecomment-415989374
+<!-- 2018-08-25T18:54Z https://github.com/octolab/hugs/issues/81#issuecomment-415989374
 replace it by creative-tim
 -->

@@ -3,7 +3,7 @@ code: HUGS-29
 id: MDU6SXNzdWUzMjQ2Mzg3ODE=
 databaseId: 324638781
 number: 29
-url: https://github.com/octopot/hugs/issues/29
+url: https://github.com/octolab/hugs/issues/29
 title: "add make demo target"
 issueType: null
 labels: []

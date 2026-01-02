@@ -3,7 +3,7 @@ code: HUGS-16
 id: MDU6SXNzdWUzMjQwODk4Mzc=
 databaseId: 324089837
 number: 16
-url: https://github.com/octopot/hugs/issues/16
+url: https://github.com/octolab/hugs/issues/16
 title: "create hugs promo page"
 issueType: null
 labels: []

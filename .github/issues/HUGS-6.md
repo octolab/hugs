@@ -3,7 +3,7 @@ code: HUGS-6
 id: MDU6SXNzdWUzMjI1Mzk3MjE=
 databaseId: 322539721
 number: 6
-url: https://github.com/octopot/hugs/issues/6
+url: https://github.com/octolab/hugs/issues/6
 title: "integrate kamilsk/passport"
 issueType: null
 labels: []
@@ -25,6 +25,6 @@ closedAt: 2018-05-17T14:52:23Z
 
 
 
-<!-- 2018-05-17T14:52Z https://github.com/octopot/hugs/issues/6#issuecomment-389894801
+<!-- 2018-05-17T14:52Z https://github.com/octolab/hugs/issues/6#issuecomment-389894801
 done
 -->

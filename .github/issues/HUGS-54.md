@@ -3,7 +3,7 @@ code: HUGS-54
 id: MDU6SXNzdWUzMjY1ODM1NDY=
 databaseId: 326583546
 number: 54
-url: https://github.com/octopot/hugs/issues/54
+url: https://github.com/octolab/hugs/issues/54
 title: "add check to the list"
 issueType: null
 labels: []

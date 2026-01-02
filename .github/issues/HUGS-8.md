@@ -3,7 +3,7 @@ code: HUGS-8
 id: MDU6SXNzdWUzMjI1Mzk5MDM=
 databaseId: 322539903
 number: 8
-url: https://github.com/octopot/hugs/issues/8
+url: https://github.com/octolab/hugs/issues/8
 title: "init site structure"
 issueType: null
 labels: []
@@ -28,6 +28,6 @@ closedAt: 2018-05-17T16:07:05Z
 - [x] `kamilsk/passport` promo page
 - [x] `hugs` promo page
 
-<!-- 2018-05-17T16:07Z https://github.com/octopot/hugs/issues/8#issuecomment-389920930
+<!-- 2018-05-17T16:07Z https://github.com/octolab/hugs/issues/8#issuecomment-389920930
 done
 -->

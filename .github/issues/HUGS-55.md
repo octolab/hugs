@@ -3,7 +3,7 @@ code: HUGS-55
 id: MDU6SXNzdWUzMjY1ODM4MzE=
 databaseId: 326583831
 number: 55
-url: https://github.com/octopot/hugs/issues/55
+url: https://github.com/octolab/hugs/issues/55
 title: "add main call to action"
 issueType: null
 labels: []

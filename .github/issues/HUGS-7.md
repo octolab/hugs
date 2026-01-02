@@ -3,7 +3,7 @@ code: HUGS-7
 id: MDU6SXNzdWUzMjI1Mzk3OTk=
 databaseId: 322539799
 number: 7
-url: https://github.com/octopot/hugs/issues/7
+url: https://github.com/octolab/hugs/issues/7
 title: "integrate material kit template"
 issueType: null
 labels: []

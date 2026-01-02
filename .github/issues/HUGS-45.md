@@ -3,7 +3,7 @@ code: HUGS-45
 id: MDU6SXNzdWUzMjYwMDE4MTE=
 databaseId: 326001811
 number: 45
-url: https://github.com/octopot/hugs/issues/45
+url: https://github.com/octolab/hugs/issues/45
 title: "404 errors"
 issueType: null
 labels: []

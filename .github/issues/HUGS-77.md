@@ -3,7 +3,7 @@ code: HUGS-77
 id: MDU6SXNzdWUzMzkyMzU0NTA=
 databaseId: 339235450
 number: 77
-url: https://github.com/octopot/hugs/issues/77
+url: https://github.com/octolab/hugs/issues/77
 title: "Integrations, first step"
 issueType: null
 labels:

@@ -3,7 +3,7 @@ code: HUGS-26
 id: MDU6SXNzdWUzMjQ2MTY5NjY=
 databaseId: 324616966
 number: 26
-url: https://github.com/octopot/hugs/issues/26
+url: https://github.com/octolab/hugs/issues/26
 title: "define make help"
 issueType: null
 labels: []

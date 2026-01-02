@@ -3,7 +3,7 @@ code: HUGS-37
 id: MDU6SXNzdWUzMjQ4NDY5ODU=
 databaseId: 324846985
 number: 37
-url: https://github.com/octopot/hugs/issues/37
+url: https://github.com/octolab/hugs/issues/37
 title: "automate publication"
 issueType: null
 labels: []

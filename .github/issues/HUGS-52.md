@@ -3,7 +3,7 @@ code: HUGS-52
 id: MDU6SXNzdWUzMjY0MjQ0ODM=
 databaseId: 326424483
 number: 52
-url: https://github.com/octopot/hugs/issues/52
+url: https://github.com/octolab/hugs/issues/52
 title: "move to hugs.octolab.net"
 issueType: null
 labels: []

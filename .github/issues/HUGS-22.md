@@ -3,7 +3,7 @@ code: HUGS-22
 id: MDU6SXNzdWUzMjQ1MDQzNzA=
 databaseId: 324504370
 number: 22
-url: https://github.com/octopot/hugs/issues/22
+url: https://github.com/octolab/hugs/issues/22
 title: "add coming soon section"
 issueType: null
 labels: []

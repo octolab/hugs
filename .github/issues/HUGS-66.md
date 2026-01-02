@@ -3,7 +3,7 @@ code: HUGS-66
 id: MDU6SXNzdWUzMjg4MjA4NzY=
 databaseId: 328820876
 number: 66
-url: https://github.com/octopot/hugs/issues/66
+url: https://github.com/octolab/hugs/issues/66
 title: "add yandex.metrika"
 issueType: null
 labels:

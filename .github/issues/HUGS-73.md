@@ -3,7 +3,7 @@ code: HUGS-73
 id: MDU6SXNzdWUzMzcyOTE4OTU=
 databaseId: 337291895
 number: 73
-url: https://github.com/octopot/hugs/issues/73
+url: https://github.com/octolab/hugs/issues/73
 title: "uuid of resource"
 issueType: null
 labels:

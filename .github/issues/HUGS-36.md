@@ -3,7 +3,7 @@ code: HUGS-36
 id: MDU6SXNzdWUzMjQ4NDE1NTQ=
 databaseId: 324841554
 number: 36
-url: https://github.com/octopot/hugs/issues/36
+url: https://github.com/octolab/hugs/issues/36
 title: "write prototype of client library for forma"
 issueType: null
 labels: []

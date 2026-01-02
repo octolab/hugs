@@ -3,7 +3,7 @@ code: HUGS-51
 id: MDU6SXNzdWUzMjY0MjQyODA=
 databaseId: 326424280
 number: 51
-url: https://github.com/octopot/hugs/issues/51
+url: https://github.com/octolab/hugs/issues/51
 title: "some problems in safari"
 issueType: null
 labels: []

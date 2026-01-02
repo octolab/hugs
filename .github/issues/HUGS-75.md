@@ -3,7 +3,7 @@ code: HUGS-75
 id: MDU6SXNzdWUzMzkyMzQyODE=
 databaseId: 339234281
 number: 75
-url: https://github.com/octopot/hugs/issues/75
+url: https://github.com/octolab/hugs/issues/75
 title: "Architecture review, first step"
 issueType: null
 labels:

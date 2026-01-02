@@ -3,7 +3,7 @@ code: HUGS-84
 id: MDU6SXNzdWUzNTUyNDg4MTU=
 databaseId: 355248815
 number: 84
-url: https://github.com/octopot/hugs/issues/84
+url: https://github.com/octolab/hugs/issues/84
 title: "uid as _resource for forma"
 issueType: null
 labels:

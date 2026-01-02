@@ -3,7 +3,7 @@ code: HUGS-15
 id: MDU6SXNzdWUzMjQwODkyODM=
 databaseId: 324089283
 number: 15
-url: https://github.com/octopot/hugs/issues/15
+url: https://github.com/octolab/hugs/issues/15
 title: "add links to related projects"
 issueType: null
 labels: []

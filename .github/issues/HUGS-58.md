@@ -3,7 +3,7 @@ code: HUGS-58
 id: MDU6SXNzdWUzMjY3NDM3ODQ=
 databaseId: 326743784
 number: 58
-url: https://github.com/octopot/hugs/issues/58
+url: https://github.com/octolab/hugs/issues/58
 title: "prepare GA for the first focus group"
 issueType: null
 labels:
@@ -26,6 +26,6 @@ closedAt: 2018-08-29T14:40:35Z
 
 collect required events to measure business objectives.
 
-<!-- 2018-08-28T20:32Z https://github.com/octopot/hugs/issues/58#issuecomment-416730381
+<!-- 2018-08-28T20:32Z https://github.com/octolab/hugs/issues/58#issuecomment-416730381
 https://developers.google.com/analytics/devguides/collection/analyticsjs/events?hl=ru
 -->

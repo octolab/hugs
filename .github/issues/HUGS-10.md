@@ -3,7 +3,7 @@ code: HUGS-10
 id: MDU6SXNzdWUzMjI1ODk2MTE=
 databaseId: 322589611
 number: 10
-url: https://github.com/octopot/hugs/issues/10
+url: https://github.com/octolab/hugs/issues/10
 title: "create problems section"
 issueType: null
 labels: []

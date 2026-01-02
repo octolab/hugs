@@ -3,7 +3,7 @@ code: HUGS-43
 id: MDU6SXNzdWUzMjU2NjA0MjM=
 databaseId: 325660423
 number: 43
-url: https://github.com/octopot/hugs/issues/43
+url: https://github.com/octolab/hugs/issues/43
 title: "add github star widget"
 issueType: null
 labels: []

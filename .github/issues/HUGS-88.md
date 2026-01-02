@@ -3,7 +3,7 @@ code: HUGS-88
 id: MDU6SXNzdWUzNTc1MjE3NzA=
 databaseId: 357521770
 number: 88
-url: https://github.com/octopot/hugs/issues/88
+url: https://github.com/octolab/hugs/issues/88
 title: "try to integrate Hokus CMS"
 issueType: null
 labels:
@@ -29,6 +29,6 @@ Related:
 - https://www.hokus.io
 - https://discourse.gohugo.io/t/web-editor-progress/9617/61
 
-<!-- 2018-09-20T13:01Z https://github.com/octopot/hugs/issues/88#issuecomment-423174142
+<!-- 2018-09-20T13:01Z https://github.com/octolab/hugs/issues/88#issuecomment-423174142
 won't do
 -->

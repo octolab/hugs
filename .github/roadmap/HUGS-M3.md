@@ -3,7 +3,7 @@ code: HUGS-M3
 id: MDk6TWlsZXN0b25lMzM5NTEzMw==
 databaseId: 3395133
 number: 3
-url: https://github.com/octopot/hugs/milestone/3
+url: https://github.com/octolab/hugs/milestone/3
 title: "alpha"
 state: CLOSED
 openIssueCount: 0

@@ -3,7 +3,7 @@ code: HUGS-31
 id: MDU6SXNzdWUzMjQ2NDM0NTk=
 databaseId: 324643459
 number: 31
-url: https://github.com/octopot/hugs/issues/31
+url: https://github.com/octolab/hugs/issues/31
 title: "show popup from forma"
 issueType: null
 labels: []

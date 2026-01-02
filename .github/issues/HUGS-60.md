@@ -3,7 +3,7 @@ code: HUGS-60
 id: MDU6SXNzdWUzMjc0MDYyNDM=
 databaseId: 327406243
 number: 60
-url: https://github.com/octopot/hugs/issues/60
+url: https://github.com/octolab/hugs/issues/60
 title: "add uservoice"
 issueType: null
 labels:

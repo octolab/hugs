@@ -3,7 +3,7 @@ code: HUGS-86
 id: MDU6SXNzdWUzNTU1MzEzNTM=
 databaseId: 355531353
 number: 86
-url: https://github.com/octopot/hugs/issues/86
+url: https://github.com/octolab/hugs/issues/86
 title: "fix event sending for gtag"
 issueType: null
 labels:

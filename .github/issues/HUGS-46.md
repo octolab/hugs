@@ -3,7 +3,7 @@ code: HUGS-46
 id: MDU6SXNzdWUzMjYwMDE5Njg=
 databaseId: 326001968
 number: 46
-url: https://github.com/octopot/hugs/issues/46
+url: https://github.com/octolab/hugs/issues/46
 title: "powered by has link to promo page"
 issueType: null
 labels: []

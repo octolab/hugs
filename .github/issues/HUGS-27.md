@@ -3,7 +3,7 @@ code: HUGS-27
 id: MDU6SXNzdWUzMjQ2MTY5OTk=
 databaseId: 324616999
 number: 27
-url: https://github.com/octopot/hugs/issues/27
+url: https://github.com/octolab/hugs/issues/27
 title: "define make server-reload"
 issueType: null
 labels: []

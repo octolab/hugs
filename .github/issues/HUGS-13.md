@@ -3,7 +3,7 @@ code: HUGS-13
 id: MDU6SXNzdWUzMjQwNjAwMzE=
 databaseId: 324060031
 number: 13
-url: https://github.com/octopot/hugs/issues/13
+url: https://github.com/octolab/hugs/issues/13
 title: "update readme"
 issueType: null
 labels: []

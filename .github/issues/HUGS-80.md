@@ -3,7 +3,7 @@ code: HUGS-80
 id: MDU6SXNzdWUzNDkwNDgyMzY=
 databaseId: 349048236
 number: 80
-url: https://github.com/octopot/hugs/issues/80
+url: https://github.com/octolab/hugs/issues/80
 title: "add new site"
 issueType: null
 labels:
@@ -31,6 +31,6 @@ Services:
 - upon my cloud
 - account rate
 
-<!-- 2018-08-31T12:34Z https://github.com/octopot/hugs/issues/80#issuecomment-417650183
+<!-- 2018-08-31T12:34Z https://github.com/octolab/hugs/issues/80#issuecomment-417650183
 won't do
 -->

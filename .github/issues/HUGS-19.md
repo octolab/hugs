@@ -3,7 +3,7 @@ code: HUGS-19
 id: MDU6SXNzdWUzMjQwOTAxMjI=
 databaseId: 324090122
 number: 19
-url: https://github.com/octopot/hugs/issues/19
+url: https://github.com/octolab/hugs/issues/19
 title: "port passport promo page"
 issueType: null
 labels: []

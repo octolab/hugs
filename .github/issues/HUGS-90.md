@@ -3,7 +3,7 @@ code: HUGS-90
 id: MDU6SXNzdWU0NTE4NjAwMzM=
 databaseId: 451860033
 number: 90
-url: https://github.com/octopot/hugs/issues/90
+url: https://github.com/octolab/hugs/issues/90
 title: "review database for common mistakes"
 issueType: null
 labels:

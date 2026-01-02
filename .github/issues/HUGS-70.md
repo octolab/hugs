@@ -3,7 +3,7 @@ code: HUGS-70
 id: MDU6SXNzdWUzMzY2OTYyODA=
 databaseId: 336696280
 number: 70
-url: https://github.com/octopot/hugs/issues/70
+url: https://github.com/octolab/hugs/issues/70
 title: "improve footer"
 issueType: null
 labels:

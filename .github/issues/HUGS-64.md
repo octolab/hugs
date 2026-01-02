@@ -3,7 +3,7 @@ code: HUGS-64
 id: MDU6SXNzdWUzMjg3NDkxMzY=
 databaseId: 328749136
 number: 64
-url: https://github.com/octopot/hugs/issues/64
+url: https://github.com/octolab/hugs/issues/64
 title: "GUI to customize docker compose file"
 issueType: null
 labels:

@@ -3,7 +3,7 @@ code: HUGS-56
 id: MDU6SXNzdWUzMjY1ODQ0Mzg=
 databaseId: 326584438
 number: 56
-url: https://github.com/octopot/hugs/issues/56
+url: https://github.com/octolab/hugs/issues/56
 title: "add roadmap"
 issueType: null
 labels: []

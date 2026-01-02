@@ -3,7 +3,7 @@ code: HUGS-82
 id: MDU6SXNzdWUzNTQxMTkwNDc=
 databaseId: 354119047
 number: 82
-url: https://github.com/octopot/hugs/issues/82
+url: https://github.com/octolab/hugs/issues/82
 title: "integrate airtable to marketplace section"
 issueType: null
 labels:

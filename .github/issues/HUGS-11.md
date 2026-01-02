@@ -3,7 +3,7 @@ code: HUGS-11
 id: MDU6SXNzdWUzMjI3MTQyMDg=
 databaseId: 322714208
 number: 11
-url: https://github.com/octopot/hugs/issues/11
+url: https://github.com/octolab/hugs/issues/11
 title: "use xip.io to define hosts"
 issueType: null
 labels: []
@@ -28,6 +28,6 @@ instead of edition `/etc/hosts` I can use `xip.io`:
 - `click.127.0.0.1.xip.io` -> click service
 - etc.
 
-<!-- 2018-05-17T14:53Z https://github.com/octopot/hugs/issues/11#issuecomment-389895200
+<!-- 2018-05-17T14:53Z https://github.com/octolab/hugs/issues/11#issuecomment-389895200
 done
 -->

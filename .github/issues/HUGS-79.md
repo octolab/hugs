@@ -3,7 +3,7 @@ code: HUGS-79
 id: MDU6SXNzdWUzNDM3MjQwMTA=
 databaseId: 343724010
 number: 79
-url: https://github.com/octopot/hugs/issues/79
+url: https://github.com/octolab/hugs/issues/79
 title: "link roadmap points with milestones"
 issueType: null
 labels:

@@ -3,7 +3,7 @@ code: HUGS-62
 id: MDU6SXNzdWUzMjc1ODAyMjY=
 databaseId: 327580226
 number: 62
-url: https://github.com/octopot/hugs/issues/62
+url: https://github.com/octolab/hugs/issues/62
 title: "configure trix editor"
 issueType: null
 labels:

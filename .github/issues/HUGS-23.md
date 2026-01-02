@@ -3,7 +3,7 @@ code: HUGS-23
 id: MDU6SXNzdWUzMjQ1MDU0MDU=
 databaseId: 324505405
 number: 23
-url: https://github.com/octopot/hugs/issues/23
+url: https://github.com/octolab/hugs/issues/23
 title: "add promo for designmodo and its products"
 issueType: null
 labels: []

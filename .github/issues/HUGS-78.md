@@ -3,7 +3,7 @@ code: HUGS-78
 id: MDU6SXNzdWUzMzk1ODczMTk=
 databaseId: 339587319
 number: 78
-url: https://github.com/octopot/hugs/issues/78
+url: https://github.com/octolab/hugs/issues/78
 title: "Client for the servers"
 issueType: null
 labels:

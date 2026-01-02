@@ -3,7 +3,7 @@ code: HUGS-M1
 id: MDk6TWlsZXN0b25lMzM0MTQwNw==
 databaseId: 3341407
 number: 1
-url: https://github.com/octopot/hugs/milestone/1
+url: https://github.com/octolab/hugs/milestone/1
 title: "integration"
 state: CLOSED
 openIssueCount: 0

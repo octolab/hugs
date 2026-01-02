@@ -3,7 +3,7 @@ code: HUGS-20
 id: MDU6SXNzdWUzMjQzMTAwMTk=
 databaseId: 324310019
 number: 20
-url: https://github.com/octopot/hugs/issues/20
+url: https://github.com/octolab/hugs/issues/20
 title: "create gitter channel"
 issueType: null
 labels: []

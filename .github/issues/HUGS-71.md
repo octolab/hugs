@@ -3,7 +3,7 @@ code: HUGS-71
 id: MDU6SXNzdWUzMzY2OTY1NzY=
 databaseId: 336696576
 number: 71
-url: https://github.com/octopot/hugs/issues/71
+url: https://github.com/octolab/hugs/issues/71
 title: "marketplace"
 issueType: null
 labels:

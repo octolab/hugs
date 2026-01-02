@@ -3,7 +3,7 @@ code: HUGS-35
 id: MDU6SXNzdWUzMjQ2ODg3MDM=
 databaseId: 324688703
 number: 35
-url: https://github.com/octopot/hugs/issues/35
+url: https://github.com/octolab/hugs/issues/35
 title: "fix bug with path to assets"
 issueType: null
 labels: []

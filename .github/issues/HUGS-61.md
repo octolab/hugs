@@ -3,7 +3,7 @@ code: HUGS-61
 id: MDU6SXNzdWUzMjc1Nzk0NzU=
 databaseId: 327579475
 number: 61
-url: https://github.com/octopot/hugs/issues/61
+url: https://github.com/octolab/hugs/issues/61
 title: "mark sections by anchors"
 issueType: null
 labels:

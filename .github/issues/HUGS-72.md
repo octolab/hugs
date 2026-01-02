@@ -3,7 +3,7 @@ code: HUGS-72
 id: MDU6SXNzdWUzMzY2OTY3MDE=
 databaseId: 336696701
 number: 72
-url: https://github.com/octopot/hugs/issues/72
+url: https://github.com/octolab/hugs/issues/72
 title: "remove gtm"
 issueType: null
 labels:
@@ -26,6 +26,6 @@ closedAt: 2018-08-26T18:20:44Z
 
 restore usual google analytics
 
-<!-- 2018-08-09T09:31Z https://github.com/octopot/hugs/issues/72#issuecomment-411697542
+<!-- 2018-08-09T09:31Z https://github.com/octolab/hugs/issues/72#issuecomment-411697542
 and add yandex metrics
 -->

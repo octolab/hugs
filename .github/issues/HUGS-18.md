@@ -3,7 +3,7 @@ code: HUGS-18
 id: MDU6SXNzdWUzMjQwOTAwMzI=
 databaseId: 324090032
 number: 18
-url: https://github.com/octopot/hugs/issues/18
+url: https://github.com/octolab/hugs/issues/18
 title: "port form-api promo page"
 issueType: null
 labels: []

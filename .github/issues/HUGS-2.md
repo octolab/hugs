@@ -3,7 +3,7 @@ code: HUGS-2
 id: MDU6SXNzdWUzMjI1Mzk2MjA=
 databaseId: 322539620
 number: 2
-url: https://github.com/octopot/hugs/issues/2
+url: https://github.com/octolab/hugs/issues/2
 title: "integrate postgresql"
 issueType: null
 labels: []
@@ -25,6 +25,6 @@ closedAt: 2018-05-17T14:51:37Z
 
 
 
-<!-- 2018-05-17T14:51Z https://github.com/octopot/hugs/issues/2#issuecomment-389894515
+<!-- 2018-05-17T14:51Z https://github.com/octolab/hugs/issues/2#issuecomment-389894515
 done
 -->

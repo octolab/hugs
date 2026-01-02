@@ -3,7 +3,7 @@ code: HUGS-85
 id: MDU6SXNzdWUzNTU1MDcxNjA=
 databaseId: 355507160
 number: 85
-url: https://github.com/octopot/hugs/issues/85
+url: https://github.com/octolab/hugs/issues/85
 title: "fix bug with voting"
 issueType: null
 labels:

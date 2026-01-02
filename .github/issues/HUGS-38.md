@@ -3,7 +3,7 @@ code: HUGS-38
 id: MDU6SXNzdWUzMjQ4NDc1ODY=
 databaseId: 324847586
 number: 38
-url: https://github.com/octopot/hugs/issues/38
+url: https://github.com/octolab/hugs/issues/38
 title: "information about experimental mode"
 issueType: null
 labels: []

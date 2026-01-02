@@ -3,7 +3,7 @@ code: HUGS-25
 id: MDU6SXNzdWUzMjQ1MTg1MjM=
 databaseId: 324518523
 number: 25
-url: https://github.com/octopot/hugs/issues/25
+url: https://github.com/octolab/hugs/issues/25
 title: "ecwid affiliate"
 issueType: null
 labels: []

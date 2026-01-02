@@ -3,7 +3,7 @@ code: HUGS-3
 id: MDU6SXNzdWUzMjI1Mzk2NTc=
 databaseId: 322539657
 number: 3
-url: https://github.com/octopot/hugs/issues/3
+url: https://github.com/octolab/hugs/issues/3
 title: "integrate kamilsk/hugo"
 issueType: null
 labels: []
@@ -25,6 +25,6 @@ closedAt: 2018-05-17T14:51:46Z
 
 
 
-<!-- 2018-05-17T14:51Z https://github.com/octopot/hugs/issues/3#issuecomment-389894559
+<!-- 2018-05-17T14:51Z https://github.com/octolab/hugs/issues/3#issuecomment-389894559
 done
 -->

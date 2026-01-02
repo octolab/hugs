@@ -3,7 +3,7 @@ code: HUGS-32
 id: MDU6SXNzdWUzMjQ2NDc3MjQ=
 databaseId: 324647724
 number: 32
-url: https://github.com/octopot/hugs/issues/32
+url: https://github.com/octolab/hugs/issues/32
 title: "create subscribe form"
 issueType: null
 labels: []

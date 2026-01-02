@@ -3,7 +3,7 @@ code: HUGS-28
 id: MDU6SXNzdWUzMjQ2Mzg3NTc=
 databaseId: 324638757
 number: 28
-url: https://github.com/octopot/hugs/issues/28
+url: https://github.com/octolab/hugs/issues/28
 title: "add license"
 issueType: null
 labels: []

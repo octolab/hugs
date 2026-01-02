@@ -3,7 +3,7 @@ code: HUGS-41
 id: MDU6SXNzdWUzMjU1ODg1MjA=
 databaseId: 325588520
 number: 41
-url: https://github.com/octopot/hugs/issues/41
+url: https://github.com/octolab/hugs/issues/41
 title: "write vote script"
 issueType: null
 labels: []

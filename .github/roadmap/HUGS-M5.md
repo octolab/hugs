@@ -3,7 +3,7 @@ code: HUGS-M5
 id: MDk6TWlsZXN0b25lMzM5NTEzNw==
 databaseId: 3395137
 number: 5
-url: https://github.com/octopot/hugs/milestone/5
+url: https://github.com/octolab/hugs/milestone/5
 title: "rc"
 state: OPEN
 openIssueCount: 6

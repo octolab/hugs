@@ -3,7 +3,7 @@ code: HUGS-65
 id: MDU6SXNzdWUzMjg4MDM1MzY=
 databaseId: 328803536
 number: 65
-url: https://github.com/octopot/hugs/issues/65
+url: https://github.com/octolab/hugs/issues/65
 title: "investigate possibility to integrate with GitHub Marketplace"
 issueType: null
 labels:

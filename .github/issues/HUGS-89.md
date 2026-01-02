@@ -3,7 +3,7 @@ code: HUGS-89
 id: MDU6SXNzdWUzNjIyMDY3MDY=
 databaseId: 362206706
 number: 89
-url: https://github.com/octopot/hugs/issues/89
+url: https://github.com/octolab/hugs/issues/89
 title: "deploy to aws"
 issueType: null
 labels:

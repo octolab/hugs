@@ -3,7 +3,7 @@ code: HUGS-48
 id: MDU6SXNzdWUzMjYwMDc4ODE=
 databaseId: 326007881
 number: 48
-url: https://github.com/octopot/hugs/issues/48
+url: https://github.com/octolab/hugs/issues/48
 title: "you vote - we work"
 issueType: null
 labels: []

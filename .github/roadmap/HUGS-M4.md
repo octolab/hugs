@@ -3,7 +3,7 @@ code: HUGS-M4
 id: MDk6TWlsZXN0b25lMzM5NTEzNQ==
 databaseId: 3395135
 number: 4
-url: https://github.com/octopot/hugs/milestone/4
+url: https://github.com/octolab/hugs/milestone/4
 title: "beta"
 state: OPEN
 openIssueCount: 2

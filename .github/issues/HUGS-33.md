@@ -3,7 +3,7 @@ code: HUGS-33
 id: MDU6SXNzdWUzMjQ2NDg2Njg=
 databaseId: 324648668
 number: 33
-url: https://github.com/octopot/hugs/issues/33
+url: https://github.com/octolab/hugs/issues/33
 title: "test publishing"
 issueType: null
 labels: []

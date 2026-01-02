@@ -3,7 +3,7 @@ code: HUGS-12
 id: MDU6SXNzdWUzMjQwNTk3NDE=
 databaseId: 324059741
 number: 12
-url: https://github.com/octopot/hugs/issues/12
+url: https://github.com/octolab/hugs/issues/12
 title: "create makefile with common task"
 issueType: null
 labels: []

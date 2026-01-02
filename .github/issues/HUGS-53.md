@@ -3,7 +3,7 @@ code: HUGS-53
 id: MDU6SXNzdWUzMjY0MjQ1ODc=
 databaseId: 326424587
 number: 53
-url: https://github.com/octopot/hugs/issues/53
+url: https://github.com/octolab/hugs/issues/53
 title: "use nginx 1.x"
 issueType: null
 labels: []

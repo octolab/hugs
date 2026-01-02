@@ -3,7 +3,7 @@ code: HUGS-74
 id: MDU6SXNzdWUzMzkxNDg0NzY=
 databaseId: 339148476
 number: 74
-url: https://github.com/octopot/hugs/issues/74
+url: https://github.com/octolab/hugs/issues/74
 title: "Prepare multi-account feature"
 issueType: null
 labels:

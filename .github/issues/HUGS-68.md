@@ -3,7 +3,7 @@ code: HUGS-68
 id: MDU6SXNzdWUzMzAzMDA1OTk=
 databaseId: 330300599
 number: 68
-url: https://github.com/octopot/hugs/issues/68
+url: https://github.com/octolab/hugs/issues/68
 title: "update trix"
 issueType: null
 labels:

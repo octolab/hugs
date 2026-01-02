@@ -3,7 +3,7 @@ code: HUGS-67
 id: MDU6SXNzdWUzMjg4NDgwNjU=
 databaseId: 328848065
 number: 67
-url: https://github.com/octopot/hugs/issues/67
+url: https://github.com/octolab/hugs/issues/67
 title: "integration with digitalocean to fast deploy"
 issueType: null
 labels:

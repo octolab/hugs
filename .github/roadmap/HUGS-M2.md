@@ -3,7 +3,7 @@ code: HUGS-M2
 id: MDk6TWlsZXN0b25lMzM5NTEzMg==
 databaseId: 3395132
 number: 2
-url: https://github.com/octopot/hugs/milestone/2
+url: https://github.com/octolab/hugs/milestone/2
 title: "pre-alpha"
 state: CLOSED
 openIssueCount: 0

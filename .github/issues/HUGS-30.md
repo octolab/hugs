@@ -3,7 +3,7 @@ code: HUGS-30
 id: MDU6SXNzdWUzMjQ2Mzg4MTM=
 databaseId: 324638813
 number: 30
-url: https://github.com/octopot/hugs/issues/30
+url: https://github.com/octolab/hugs/issues/30
 title: "handle forms by forma"
 issueType: null
 labels: []

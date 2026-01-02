@@ -3,7 +3,7 @@ code: HUGS-42
 id: MDU6SXNzdWUzMjU1ODkyOTk=
 databaseId: 325589299
 number: 42
-url: https://github.com/octopot/hugs/issues/42
+url: https://github.com/octolab/hugs/issues/42
 title: "use page params instead of index params"
 issueType: null
 labels: []

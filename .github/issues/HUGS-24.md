@@ -3,7 +3,7 @@ code: HUGS-24
 id: MDU6SXNzdWUzMjQ1MDcwOTY=
 databaseId: 324507096
 number: 24
-url: https://github.com/octopot/hugs/issues/24
+url: https://github.com/octolab/hugs/issues/24
 title: "the heart of hugs"
 issueType: null
 labels: []

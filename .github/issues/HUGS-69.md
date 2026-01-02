@@ -3,7 +3,7 @@ code: HUGS-69
 id: MDU6SXNzdWUzMzQwNTMyOTU=
 databaseId: 334053295
 number: 69
-url: https://github.com/octopot/hugs/issues/69
+url: https://github.com/octolab/hugs/issues/69
 title: "theme composition"
 issueType: null
 labels:
@@ -34,6 +34,6 @@ closedAt: null
 - https://github.com/kaushalmodi/hugo-atom-feed
 - https://github.com/kaushalmodi/hugo-debugprint
 
-<!-- 2018-06-30T09:23Z https://github.com/octopot/hugs/issues/69#issuecomment-401529235
+<!-- 2018-06-30T09:23Z https://github.com/octolab/hugs/issues/69#issuecomment-401529235
 use separated branch
 -->

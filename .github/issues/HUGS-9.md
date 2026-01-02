@@ -3,7 +3,7 @@ code: HUGS-9
 id: MDU6SXNzdWUzMjI1NDAyMjE=
 databaseId: 322540221
 number: 9
-url: https://github.com/octopot/hugs/issues/9
+url: https://github.com/octolab/hugs/issues/9
 title: "define required features"
 issueType: null
 labels: []

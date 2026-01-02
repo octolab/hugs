@@ -3,7 +3,7 @@ code: HUGS-14
 id: MDU6SXNzdWUzMjQwODgxMDU=
 databaseId: 324088105
 number: 14
-url: https://github.com/octopot/hugs/issues/14
+url: https://github.com/octolab/hugs/issues/14
 title: "add redirect to promo content"
 issueType: null
 labels: []

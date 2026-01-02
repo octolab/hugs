@@ -3,7 +3,7 @@ code: HUGS-4
 id: MDU6SXNzdWUzMjI1Mzk2Nzg=
 databaseId: 322539678
 number: 4
-url: https://github.com/octopot/hugs/issues/4
+url: https://github.com/octolab/hugs/issues/4
 title: "integrate kamilsk/click"
 issueType: null
 labels: []
@@ -25,6 +25,6 @@ closedAt: 2018-05-17T14:51:54Z
 
 
 
-<!-- 2018-05-17T14:51Z https://github.com/octopot/hugs/issues/4#issuecomment-389894602
+<!-- 2018-05-17T14:51Z https://github.com/octolab/hugs/issues/4#issuecomment-389894602
 done
 -->

@@ -3,7 +3,7 @@ code: HUGS-50
 id: MDU6SXNzdWUzMjYwNDEwNjY=
 databaseId: 326041066
 number: 50
-url: https://github.com/octopot/hugs/issues/50
+url: https://github.com/octolab/hugs/issues/50
 title: "use trim for proxy/forma"
 issueType: null
 labels: []

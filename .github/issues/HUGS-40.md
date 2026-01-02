@@ -3,7 +3,7 @@ code: HUGS-40
 id: MDU6SXNzdWUzMjU1ODg0MTM=
 databaseId: 325588413
 number: 40
-url: https://github.com/octopot/hugs/issues/40
+url: https://github.com/octolab/hugs/issues/40
 title: "link to github page of ready projects"
 issueType: null
 labels: []

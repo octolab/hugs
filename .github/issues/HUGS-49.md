@@ -3,7 +3,7 @@ code: HUGS-49
 id: MDU6SXNzdWUzMjYwMDc5NzI=
 databaseId: 326007972
 number: 49
-url: https://github.com/octopot/hugs/issues/49
+url: https://github.com/octolab/hugs/issues/49
 title: "bitbucket mirror"
 issueType: null
 labels: []

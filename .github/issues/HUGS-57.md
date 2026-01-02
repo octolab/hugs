@@ -3,7 +3,7 @@ code: HUGS-57
 id: MDU6SXNzdWUzMjY1ODQ5OTI=
 databaseId: 326584992
 number: 57
-url: https://github.com/octopot/hugs/issues/57
+url: https://github.com/octolab/hugs/issues/57
 title: "the next 3 benefits"
 issueType: null
 labels: []

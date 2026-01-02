@@ -3,7 +3,7 @@ code: HUGS-5
 id: MDU6SXNzdWUzMjI1Mzk2OTc=
 databaseId: 322539697
 number: 5
-url: https://github.com/octopot/hugs/issues/5
+url: https://github.com/octolab/hugs/issues/5
 title: "integrate kamilsk/form-api"
 issueType: null
 labels: []
@@ -25,6 +25,6 @@ closedAt: 2018-05-17T14:52:07Z
 
 
 
-<!-- 2018-05-17T14:52Z https://github.com/octopot/hugs/issues/5#issuecomment-389894679
+<!-- 2018-05-17T14:52Z https://github.com/octolab/hugs/issues/5#issuecomment-389894679
 done
 -->

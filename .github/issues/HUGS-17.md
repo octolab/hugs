@@ -3,7 +3,7 @@ code: HUGS-17
 id: MDU6SXNzdWUzMjQwODk5MTM=
 databaseId: 324089913
 number: 17
-url: https://github.com/octopot/hugs/issues/17
+url: https://github.com/octolab/hugs/issues/17
 title: "port click promo page"
 issueType: null
 labels: []
