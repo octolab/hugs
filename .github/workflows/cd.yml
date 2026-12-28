@@ -69,7 +69,7 @@ jobs:
           ref: refs/tags/${{ inputs.tag || github.ref_name }}
           persist-credentials: false
       - name: Check the skill
-        uses: octomation/skills-action@cb81497973cdc69d287bb128bb8da3d320867750 # v0.4.4
+        uses: octomation/skills-action@1eed8361623bb773dbcd8d7a5ad8a3430193ec7c # v0.4.6
         with:
           command: check
           tool: hugs-it
