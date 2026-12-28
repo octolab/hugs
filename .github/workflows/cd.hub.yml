@@ -61,7 +61,7 @@ jobs:
       # hub:link:changelog v1
       - name: Link changelog
         continue-on-error: true
-        uses: octomation/changelog-action@ba403dac49e5b50593b650bba6d5183830d76fb5 # v0.4.3
+        uses: octomation/changelog-action@63a1a88ffce36c66c8f974c0628aa009e2398e07 # v0.4.5
         with:
           command: link
           tag: ${{ needs.tag.outputs.tag }}
@@ -123,7 +123,7 @@ jobs:
           private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
           owner: ${{ matrix.owner }}
           repositories: ${{ matrix.repo }}
-      - uses: octomation/changelog-action@ba403dac49e5b50593b650bba6d5183830d76fb5 # v0.4.3
+      - uses: octomation/changelog-action@63a1a88ffce36c66c8f974c0628aa009e2398e07 # v0.4.5
         with:
           tag: ${{ needs.tag.outputs.tag }}
           links: ${{ needs.links.outputs.links }}
